@@ -169,6 +169,14 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     );
     let history_manager =
         Arc::new(HistoryManager::new(app_handle).expect("Failed to initialize history manager"));
+    // Clicky's lifetime is app-scoped (not tied to a selected transcription
+    // model like `HttpAsrClient`), so it's constructed once here rather than
+    // inside `TranscriptionManager`. It's seeded with whatever base URL is in
+    // settings at startup; changing `clicky_base_url` afterwards takes effect
+    // on the next Astro launch, same as most other settings.
+    let clicky_client = Arc::new(managers::clicky_client::ClickyClient::new(
+        settings::get_settings(app_handle).clicky_base_url,
+    ));
 
     // Initialize the transcribe-cpp native backend (logging + backend module
     // registration) once, before any whisper model is loaded.
@@ -182,7 +190,28 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(model_manager.clone());
     app_handle.manage(transcription_manager.clone());
     app_handle.manage(history_manager.clone());
+    app_handle.manage(clicky_client.clone());
     app_handle.manage(tray::CurrentTrayIconState::new());
+
+    // If the user has opted into the Clicky agent integration, adopt-or-spawn
+    // it now rather than waiting for the settings UI's health-check button —
+    // otherwise Clicky would silently never start on a normal launch. Runs on
+    // a plain thread since `ensure_running` blocks (polls for up to 90s) and
+    // this must not hold up app startup.
+    {
+        let settings = settings::get_settings(app_handle);
+        if settings.clicky_enabled {
+            let clicky_client = clicky_client.clone();
+            std::thread::spawn(move || {
+                if let Err(e) = clicky_client.ensure_running(
+                    &settings.clicky_autostart_command,
+                    &settings.clicky_autostart_cwd,
+                ) {
+                    log::warn!("Clicky did not start at launch: {}", e);
+                }
+            });
+        }
+    }
 
     // Note: Shortcuts are NOT initialized here.
     // The frontend is responsible for calling the `initialize_shortcuts` command
@@ -662,6 +691,11 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_ort_accelerator_setting,
             shortcut::change_transcribe_gpu_device,
             shortcut::get_available_accelerators,
+            shortcut::change_clicky_enabled_setting,
+            shortcut::change_clicky_base_url_setting,
+            shortcut::change_clicky_autostart_command_setting,
+            shortcut::change_clicky_autostart_cwd_setting,
+            shortcut::clicky_health,
             shortcut::handy_keys::start_handy_keys_recording,
             shortcut::handy_keys::stop_handy_keys_recording,
             secure_input::get_secure_input_status,
