@@ -563,7 +563,12 @@ fn default_autostart_enabled() -> bool {
 }
 
 fn default_update_checks_enabled() -> bool {
-    true
+    // Off, because Astro has no release feed. The configured endpoint used to be
+    // upstream Handy's, so an update check did not update this app — it replaced
+    // it with cjpais/Handy under a different bundle id. The endpoint is gone now;
+    // this keeps the frontend's on-mount check from firing as well. Flip back to
+    // true once there is an Astro-owned endpoint to point at.
+    false
 }
 
 fn default_show_whats_new_on_update() -> bool {
