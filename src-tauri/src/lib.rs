@@ -1,4 +1,5 @@
 mod actions;
+mod app_router;
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 mod apple_intelligence;
 mod audio_feedback;
@@ -751,6 +752,8 @@ pub fn run(cli_args: CliArgs) {
             commands::history::update_history_limit,
             commands::history::update_recording_retention_period,
             helpers::clamshell::is_laptop,
+            app_router::resolve_app_route,
+            app_router::launch_app_route,
         ])
         .events(collect_events![
             managers::history::HistoryUpdatePayload,

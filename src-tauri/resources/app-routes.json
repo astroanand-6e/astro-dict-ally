@@ -1,0 +1,478 @@
+{
+  "activity monitor": {
+    "bundle_id": "com.apple.ActivityMonitor",
+    "name": "Activity Monitor"
+  },
+  "airport utility": {
+    "bundle_id": "com.apple.airport.airportutility",
+    "name": "AirPort Utility"
+  },
+  "anydesk": {
+    "bundle_id": "com.philandro.anydesk",
+    "name": "AnyDesk"
+  },
+  "app store": {
+    "bundle_id": "com.apple.AppStore",
+    "name": "App Store"
+  },
+  "apps": {
+    "bundle_id": "com.apple.apps.launcher",
+    "name": "Apps"
+  },
+  "aside": {
+    "bundle_id": "at.studio.AsideBrowser",
+    "name": "Aside"
+  },
+  "astro": {
+    "bundle_id": "com.anand.astro",
+    "name": "Astro"
+  },
+  "audio midi setup": {
+    "bundle_id": "com.apple.audio.AudioMIDISetup",
+    "name": "Audio MIDI Setup"
+  },
+  "automator": {
+    "bundle_id": "com.apple.Automator",
+    "name": "Automator"
+  },
+  "bluetooth file exchange": {
+    "bundle_id": "com.apple.BluetoothFileExchange",
+    "name": "Bluetooth File Exchange"
+  },
+  "books": {
+    "bundle_id": "com.apple.iBooksX",
+    "name": "Books"
+  },
+  "boot camp assistant": {
+    "bundle_id": "com.apple.bootcampassistant",
+    "name": "Boot Camp Assistant"
+  },
+  "brave browser": {
+    "bundle_id": "com.brave.Browser",
+    "name": "Brave Browser"
+  },
+  "calculator": {
+    "bundle_id": "com.apple.calculator",
+    "name": "Calculator"
+  },
+  "calendar": {
+    "bundle_id": "com.apple.iCal",
+    "name": "Calendar"
+  },
+  "chess": {
+    "bundle_id": "com.apple.Chess",
+    "name": "Chess"
+  },
+  "chrome remote desktop host uninstaller": {
+    "bundle_id": "com.google.chromeremotedesktop.me2me-host-uninstaller",
+    "name": "Chrome Remote Desktop Host Uninstaller"
+  },
+  "claude": {
+    "bundle_id": "com.anthropic.claudefordesktop",
+    "name": "Claude"
+  },
+  "claude code url handler": {
+    "bundle_id": "com.anthropic.claude-code-url-handler",
+    "name": "Claude Code URL Handler"
+  },
+  "clock": {
+    "bundle_id": "com.apple.clock",
+    "name": "Clock"
+  },
+  "cloudflare warp": {
+    "bundle_id": "com.cloudflare.1dot1dot1dot1.macos",
+    "name": "Cloudflare WARP"
+  },
+  "code": {
+    "bundle_id": "com.microsoft.VSCode",
+    "name": "Code"
+  },
+  "colorsync utility": {
+    "bundle_id": "com.apple.ColorSyncUtility",
+    "name": "ColorSync Utility"
+  },
+  "console": {
+    "bundle_id": "com.apple.Console",
+    "name": "Console"
+  },
+  "contacts": {
+    "bundle_id": "com.apple.AddressBook",
+    "name": "Contacts"
+  },
+  "crossover": {
+    "bundle_id": "com.codeweavers.CrossOver",
+    "name": "CrossOver"
+  },
+  "cursor": {
+    "bundle_id": "com.todesktop.230313mzl4w4u92",
+    "name": "Cursor"
+  },
+  "dictionary": {
+    "bundle_id": "com.apple.Dictionary",
+    "name": "Dictionary"
+  },
+  "digital color meter": {
+    "bundle_id": "com.apple.DigitalColorMeter",
+    "name": "Digital Color Meter"
+  },
+  "discord": {
+    "bundle_id": "com.hnc.Discord",
+    "name": "Discord"
+  },
+  "disk utility": {
+    "bundle_id": "com.apple.DiskUtility",
+    "name": "Disk Utility"
+  },
+  "displaylink manager": {
+    "bundle_id": "com.displaylink.DisplayLinkUserAgent",
+    "name": "DisplayLink Manager"
+  },
+  "displaylink software uninstaller": {
+    "bundle_id": "com.displaylink.Uninstaller",
+    "name": "DisplayLink Software Uninstaller"
+  },
+  "facetime": {
+    "bundle_id": "com.apple.FaceTime",
+    "name": "FaceTime"
+  },
+  "findmy": {
+    "bundle_id": "com.apple.findmy",
+    "name": "FindMy"
+  },
+  "font book": {
+    "bundle_id": "com.apple.FontBook",
+    "name": "Font Book"
+  },
+  "freeform": {
+    "bundle_id": "com.apple.freeform",
+    "name": "Freeform"
+  },
+  "games": {
+    "bundle_id": "com.apple.games",
+    "name": "Games"
+  },
+  "garageband": {
+    "bundle_id": "com.apple.garageband10",
+    "name": "GarageBand"
+  },
+  "globalprotect": {
+    "bundle_id": "com.paloaltonetworks.GlobalProtect.client",
+    "name": "GlobalProtect"
+  },
+  "google chrome": {
+    "bundle_id": "com.google.Chrome",
+    "name": "Google Chrome"
+  },
+  "google docs": {
+    "bundle_id": "com.google.drivefs.shortcuts.docs",
+    "name": "Google Docs"
+  },
+  "google drive": {
+    "bundle_id": "com.google.drivefs",
+    "name": "Google Drive"
+  },
+  "google sheets": {
+    "bundle_id": "com.google.drivefs.shortcuts.sheets",
+    "name": "Google Sheets"
+  },
+  "google slides": {
+    "bundle_id": "com.google.drivefs.shortcuts.slides",
+    "name": "Google Slides"
+  },
+  "grammarly desktop": {
+    "bundle_id": "com.grammarly.ProjectLlama",
+    "name": "Grammarly Desktop"
+  },
+  "grapher": {
+    "bundle_id": "com.apple.grapher",
+    "name": "Grapher"
+  },
+  "home": {
+    "bundle_id": "com.apple.Home",
+    "name": "Home"
+  },
+  "image capture": {
+    "bundle_id": "com.apple.Image_Capture",
+    "name": "Image Capture"
+  },
+  "image playground": {
+    "bundle_id": "com.apple.GenerativePlaygroundApp",
+    "name": "Image Playground"
+  },
+  "imovie": {
+    "bundle_id": "com.apple.iMovieApp",
+    "name": "iMovie"
+  },
+  "iphone mirroring": {
+    "bundle_id": "com.apple.ScreenContinuity",
+    "name": "iPhone Mirroring"
+  },
+  "iterm2": {
+    "bundle_id": "com.googlecode.iterm2",
+    "name": "iTerm2"
+  },
+  "jcode": {
+    "bundle_id": "com.jcode.launcher",
+    "name": "Jcode"
+  },
+  "jcode notifications": {
+    "bundle_id": "com.jcode.notifications",
+    "name": "Jcode Notifications"
+  },
+  "journal": {
+    "bundle_id": "com.apple.journal",
+    "name": "Journal"
+  },
+  "keynote creator studio": {
+    "bundle_id": "com.apple.Keynote",
+    "name": "Keynote Creator Studio"
+  },
+  "localsend": {
+    "bundle_id": "org.localsend.localsendApp",
+    "name": "LocalSend"
+  },
+  "magnifier": {
+    "bundle_id": "com.apple.Magnifier",
+    "name": "Magnifier"
+  },
+  "mail": {
+    "bundle_id": "com.apple.mail",
+    "name": "Mail"
+  },
+  "maps": {
+    "bundle_id": "com.apple.Maps",
+    "name": "Maps"
+  },
+  "messages": {
+    "bundle_id": "com.apple.MobileSMS",
+    "name": "Messages"
+  },
+  "microsoft edge": {
+    "bundle_id": "com.microsoft.edgemac",
+    "name": "Microsoft Edge"
+  },
+  "microsoft excel": {
+    "bundle_id": "com.microsoft.Excel",
+    "name": "Microsoft Excel"
+  },
+  "microsoft powerpoint": {
+    "bundle_id": "com.microsoft.Powerpoint",
+    "name": "Microsoft PowerPoint"
+  },
+  "microsoft word": {
+    "bundle_id": "com.microsoft.Word",
+    "name": "Microsoft Word"
+  },
+  "migration assistant": {
+    "bundle_id": "com.apple.MigrateAssistant",
+    "name": "Migration Assistant"
+  },
+  "mission control": {
+    "bundle_id": "com.apple.exposelauncher",
+    "name": "Mission Control"
+  },
+  "music": {
+    "bundle_id": "com.apple.Music",
+    "name": "Music"
+  },
+  "news": {
+    "bundle_id": "com.apple.news",
+    "name": "News"
+  },
+  "notes": {
+    "bundle_id": "com.apple.Notes",
+    "name": "Notes"
+  },
+  "numbers creator studio": {
+    "bundle_id": "com.apple.Numbers",
+    "name": "Numbers Creator Studio"
+  },
+  "obsidian": {
+    "bundle_id": "md.obsidian",
+    "name": "Obsidian"
+  },
+  "onyx": {
+    "bundle_id": "com.titanium.OnyX",
+    "name": "OnyX"
+  },
+  "openclaw": {
+    "bundle_id": "ai.openclaw.mac",
+    "name": "OpenClaw"
+  },
+  "pages creator studio": {
+    "bundle_id": "com.apple.Pages",
+    "name": "Pages Creator Studio"
+  },
+  "passwords": {
+    "bundle_id": "com.apple.Passwords",
+    "name": "Passwords"
+  },
+  "phone": {
+    "bundle_id": "com.apple.mobilephone",
+    "name": "Phone"
+  },
+  "photo booth": {
+    "bundle_id": "com.apple.PhotoBooth",
+    "name": "Photo Booth"
+  },
+  "photos": {
+    "bundle_id": "com.apple.Photos",
+    "name": "Photos"
+  },
+  "podcasts": {
+    "bundle_id": "com.apple.podcasts",
+    "name": "Podcasts"
+  },
+  "preview": {
+    "bundle_id": "com.apple.Preview",
+    "name": "Preview"
+  },
+  "print center": {
+    "bundle_id": "com.apple.printcenter",
+    "name": "Print Center"
+  },
+  "qbittorrent": {
+    "bundle_id": "org.qbittorrent.qBittorrent",
+    "name": "qBittorrent"
+  },
+  "quicktime player": {
+    "bundle_id": "com.apple.QuickTimePlayerX",
+    "name": "QuickTime Player"
+  },
+  "rectangle": {
+    "bundle_id": "com.knollsoft.Rectangle",
+    "name": "Rectangle"
+  },
+  "reminders": {
+    "bundle_id": "com.apple.reminders",
+    "name": "Reminders"
+  },
+  "remote mouse": {
+    "bundle_id": "com.remotemouse.remotemouseserver",
+    "name": "Remote Mouse"
+  },
+  "safari": {
+    "bundle_id": "com.apple.Safari",
+    "name": "Safari"
+  },
+  "screen sharing": {
+    "bundle_id": "com.apple.ScreenSharing",
+    "name": "Screen Sharing"
+  },
+  "screenshot": {
+    "bundle_id": "com.apple.screenshot.launcher",
+    "name": "Screenshot"
+  },
+  "script editor": {
+    "bundle_id": "com.apple.ScriptEditor2",
+    "name": "Script Editor"
+  },
+  "shortcuts": {
+    "bundle_id": "com.apple.shortcuts",
+    "name": "Shortcuts"
+  },
+  "siri": {
+    "bundle_id": "com.apple.siri.launcher",
+    "name": "Siri"
+  },
+  "spotify": {
+    "bundle_id": "com.spotify.client",
+    "name": "Spotify"
+  },
+  "stickies": {
+    "bundle_id": "com.apple.Stickies",
+    "name": "Stickies"
+  },
+  "stocks": {
+    "bundle_id": "com.apple.stocks",
+    "name": "Stocks"
+  },
+  "system information": {
+    "bundle_id": "com.apple.SystemProfiler",
+    "name": "System Information"
+  },
+  "system settings": {
+    "bundle_id": "com.apple.systempreferences",
+    "name": "System Settings"
+  },
+  "tailscale": {
+    "bundle_id": "io.tailscale.ipn.macsys",
+    "name": "Tailscale"
+  },
+  "telegram": {
+    "bundle_id": "ru.keepcoder.Telegram",
+    "name": "Telegram"
+  },
+  "terminal": {
+    "bundle_id": "com.apple.Terminal",
+    "name": "Terminal"
+  },
+  "textedit": {
+    "bundle_id": "com.apple.TextEdit",
+    "name": "TextEdit"
+  },
+  "theboringnotch": {
+    "bundle_id": "theboringteam.boringnotch",
+    "name": "TheBoringNotch"
+  },
+  "time machine": {
+    "bundle_id": "com.apple.backup.launcher",
+    "name": "Time Machine"
+  },
+  "tips": {
+    "bundle_id": "com.apple.helpviewer",
+    "name": "Tips"
+  },
+  "tv": {
+    "bundle_id": "com.apple.TV",
+    "name": "TV"
+  },
+  "unsloth studio": {
+    "bundle_id": "ai.unsloth.studio",
+    "name": "Unsloth Studio"
+  },
+  "vlc": {
+    "bundle_id": "org.videolan.vlc",
+    "name": "VLC"
+  },
+  "voicememos": {
+    "bundle_id": "com.apple.VoiceMemos",
+    "name": "VoiceMemos"
+  },
+  "voiceover utility": {
+    "bundle_id": "com.apple.VoiceOverUtility",
+    "name": "VoiceOver Utility"
+  },
+  "weather": {
+    "bundle_id": "com.apple.weather",
+    "name": "Weather"
+  },
+  "whatsapp": {
+    "bundle_id": "net.whatsapp.WhatsApp",
+    "name": "‎WhatsApp"
+  },
+  "wineskin winery": {
+    "bundle_id": "com.unofficial.wineskinwinery",
+    "name": "Wineskin Winery"
+  },
+  "wispr flow": {
+    "bundle_id": "com.electron.wispr-flow",
+    "name": "Wispr Flow"
+  },
+  "wisprlocal": {
+    "bundle_id": "com.anand.wispr-local",
+    "name": "WisprLocal"
+  },
+  "xcode": {
+    "bundle_id": "com.apple.dt.Xcode",
+    "name": "Xcode"
+  },
+  "youtube music": {
+    "bundle_id": "com.github.th-ch.youtube-music",
+    "name": "YouTube Music"
+  },
+  "zoomus": {
+    "bundle_id": "us.zoom.xos",
+    "name": "zoom.us"
+  }
+}
