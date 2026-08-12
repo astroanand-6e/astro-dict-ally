@@ -1120,9 +1120,10 @@ impl ModelManager {
             ModelInfo {
                 id: "astro-codeswitch-http".to_string(),
                 name: "Astro Code-Switch (local server)".to_string(),
-                description: "Hinglish/Gujlish dictation via a locally-run wispr HTTP server. \
-                    Start it first: conda run -n wispr uvicorn wispr.asr.serve_http:app --port 8765"
-                    .to_string(),
+                description:
+                    "Hinglish/Gujlish dictation via a locally-run wispr HTTP server. \
+                    Start it first: conda run -n wispr uvicorn wispr.asr.serve_http:app --port 8766"
+                        .to_string(),
                 filename: String::new(),
                 source: ModelSource::Local,
                 size_mb: 0,

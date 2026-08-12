@@ -673,8 +673,9 @@ impl TranscriptionManager {
             }
             EngineType::HttpAsr => {
                 let settings = get_settings(&self.app_handle);
-                let client =
-                    crate::managers::http_asr_client::HttpAsrClient::new(settings.http_asr_base_url);
+                let client = crate::managers::http_asr_client::HttpAsrClient::new(
+                    settings.http_asr_base_url,
+                );
                 // Spawns the server itself (cold model load can take a while)
                 // if it isn't already up, rather than requiring the user to
                 // start `uvicorn` by hand first.
