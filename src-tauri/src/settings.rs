@@ -387,6 +387,23 @@ pub struct AppSettings {
     /// matters for relative log/model paths).
     #[serde(default = "default_http_asr_autostart_cwd")]
     pub http_asr_autostart_cwd: String,
+    /// Base URL of the headless Clicky helper (screen state/capture/point/ask
+    /// HTTP server). Only consulted when `clicky_enabled` is true.
+    #[serde(default = "default_clicky_base_url")]
+    pub clicky_base_url: String,
+    /// Shell command that starts Clicky if it isn't already running.
+    /// Empty string disables autostart (falls back to requiring the user
+    /// start it manually), mirroring `http_asr_autostart_command`.
+    #[serde(default = "default_clicky_autostart_command")]
+    pub clicky_autostart_command: String,
+    /// Working directory `clicky_autostart_command` runs in.
+    #[serde(default = "default_clicky_autostart_cwd")]
+    pub clicky_autostart_cwd: String,
+    /// Whether the Clicky agent integration is enabled at all. Gates both
+    /// the settings UI section's visibility and whether Astro tries to
+    /// manage/use the Clicky helper.
+    #[serde(default = "default_clicky_enabled")]
+    pub clicky_enabled: bool,
     #[serde(default)]
     pub onboarding_completed: bool,
     #[serde(default = "default_always_on_microphone")]
@@ -501,6 +518,22 @@ fn default_http_asr_autostart_command() -> String {
 
 fn default_http_asr_autostart_cwd() -> String {
     "/Users/anand/Github_project_portfolio/wispr-local".to_string()
+}
+
+fn default_clicky_base_url() -> String {
+    "http://127.0.0.1:5555".to_string()
+}
+
+fn default_clicky_autostart_command() -> String {
+    "".to_string()
+}
+
+fn default_clicky_autostart_cwd() -> String {
+    "".to_string()
+}
+
+fn default_clicky_enabled() -> bool {
+    false
 }
 
 const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 1;
@@ -885,6 +918,10 @@ pub fn get_default_settings() -> AppSettings {
         http_asr_base_url: default_http_asr_base_url(),
         http_asr_autostart_command: default_http_asr_autostart_command(),
         http_asr_autostart_cwd: default_http_asr_autostart_cwd(),
+        clicky_base_url: default_clicky_base_url(),
+        clicky_autostart_command: default_clicky_autostart_command(),
+        clicky_autostart_cwd: default_clicky_autostart_cwd(),
+        clicky_enabled: default_clicky_enabled(),
         onboarding_completed: false,
         always_on_microphone: false,
         selected_microphone: None,

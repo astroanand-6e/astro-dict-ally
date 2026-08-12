@@ -1346,3 +1346,75 @@ pub async fn get_available_accelerators() -> crate::managers::transcription::Ava
         .await
         .expect("get_available_accelerators panicked")
 }
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_clicky_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.clicky_enabled = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_clicky_base_url_setting(app: AppHandle, base_url: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.clicky_base_url = base_url;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_clicky_autostart_command_setting(
+    app: AppHandle,
+    command: String,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.clicky_autostart_command = command;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_clicky_autostart_cwd_setting(app: AppHandle, cwd: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.clicky_autostart_cwd = cwd;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// Result of a Clicky reachability check, surfaced to the settings UI so a
+/// forgotten/crashed helper process shows a clear status instead of the user
+/// only discovering it's down the next time they actually need it.
+#[derive(Serialize, Clone, Debug, Type)]
+pub struct ClickyHealthStatus {
+    pub healthy: bool,
+    pub message: String,
+}
+
+/// Health-checks Clicky at its currently configured base URL without
+/// spawning it — a manual "check connection" button in settings, not the
+/// adopt-or-spawn path `ensure_running` takes when Clicky is actually used.
+#[tauri::command]
+#[specta::specta]
+pub async fn clicky_health(app: AppHandle) -> ClickyHealthStatus {
+    let client = app
+        .state::<std::sync::Arc<crate::managers::clicky_client::ClickyClient>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || match client.health_check() {
+        Ok(()) => ClickyHealthStatus {
+            healthy: true,
+            message: "Clicky is reachable.".to_string(),
+        },
+        Err(e) => ClickyHealthStatus {
+            healthy: false,
+            message: e.to_string(),
+        },
+    })
+    .await
+    .expect("clicky_health panicked")
+}
