@@ -60,7 +60,7 @@ impl HttpAsrClient {
                 .map_err(|e| {
                     anyhow!(
                         "ASR server not reachable at {} ({}). Start it first with:\n  \
-                         conda run -n wispr uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8765",
+                         conda run -n wispr uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8766",
                         base_url,
                         e
                     )
@@ -74,7 +74,7 @@ impl HttpAsrClient {
     /// Makes sure the server is reachable, spawning it if it isn't.
     ///
     /// `spawn_command` is run via `sh -c` in `spawn_cwd` (e.g. `python -m
-    /// uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8765` in the
+    /// uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8766` in the
     /// wispr-local repo, using the wispr conda env's python). stdout/stderr
     /// are redirected to `/tmp/wispr_asr_server.log` so a failed cold start
     /// is diagnosable instead of silently swallowed. Cold start includes

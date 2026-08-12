@@ -173,11 +173,19 @@ pub fn tray_tooltip() -> String {
     version_label()
 }
 
+/// Shown in the tray menu's first item and as the tray tooltip.
+///
+/// Deliberately not derived from `CARGO_PKG_VERSION`. That version is still the
+/// upstream Handy semver the updater and appcast compare against, whereas this
+/// is Astro's own release signature and moves independently. Keep the two in
+/// step by hand when Astro cuts a release.
+const APP_SIGNATURE: &str = "astro_alpha0.01";
+
 fn version_label() -> String {
     if cfg!(debug_assertions) {
-        format!("Handy v{} (Dev)", env!("CARGO_PKG_VERSION"))
+        format!("{} (Dev)", APP_SIGNATURE)
     } else {
-        format!("Handy v{}", env!("CARGO_PKG_VERSION"))
+        APP_SIGNATURE.to_string()
     }
 }
 
