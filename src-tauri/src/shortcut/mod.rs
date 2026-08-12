@@ -1418,3 +1418,48 @@ pub async fn clicky_health(app: AppHandle) -> ClickyHealthStatus {
     .await
     .expect("clicky_health panicked")
 }
+
+/// Fetches Clicky's current voice state and macOS permission flags — used by
+/// the agent onboarding step and settings UI to show live permission status.
+#[tauri::command]
+#[specta::specta]
+pub async fn clicky_state(
+    app: AppHandle,
+) -> Result<crate::managers::clicky_client::ClickyState, String> {
+    let client = app
+        .state::<std::sync::Arc<crate::managers::clicky_client::ClickyClient>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || client.fetch_state().map_err(|e| e.to_string()))
+        .await
+        .expect("clicky_state panicked")
+}
+
+/// Asks Clicky to trigger the macOS ScreenCaptureKit permission prompt.
+/// The helper must be restarted after the user approves for the grant to
+/// take effect.
+#[tauri::command]
+#[specta::specta]
+pub async fn clicky_request_permissions(app: AppHandle) -> Result<(), String> {
+    let client = app
+        .state::<std::sync::Arc<crate::managers::clicky_client::ClickyClient>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        client.request_permissions().map_err(|e| e.to_string())
+    })
+    .await
+    .expect("clicky_request_permissions panicked")
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_clicky_orchestrator_setting(
+    app: AppHandle,
+    orchestrator: String,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.clicky_orchestrator = orchestrator;
+    settings::write_settings(&app, settings);
+    Ok(())
+}

@@ -404,6 +404,11 @@ pub struct AppSettings {
     /// manage/use the Clicky helper.
     #[serde(default = "default_clicky_enabled")]
     pub clicky_enabled: bool,
+    /// Which brain answers agent (Clicky) requests: `local-qwen`,
+    /// `local-lfm2`, or `claude-subscription`. Purely descriptive on the
+    /// Astro side today — Clicky itself decides how to route based on this.
+    #[serde(default = "default_clicky_orchestrator")]
+    pub clicky_orchestrator: String,
     #[serde(default)]
     pub onboarding_completed: bool,
     #[serde(default = "default_always_on_microphone")]
@@ -534,6 +539,10 @@ fn default_clicky_autostart_cwd() -> String {
 
 fn default_clicky_enabled() -> bool {
     false
+}
+
+fn default_clicky_orchestrator() -> String {
+    "local-qwen-35b".to_string()
 }
 
 const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 1;
@@ -927,6 +936,7 @@ pub fn get_default_settings() -> AppSettings {
         clicky_autostart_command: default_clicky_autostart_command(),
         clicky_autostart_cwd: default_clicky_autostart_cwd(),
         clicky_enabled: default_clicky_enabled(),
+        clicky_orchestrator: default_clicky_orchestrator(),
         onboarding_completed: false,
         always_on_microphone: false,
         selected_microphone: None,

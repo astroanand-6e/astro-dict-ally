@@ -5,8 +5,15 @@ import { SettingContainer } from "../../ui/SettingContainer";
 import { ToggleSwitch } from "../../ui/ToggleSwitch";
 import { Input } from "../../ui/Input";
 import { Button } from "../../ui/Button";
+import { Dropdown } from "../../ui/Dropdown";
 import { useSettings } from "../../../hooks/useSettings";
 import { commands } from "@/bindings";
+
+const ORCHESTRATOR_OPTIONS = [
+  "local-qwen-35b",
+  "local-lfm-26b",
+  "claude-subscription",
+] as const;
 
 export const AgentSettings: React.FC = () => {
   const { t } = useTranslation();
@@ -16,6 +23,12 @@ export const AgentSettings: React.FC = () => {
   const baseUrl = getSetting("clicky_base_url") ?? "";
   const autostartCommand = getSetting("clicky_autostart_command") ?? "";
   const autostartCwd = getSetting("clicky_autostart_cwd") ?? "";
+  const orchestrator = getSetting("clicky_orchestrator") ?? "local-qwen-35b";
+
+  const orchestratorOptions = ORCHESTRATOR_OPTIONS.map((value) => ({
+    value,
+    label: t(`settings.agent.orchestrator.options.${value}`),
+  }));
 
   const [healthStatus, setHealthStatus] = useState<{
     healthy: boolean;
@@ -140,6 +153,22 @@ export const AgentSettings: React.FC = () => {
               </span>
             )}
           </div>
+        </SettingContainer>
+      </SettingsGroup>
+
+      <SettingsGroup title={t("settings.agent.groups.orchestrator")}>
+        <SettingContainer
+          title={t("settings.agent.orchestrator.label")}
+          description={t("settings.agent.orchestrator.description")}
+          descriptionMode="tooltip"
+          grouped={true}
+        >
+          <Dropdown
+            options={orchestratorOptions}
+            selectedValue={orchestrator}
+            onSelect={(value) => updateSetting("clicky_orchestrator", value)}
+            disabled={isUpdating("clicky_orchestrator")}
+          />
         </SettingContainer>
       </SettingsGroup>
     </div>

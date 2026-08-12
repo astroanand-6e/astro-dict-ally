@@ -174,6 +174,8 @@ const settingUpdaters: {
     commands.changeClickyAutostartCommandSetting(value as string),
   clicky_autostart_cwd: (value) =>
     commands.changeClickyAutostartCwdSetting(value as string),
+  clicky_orchestrator: (value) =>
+    commands.changeClickyOrchestratorSetting(value as string),
 };
 
 export const useSettingsStore = create<SettingsStore>()(

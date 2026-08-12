@@ -12,7 +12,11 @@ import "./App.css";
 import AccessibilityPermissions from "./components/AccessibilityPermissions";
 import SecureInputWarning from "./components/SecureInputWarning";
 import Footer from "./components/footer";
-import Onboarding, { AccessibilityOnboarding } from "./components/onboarding";
+import Onboarding, {
+  AccessibilityOnboarding,
+  AgentOnboarding,
+  OrchestratorOnboarding,
+} from "./components/onboarding";
 import { Sidebar, SidebarSection, SECTIONS_CONFIG } from "./components/Sidebar";
 import { WhatsNewGate } from "./components/whats-new";
 import { useSettings } from "./hooks/useSettings";
@@ -20,7 +24,12 @@ import { useSettingsStore } from "./stores/settingsStore";
 import { commands } from "@/bindings";
 import { getLanguageDirection, initializeRTL } from "@/lib/utils/rtl";
 
-type OnboardingStep = "accessibility" | "model" | "done";
+type OnboardingStep =
+  | "accessibility"
+  | "model"
+  | "agent"
+  | "orchestrator"
+  | "done";
 
 const renderSettingsContent = (section: SidebarSection) => {
   const ActiveComponent =
@@ -246,7 +255,16 @@ function App() {
   };
 
   const handleModelSelected = () => {
-    // Transition to main app - user has started a download
+    // Transition to the (optional) agent companion steps - user has started
+    // a model download
+    setOnboardingStep("agent");
+  };
+
+  const handleAgentComplete = () => {
+    setOnboardingStep("orchestrator");
+  };
+
+  const handleOrchestratorComplete = () => {
     setOnboardingStep("done");
   };
 
@@ -287,6 +305,12 @@ function App() {
     );
   } else if (onboardingStep === "model") {
     content = <Onboarding onModelSelected={handleModelSelected} />;
+  } else if (onboardingStep === "agent") {
+    content = <AgentOnboarding onComplete={handleAgentComplete} />;
+  } else if (onboardingStep === "orchestrator") {
+    content = (
+      <OrchestratorOnboarding onComplete={handleOrchestratorComplete} />
+    );
   } else {
     content = (
       <div
