@@ -1,7 +1,26 @@
 use anyhow::{anyhow, Result};
+use serde::{Deserialize, Serialize};
+use specta::Type;
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+
+/// Snapshot of Clicky's `/state` endpoint. Screen Recording is actually two
+/// separate macOS grants: `has_screen_recording_permission` is the CGPreflight
+/// check, while `has_screen_content_permission` is whether ScreenCaptureKit
+/// will actually return displays. The former can be `true` while the latter
+/// is `false` — that's the state where screen capture silently fails with
+/// "the user declined TCC" and no system prompt appears. After approving the
+/// ScreenCaptureKit prompt, Clicky must be restarted before it takes effect.
+#[derive(Serialize, Deserialize, Type, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct ClickyState {
+    pub voice_state: String,
+    pub has_accessibility_permission: bool,
+    pub has_screen_recording_permission: bool,
+    pub has_screen_content_permission: bool,
+    pub has_microphone_permission: bool,
+}
 
 /// Client for the headless Clicky helper — a small local HTTP server that
 /// exposes screen state/capture/point/ask endpoints for an agentic overlay.
@@ -57,6 +76,47 @@ impl ClickyClient {
                 })?
                 .error_for_status()
                 .map_err(|e| anyhow!("Clicky health check failed: {}", e))?;
+            Ok(())
+        })
+    }
+
+    /// Fetches Clicky's current state — voice state plus the four macOS
+    /// permission flags — so the UI can show live pass/fail status.
+    pub fn fetch_state(&self) -> Result<ClickyState> {
+        let base_url = self.base_url.clone();
+        run_off_tokio(move || {
+            let url = format!("{}/state", base_url);
+            let client = reqwest::blocking::Client::builder()
+                .timeout(std::time::Duration::from_secs(3))
+                .build()?;
+            let state = client
+                .get(&url)
+                .send()
+                .map_err(|e| anyhow!("Clicky not reachable at {} ({}).", base_url, e))?
+                .error_for_status()
+                .map_err(|e| anyhow!("Clicky state request failed: {}", e))?
+                .json::<ClickyState>()
+                .map_err(|e| anyhow!("Failed to parse Clicky state response: {}", e))?;
+            Ok(state)
+        })
+    }
+
+    /// Triggers the macOS ScreenCaptureKit permission prompt via Clicky.
+    /// Note: Clicky must be restarted after the user approves for
+    /// ScreenCaptureKit to actually pick up the grant.
+    pub fn request_permissions(&self) -> Result<()> {
+        let base_url = self.base_url.clone();
+        run_off_tokio(move || {
+            let url = format!("{}/permissions/request", base_url);
+            let client = reqwest::blocking::Client::builder()
+                .timeout(std::time::Duration::from_secs(3))
+                .build()?;
+            client
+                .post(&url)
+                .send()
+                .map_err(|e| anyhow!("Clicky not reachable at {} ({}).", base_url, e))?
+                .error_for_status()
+                .map_err(|e| anyhow!("Clicky permission request failed: {}", e))?;
             Ok(())
         })
     }

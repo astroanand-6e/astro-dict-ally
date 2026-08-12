@@ -119,6 +119,53 @@
         "checkFailed": "Failed to check permissions. Please try again.",
         "requestFailed": "Failed to request permission. Please try again."
       }
+    },
+    "agent": {
+      "title": "Agent Companion",
+      "description": "Astro can pair with a separate helper app that sees your screen and acts on it for you. This step is optional — you can set it up later in Settings.",
+      "separateAppNotice": "The agent companion (\"astro-hands\") is a separate app with its own macOS permissions, independent from Astro's.",
+      "enabled": {
+        "label": "Enable Agent Companion"
+      },
+      "checkConnection": {
+        "button": "Check Connection",
+        "checking": "Checking...",
+        "healthy": "Connected",
+        "unhealthy": "Not reachable"
+      },
+      "permissions": {
+        "title": "Helper Permissions",
+        "restartNotice": "After approving screen access, restart the agent companion helper for it to take effect.",
+        "accessibility": "Accessibility",
+        "screenRecording": "Screen Recording (preflight)",
+        "screenContent": "Screen Content (ScreenCaptureKit)",
+        "microphone": "Microphone",
+        "granted": "Granted",
+        "notGranted": "Not granted",
+        "requestButton": "Request Screen Access",
+        "requesting": "Requesting...",
+        "unavailable": "Connect to the agent companion to see permission status."
+      },
+      "skip": "Skip"
+    },
+    "orchestrator": {
+      "title": "Choose Your Agent's Brain",
+      "description": "Pick which model answers requests from the agent companion. You can change this later in Settings.",
+      "options": {
+        "local-qwen-35b": {
+          "label": "Local — Qwen3.6-35B-A3B",
+          "description": "~21 GB RAM, can see the screen, ~1.7 s response, fully private."
+        },
+        "local-lfm-26b": {
+          "label": "Local — LFM2.5-2.6B",
+          "description": "1.5 GB, fast, cannot see the screen — text/routing only."
+        },
+        "claude-subscription": {
+          "label": "Claude subscription",
+          "description": "Uses your own Claude Code login, ~9 s response, leaves the machine."
+        }
+      },
+      "skip": "Skip"
     }
   },
   "modelSelector": {
@@ -374,7 +421,17 @@
     "agent": {
       "title": "Clicky Agent",
       "groups": {
-        "connection": "Connection"
+        "connection": "Connection",
+        "orchestrator": "Orchestrator"
+      },
+      "orchestrator": {
+        "label": "Agent Brain",
+        "description": "Which model answers requests from the agent companion.",
+        "options": {
+          "local-qwen-35b": "Local — Qwen3.6-35B-A3B (screen-aware, ~1.7s, private)",
+          "local-lfm-26b": "Local — LFM2.5-2.6B (fast, text only)",
+          "claude-subscription": "Claude subscription (~9s, leaves the machine)"
+        }
       },
       "enabled": {
         "label": "Enable Clicky Agent",
@@ -650,6 +707,7 @@
     "open": "Open",
     "copy": "Copy",
     "clear": "Clear",
+    "continue": "Continue",
     "noOptionsFound": "No options found"
   },
   "accessibility": {
