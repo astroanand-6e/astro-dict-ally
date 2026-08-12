@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Handy",
+  "productName": "Astro",
   "version": "0.9.4",
-  "identifier": "com.pais.handy",
+  "identifier": "com.anand.astro",
   "build": {
     "beforeDevCommand": "bun run dev",
     "devUrl": "http://localhost:1420",

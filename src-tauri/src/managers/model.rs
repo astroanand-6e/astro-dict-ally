@@ -36,6 +36,11 @@ pub enum EngineType {
     GigaAM,
     Canary,
     Cohere,
+    /// A model served by a locally-run HTTP process outside Handy's own
+    /// binary (e.g. `wispr.asr.serve_http` wrapping a Python/MLX model).
+    /// Always "downloaded" — there's nothing for Handy to fetch, the user
+    /// starts the server themselves.
+    HttpAsr,
 }
 
 /// Where a model comes from and how Handy obtains it — the routing discriminant
@@ -1102,6 +1107,39 @@ impl ModelManager {
                 is_custom: false,
                 supports_streaming: false,
                 supports_language_detection: true,
+            },
+        );
+
+        // Code-switch dictation model, served locally via
+        // `wispr.asr.serve_http` (Python/MLX, run manually by the user with
+        // `uvicorn` before selecting this model). Nothing to download —
+        // Astro just needs the model to show up so it can be selected and
+        // dispatched to over HTTP.
+        available_models.insert(
+            "astro-codeswitch-http".to_string(),
+            ModelInfo {
+                id: "astro-codeswitch-http".to_string(),
+                name: "Astro Code-Switch (local server)".to_string(),
+                description: "Hinglish/Gujlish dictation via a locally-run wispr HTTP server. \
+                    Start it first: conda run -n wispr uvicorn wispr.asr.serve_http:app --port 8765"
+                    .to_string(),
+                filename: String::new(),
+                source: ModelSource::Local,
+                size_mb: 0,
+                is_downloaded: true,
+                is_downloading: false,
+                partial_size: 0,
+                is_directory: false,
+                engine_type: EngineType::HttpAsr,
+                accuracy_score: 0.9,
+                speed_score: 0.8,
+                supports_translation: false,
+                is_recommended: false,
+                supported_languages: vec!["hi".to_string(), "gu".to_string(), "en".to_string()],
+                supports_language_selection: false,
+                is_custom: false,
+                supports_streaming: false,
+                supports_language_detection: false,
             },
         );
 
@@ -2485,6 +2523,12 @@ impl ModelManager {
                 "Model is currently downloading: {}",
                 model_id
             ));
+        }
+
+        if matches!(model_info.engine_type, EngineType::HttpAsr) {
+            // No on-disk file — the "model" is a URL, not a path. The engine
+            // constructor reads the base URL straight from settings instead.
+            return Ok(PathBuf::new());
         }
 
         if let ModelSource::HuggingFace { repo_id, revision } = &model_info.source {

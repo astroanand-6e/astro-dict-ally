@@ -371,6 +371,22 @@ pub struct AppSettings {
     pub whats_new_last_seen_version: String,
     #[serde(default = "default_model")]
     pub selected_model: String,
+    /// Base URL of the locally-run ASR HTTP server (e.g. `wispr.asr.serve_http`),
+    /// used only when the selected model's `engine_type` is `HttpAsr`.
+    #[serde(default = "default_http_asr_base_url")]
+    pub http_asr_base_url: String,
+    /// Shell command that starts the ASR server if it isn't already running
+    /// when the `HttpAsr` model is loaded. Empty string disables autostart
+    /// (falls back to requiring the user start it manually). Machine-specific
+    /// absolute paths are expected here — this isn't meant to be portable
+    /// across machines, just to skip the manual `uvicorn` step on this one.
+    #[serde(default = "default_http_asr_autostart_command")]
+    pub http_asr_autostart_command: String,
+    /// Working directory `http_asr_autostart_command` runs in (the wispr-local
+    /// repo root — `serve_http.py` is invoked as a module so cwd mostly just
+    /// matters for relative log/model paths).
+    #[serde(default = "default_http_asr_autostart_cwd")]
+    pub http_asr_autostart_cwd: String,
     #[serde(default)]
     pub onboarding_completed: bool,
     #[serde(default = "default_always_on_microphone")]
@@ -473,6 +489,18 @@ pub struct AppSettings {
 
 fn default_model() -> String {
     "".to_string()
+}
+
+fn default_http_asr_base_url() -> String {
+    "http://127.0.0.1:8766".to_string()
+}
+
+fn default_http_asr_autostart_command() -> String {
+    "/Users/anand/miniconda3/envs/wispr/bin/python -m uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8766".to_string()
+}
+
+fn default_http_asr_autostart_cwd() -> String {
+    "/Users/anand/Github_project_portfolio/wispr-local".to_string()
 }
 
 const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 1;
@@ -854,6 +882,9 @@ pub fn get_default_settings() -> AppSettings {
         show_whats_new_on_update: default_show_whats_new_on_update(),
         whats_new_last_seen_version: default_whats_new_last_seen_version(),
         selected_model: "".to_string(),
+        http_asr_base_url: default_http_asr_base_url(),
+        http_asr_autostart_command: default_http_asr_autostart_command(),
+        http_asr_autostart_cwd: default_http_asr_autostart_cwd(),
         onboarding_completed: false,
         always_on_microphone: false,
         selected_microphone: None,
