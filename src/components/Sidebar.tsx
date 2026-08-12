@@ -75,7 +75,10 @@ export const SECTIONS_CONFIG = {
     labelKey: "sidebar.agent",
     icon: Bot,
     component: AgentSettings,
-    enabled: (settings) => settings?.clicky_enabled ?? false,
+    // Always visible, unlike postprocessing, because this section *contains*
+    // its own enable toggle. Gating it on clicky_enabled hid the only control
+    // that can set clicky_enabled, so the agent could never be turned on.
+    enabled: () => true,
   },
   debug: {
     labelKey: "sidebar.debug",
