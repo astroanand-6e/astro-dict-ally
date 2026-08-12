@@ -45,3 +45,6 @@ result
 
 # Python bytecode (scripts/)
 __pycache__/
+
+# graphify knowledge-graph output (regenerable tool artifact)
+graphify-out/

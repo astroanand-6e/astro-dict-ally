@@ -1,0 +1,222 @@
+use anyhow::{anyhow, Result};
+use serde::Deserialize;
+use std::io::Cursor;
+use std::process::{Child, Command, Stdio};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+/// Client for a locally-run ASR HTTP server (e.g. `wispr.asr.serve_http`,
+/// wrapping the Python/MLX 4-bit code-switch dictation model). Mirrors the
+/// request pattern in `llm_client.rs`, but for the transcription stage
+/// itself rather than post-processing: this is the whole engine, not an
+/// LLM pass over an existing transcript.
+///
+/// If the server isn't already up, `ensure_running` spawns it itself (see
+/// `settings.http_asr_autostart_command`/`_cwd`) rather than requiring the
+/// user to run `uvicorn` by hand first.
+///
+/// The spawned process is a Python/MLX server holding the model in unified
+/// memory for as long as it runs — it is NOT freed just because Astro drops
+/// this Rust struct (dropping `HttpAsrClient` only frees the `base_url`
+/// string; the actual process is a separate PID Rust doesn't own by
+/// default). `child` tracks the process *we* spawned so `Drop` can kill it,
+/// which is what actually releases that memory when the user switches away
+/// from this model or quits Astro. If the server was already running when
+/// `ensure_running` was called (the user started it manually), `child` stays
+/// `None` and we never touch it — only processes we spawned ourselves get
+/// killed by us.
+#[derive(Debug, Clone)]
+pub struct HttpAsrClient {
+    base_url: String,
+    child: Arc<Mutex<Option<Child>>>,
+}
+
+#[derive(Deserialize)]
+struct TranscribeResponse {
+    text: String,
+}
+
+impl HttpAsrClient {
+    pub fn new(base_url: impl Into<String>) -> Self {
+        Self {
+            base_url: base_url.into(),
+            child: Arc::new(Mutex::new(None)),
+        }
+    }
+
+    /// Confirms the server is reachable before it's selected as the active
+    /// engine, so a forgotten `uvicorn` process fails fast with a clear error
+    /// instead of surfacing as a mysterious transcription failure later.
+    pub fn health_check(&self) -> Result<()> {
+        let base_url = self.base_url.clone();
+        run_off_tokio(move || {
+            let url = format!("{}/health", base_url);
+            let client = reqwest::blocking::Client::builder()
+                .timeout(std::time::Duration::from_secs(3))
+                .build()?;
+            client
+                .get(&url)
+                .send()
+                .map_err(|e| {
+                    anyhow!(
+                        "ASR server not reachable at {} ({}). Start it first with:\n  \
+                         conda run -n wispr uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8765",
+                        base_url,
+                        e
+                    )
+                })?
+                .error_for_status()
+                .map_err(|e| anyhow!("ASR server health check failed: {}", e))?;
+            Ok(())
+        })
+    }
+
+    /// Makes sure the server is reachable, spawning it if it isn't.
+    ///
+    /// `spawn_command` is run via `sh -c` in `spawn_cwd` (e.g. `python -m
+    /// uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8765` in the
+    /// wispr-local repo, using the wispr conda env's python). stdout/stderr
+    /// are redirected to `/tmp/wispr_asr_server.log` so a failed cold start
+    /// is diagnosable instead of silently swallowed. Cold start includes
+    /// loading the MLX model into memory, so this polls for up to 90s rather
+    /// than failing fast like `health_check` does.
+    pub fn ensure_running(&self, spawn_command: &str, spawn_cwd: &str) -> Result<()> {
+        if self.health_check().is_ok() {
+            return Ok(());
+        }
+        if spawn_command.trim().is_empty() {
+            return self.health_check(); // surfaces the normal "not reachable" error
+        }
+
+        let log = std::fs::File::create("/tmp/wispr_asr_server.log")
+            .map_err(|e| anyhow!("Failed to create ASR server log file: {}", e))?;
+        let log_err = log
+            .try_clone()
+            .map_err(|e| anyhow!("Failed to clone ASR server log handle: {}", e))?;
+
+        let child = Command::new("sh")
+            .arg("-c")
+            .arg(spawn_command)
+            .current_dir(spawn_cwd)
+            .stdin(Stdio::null())
+            .stdout(Stdio::from(log))
+            .stderr(Stdio::from(log_err))
+            .spawn()
+            .map_err(|e| {
+                anyhow!(
+                    "Failed to start ASR server ({}). Command: {}",
+                    e,
+                    spawn_command
+                )
+            })?;
+        // Tracked so Drop can kill it later and actually free the model's
+        // memory — see the struct doc comment.
+        *self.child.lock().unwrap() = Some(child);
+
+        for _ in 0..90 {
+            std::thread::sleep(Duration::from_secs(1));
+            if self.health_check().is_ok() {
+                return Ok(());
+            }
+        }
+        Err(anyhow!(
+            "ASR server didn't become healthy within 90s of starting it. \
+             Check /tmp/wispr_asr_server.log for details."
+        ))
+    }
+
+    /// Encodes `audio` (mono f32 @ 16kHz) as WAV in memory and POSTs it to the
+    /// server's `/transcribe` endpoint, returning the transcript text.
+    pub fn transcribe(&self, audio: &[f32]) -> Result<String> {
+        let wav_bytes = encode_wav_16k_mono(audio)?;
+        let base_url = self.base_url.clone();
+        run_off_tokio(move || {
+            let url = format!("{}/transcribe", base_url);
+            let client = reqwest::blocking::Client::builder()
+                // Local MLX inference on a real utterance is sub-second, but give
+                // generous headroom for a cold-start model load on first call.
+                .timeout(std::time::Duration::from_secs(60))
+                .build()?;
+
+            let part = reqwest::blocking::multipart::Part::bytes(wav_bytes)
+                .file_name("audio.wav")
+                .mime_str("audio/wav")?;
+            let form = reqwest::blocking::multipart::Form::new().part("audio", part);
+
+            let response = client
+                .post(&url)
+                .multipart(form)
+                .send()
+                .map_err(|e| anyhow!("ASR server request failed: {}", e))?
+                .error_for_status()
+                .map_err(|e| anyhow!("ASR server returned an error: {}", e))?;
+
+            let parsed: TranscribeResponse = response
+                .json()
+                .map_err(|e| anyhow!("Failed to parse ASR server response: {}", e))?;
+            Ok(parsed.text)
+        })
+    }
+}
+
+impl Drop for HttpAsrClient {
+    /// Kills the server process *we* spawned, if any, so switching away from
+    /// this model (or quitting Astro) actually frees the multi-GB MLX model
+    /// from memory instead of leaving an orphaned `uvicorn` process running
+    /// forever. `Arc<Mutex<..>>` means every clone of this client runs this
+    /// on drop, but `.take()` guarantees only the clone that drops last (the
+    /// one that actually empties the `Option`) sends the kill — the others
+    /// see `None` and no-op.
+    fn drop(&mut self) {
+        if let Ok(mut guard) = self.child.lock() {
+            if let Some(mut child) = guard.take() {
+                let pid = child.id();
+                if let Err(e) = child.kill() {
+                    log::warn!("Failed to kill ASR server process {}: {}", pid, e);
+                } else {
+                    log::info!("Killed ASR server process {} (model unloaded)", pid);
+                }
+                // Reap so it doesn't linger as a zombie.
+                let _ = child.wait();
+            }
+        }
+    }
+}
+
+/// Runs `f` on a fresh, plain OS thread and blocks the caller until it's done.
+///
+/// `reqwest::blocking` builds its own tiny tokio runtime internally; entering
+/// (and later dropping) that runtime panics with "Cannot drop a runtime in a
+/// context where blocking is not allowed" if the calling thread is already a
+/// tokio worker thread (which it is here — Tauri's async command/event
+/// machinery runs transcription inside its own runtime). A dedicated
+/// `std::thread` has no tokio context at all, so the blocking client is safe
+/// to construct and tear down there.
+fn run_off_tokio<T, F>(f: F) -> Result<T>
+where
+    T: Send + 'static,
+    F: FnOnce() -> Result<T> + Send + 'static,
+{
+    std::thread::spawn(f)
+        .join()
+        .map_err(|_| anyhow!("ASR HTTP request thread panicked"))?
+}
+
+fn encode_wav_16k_mono(audio: &[f32]) -> Result<Vec<u8>> {
+    let spec = hound::WavSpec {
+        channels: 1,
+        sample_rate: 16_000,
+        bits_per_sample: 16,
+        sample_format: hound::SampleFormat::Int,
+    };
+    let mut cursor = Cursor::new(Vec::new());
+    {
+        let mut writer = hound::WavWriter::new(&mut cursor, spec)?;
+        for &sample in audio {
+            let clamped = sample.clamp(-1.0, 1.0);
+            writer.write_sample((clamped * i16::MAX as f32) as i16)?;
+        }
+        writer.finalize()?;
+    }
+    Ok(cursor.into_inner())
+}

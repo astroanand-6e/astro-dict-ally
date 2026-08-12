@@ -178,6 +178,8 @@ enum LoadedEngine {
     GigaAM(GigaAMModel),
     Canary(CanaryModel),
     Cohere(CohereModel),
+    /// A model served by a locally-run HTTP process (e.g. `wispr.asr.serve_http`).
+    HttpAsr(crate::managers::http_asr_client::HttpAsrClient),
 }
 
 /// RAII guard that clears the `is_loading` flag and notifies waiters on drop.
@@ -668,6 +670,25 @@ impl TranscriptionManager {
                     anyhow::anyhow!(error_msg)
                 })?;
                 LoadedEngine::Cohere(engine)
+            }
+            EngineType::HttpAsr => {
+                let settings = get_settings(&self.app_handle);
+                let client =
+                    crate::managers::http_asr_client::HttpAsrClient::new(settings.http_asr_base_url);
+                // Spawns the server itself (cold model load can take a while)
+                // if it isn't already up, rather than requiring the user to
+                // start `uvicorn` by hand first.
+                client
+                    .ensure_running(
+                        &settings.http_asr_autostart_command,
+                        &settings.http_asr_autostart_cwd,
+                    )
+                    .map_err(|e| {
+                        let error_msg = e.to_string();
+                        emit_loading_failed(&error_msg);
+                        anyhow::anyhow!(error_msg)
+                    })?;
+                LoadedEngine::HttpAsr(client)
             }
         };
 
@@ -1347,6 +1368,9 @@ impl TranscriptionManager {
                             .map(|r| r.text)
                             .map_err(|e| anyhow::anyhow!("Cohere transcription failed: {}", e))
                     }
+                    LoadedEngine::HttpAsr(client) => client
+                        .transcribe(&audio)
+                        .map_err(|e| anyhow::anyhow!("HTTP ASR transcription failed: {}", e)),
                 }
             }));
 
