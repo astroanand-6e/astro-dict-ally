@@ -228,14 +228,12 @@ pub fn update_tray_menu(app: &AppHandle, locale: Option<&str>) {
         settings_accelerator,
     )
     .expect("failed to create settings item");
-    let check_updates_i = MenuItem::with_id(
-        app,
-        "check_updates",
-        &strings.check_updates,
-        settings.update_checks_enabled,
-        None::<&str>,
-    )
-    .expect("failed to create check updates item");
+    // No "Check for Updates" item. The updater endpoint pointed at upstream
+    // Handy's releases, so triggering it replaced this app with cjpais/Handy —
+    // different bundle id, none of Astro's branding, and the settings store
+    // orphaned behind it. Astro has no release feed of its own yet, so the
+    // honest state is no update path at all rather than one aimed at somebody
+    // else's build. Restore this only alongside an Astro-owned endpoint.
     let copy_last_transcript_i = MenuItem::with_id(
         app,
         "copy_last_transcript",
@@ -302,7 +300,6 @@ pub fn update_tray_menu(app: &AppHandle, locale: Option<&str>) {
                     &copy_last_transcript_i,
                     &separator(),
                     &settings_i,
-                    &check_updates_i,
                     &separator(),
                     &quit_i,
                 ],
@@ -320,7 +317,6 @@ pub fn update_tray_menu(app: &AppHandle, locale: Option<&str>) {
                 &unload_model_i,
                 &separator(),
                 &settings_i,
-                &check_updates_i,
                 &separator(),
                 &quit_i,
             ],
