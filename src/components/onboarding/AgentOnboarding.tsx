@@ -28,8 +28,13 @@ const AgentOnboarding: React.FC<AgentOnboardingProps> = ({ onComplete }) => {
 
   const refreshState = useCallback(async () => {
     try {
-      const state = await commands.clickyState();
-      setClickyState(state);
+      // tauri-specta wraps fallible commands in a Result rather than throwing,
+      // so an unreachable helper arrives here as `{status: "error"}` — not an
+      // exception. Unwrapping is what distinguishes "helper is down" from
+      // "helper answered", and both must clear stale flags rather than leave
+      // the last good reading on screen.
+      const result = await commands.clickyState();
+      setClickyState(result.status === "ok" ? result.data : null);
     } catch {
       setClickyState(null);
     }

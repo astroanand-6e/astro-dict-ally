@@ -486,6 +486,14 @@ async changeClickyAutostartCwdSetting(cwd: string) : Promise<Result<null, string
     else return { status: "error", error: e  as any };
 }
 },
+async changeClickyOrchestratorSetting(orchestrator: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_clicky_orchestrator_setting", { orchestrator }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 /**
  * Health-checks Clicky at its currently configured base URL without
  * spawning it — a manual "check connection" button in settings, not the
@@ -493,6 +501,31 @@ async changeClickyAutostartCwdSetting(cwd: string) : Promise<Result<null, string
  */
 async clickyHealth() : Promise<ClickyHealthStatus> {
     return await TAURI_INVOKE("clicky_health");
+},
+/**
+ * Fetches Clicky's current voice state and macOS permission flags — used by
+ * the agent onboarding step and settings UI to show live permission status.
+ */
+async clickyState() : Promise<Result<ClickyState, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("clicky_state") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Asks Clicky to trigger the macOS ScreenCaptureKit permission prompt.
+ * The helper must be restarted after the user approves for the grant to
+ * take effect.
+ */
+async clickyRequestPermissions() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("clicky_request_permissions") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 },
 /**
  * Start key recording mode
@@ -1025,7 +1058,13 @@ clicky_autostart_cwd?: string;
  * the settings UI section's visibility and whether Astro tries to
  * manage/use the Clicky helper.
  */
-clicky_enabled?: boolean; onboarding_completed?: boolean; always_on_microphone?: boolean; selected_microphone?: string | null; clamshell_microphone?: string | null; selected_output_device?: string | null; translate_to_english?: boolean; selected_language?: string; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; keyboard_implementation?: KeyboardImplementation; show_tray_icon?: boolean; paste_delay_ms?: number; paste_delay_after_ms?: number; 
+clicky_enabled?: boolean; 
+/**
+ * Which brain answers agent (Clicky) requests: `local-qwen`,
+ * `local-lfm2`, or `claude-subscription`. Purely descriptive on the
+ * Astro side today — Clicky itself decides how to route based on this.
+ */
+clicky_orchestrator?: string; onboarding_completed?: boolean; always_on_microphone?: boolean; selected_microphone?: string | null; clamshell_microphone?: string | null; selected_output_device?: string | null; translate_to_english?: boolean; selected_language?: string; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; keyboard_implementation?: KeyboardImplementation; show_tray_icon?: boolean; paste_delay_ms?: number; paste_delay_after_ms?: number; 
 /**
  * Debug-gated ("beta") receipt-sequenced paste: restore the clipboard only
  * after the target app actually reads the transcript, instead of after a
@@ -1048,6 +1087,16 @@ export type BindingResponse = { success: boolean; binding: ShortcutBinding | nul
  * only discovering it's down the next time they actually need it.
  */
 export type ClickyHealthStatus = { healthy: boolean; message: string }
+/**
+ * Snapshot of Clicky's `/state` endpoint. Screen Recording is actually two
+ * separate macOS grants: `has_screen_recording_permission` is the CGPreflight
+ * check, while `has_screen_content_permission` is whether ScreenCaptureKit
+ * will actually return displays. The former can be `true` while the latter
+ * is `false` — that's the state where screen capture silently fails with
+ * "the user declined TCC" and no system prompt appears. After approving the
+ * ScreenCaptureKit prompt, Clicky must be restarted before it takes effect.
+ */
+export type ClickyState = { voiceState: string; hasAccessibilityPermission: boolean; hasScreenRecordingPermission: boolean; hasScreenContentPermission: boolean; hasMicrophonePermission: boolean }
 export type ClipboardHandling = "dont_modify" | "copy_to_clipboard"
 export type CustomSounds = { start: boolean; stop: boolean }
 export type EngineType = 
