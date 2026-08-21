@@ -465,11 +465,20 @@ export const ActivitySettings: React.FC = () => {
       }
 
       try {
-        const result = await commands.agentSessionsList(PAGE_SIZE, offset);
+        // Argument order is (offset, limit) — matching agent_sessions_list in
+        // src-tauri/src/shortcut/mod.rs. Both are numbers, so swapping them is
+        // invisible to the type checker and shows up only as an empty list.
+        const result = await commands.agentSessionsList(offset, PAGE_SIZE);
         if (result.status === "ok") {
+          // PaginatedAgentSessions is a struct, not a bare array: the rows are
+          // under `sessions`, and `has_more` is authoritative. Inferring "more
+          // pages" from page length instead would request one extra empty page
+          // whenever the total is an exact multiple of PAGE_SIZE.
           const page = result.data;
-          setSessions((prev) => (isFirstPage ? page : [...prev, ...page]));
-          setHasMore(page.length === PAGE_SIZE);
+          setSessions((prev) =>
+            isFirstPage ? page.sessions : [...prev, ...page.sessions],
+          );
+          setHasMore(page.hasMore);
         } else {
           toast.error(t("settings.activity.toast.loadError"));
         }
