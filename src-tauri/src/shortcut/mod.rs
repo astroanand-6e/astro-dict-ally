@@ -1463,3 +1463,84 @@ pub fn change_clicky_orchestrator_setting(
     settings::write_settings(&app, settings);
     Ok(())
 }
+
+// ============================================================================
+// Agent Session Audit Trail Commands
+// ============================================================================
+
+/// Lists agent sessions newest-first, paginated. `limit` is capped at 100 by
+/// `AgentStore::list_sessions` regardless of what's requested here.
+#[tauri::command]
+#[specta::specta]
+pub async fn agent_sessions_list(
+    app: AppHandle,
+    offset: u32,
+    limit: u32,
+) -> Result<crate::managers::agent_store::PaginatedAgentSessions, String> {
+    let store = app
+        .state::<std::sync::Arc<crate::managers::agent_store::AgentStore>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        store
+            .list_sessions(offset as usize, limit as usize)
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .expect("agent_sessions_list panicked")
+}
+
+/// Fetches one session with its full message and per-model usage history,
+/// for a session detail view. `Ok(None)` if the id doesn't exist.
+#[tauri::command]
+#[specta::specta]
+pub async fn agent_session_get(
+    app: AppHandle,
+    id: String,
+) -> Result<Option<crate::managers::agent_store::AgentSessionDetail>, String> {
+    let store = app
+        .state::<std::sync::Arc<crate::managers::agent_store::AgentStore>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        store
+            .get_session_with_messages(&id)
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .expect("agent_session_get panicked")
+}
+
+/// Cancels a running/queued/waiting session — an intentional stop, recorded
+/// distinctly from an error (`failed`). See `AgentStore::cancel_session`.
+#[tauri::command]
+#[specta::specta]
+pub async fn agent_session_cancel(
+    app: AppHandle,
+    id: String,
+) -> Result<crate::managers::agent_store::AgentSession, String> {
+    let store = app
+        .state::<std::sync::Arc<crate::managers::agent_store::AgentStore>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        store.cancel_session(&id).map_err(|e| e.to_string())
+    })
+    .await
+    .expect("agent_session_cancel panicked")
+}
+
+/// Deletes a session and cascades to its messages and per-model usage rows.
+#[tauri::command]
+#[specta::specta]
+pub async fn agent_session_delete(app: AppHandle, id: String) -> Result<(), String> {
+    let store = app
+        .state::<std::sync::Arc<crate::managers::agent_store::AgentStore>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        store.delete_session(&id).map_err(|e| e.to_string())
+    })
+    .await
+    .expect("agent_session_delete panicked")
+}

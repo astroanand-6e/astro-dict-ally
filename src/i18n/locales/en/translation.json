@@ -15,6 +15,7 @@
     "advanced": "Advanced",
     "postProcessing": "Post Process",
     "history": "History",
+    "activity": "Activity",
     "agent": "Agent",
     "debug": "Debug",
     "about": "About"
@@ -421,6 +422,7 @@
     "agent": {
       "title": "Clicky Agent",
       "groups": {
+        "voice": "Voice",
         "connection": "Connection",
         "orchestrator": "Orchestrator"
       },
@@ -457,6 +459,17 @@
         "checking": "Checking...",
         "healthy": "Connected",
         "unhealthy": "Not reachable"
+      },
+      "voiceStrip": {
+        "title": "Voice",
+        "description": "Live voice state of the companion helper, polled while it's connected.",
+        "states": {
+          "idle": "Idle",
+          "listening": "Listening",
+          "processing": "Processing",
+          "responding": "Responding"
+        },
+        "unavailable": "Not connected"
       }
     },
     "postProcessing": {
@@ -527,6 +540,62 @@
       "retranscribeError": "Failed to re-transcribe. Please try again.",
       "transcribing": "Transcribing...",
       "transcriptionFailed": "Transcription failed. You can re-transcribe using the retry icon."
+    },
+    "activity": {
+      "title": "Activity",
+      "description": "Background agent sessions Astro has run, with a full audit trail of what was sent and captured.",
+      "loading": "Loading activity...",
+      "empty": {
+        "title": "No agent runs yet",
+        "description": "When a background agent session runs, it will show up here with its transcript and any screen captures it used."
+      },
+      "status": {
+        "queued": "Queued",
+        "running": "Running",
+        "waiting": "Waiting",
+        "done": "Done",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      },
+      "fields": {
+        "model": "Model",
+        "provider": "Provider",
+        "messages": "Messages",
+        "inputTokens": "Input tokens",
+        "outputTokens": "Output tokens",
+        "cost": "Cost",
+        "costUnavailable": "—",
+        "created": "Started",
+        "lastActivity": "Last activity",
+        "source": "Source",
+        "parentSession": "Parent session"
+      },
+      "actions": {
+        "expand": "Show transcript",
+        "collapse": "Hide transcript",
+        "cancel": "Cancel",
+        "cancelling": "Cancelling...",
+        "delete": "Delete",
+        "deleteConfirmTitle": "Delete this session?",
+        "deleteConfirmDescription": "This permanently removes the session, its transcript, and any captures. This can't be undone.",
+        "deleteConfirmButton": "Delete session",
+        "deleteCancelButton": "Keep session"
+      },
+      "toast": {
+        "loadError": "Failed to load agent sessions.",
+        "cancelError": "Failed to cancel session.",
+        "deleteError": "Failed to delete session.",
+        "detailError": "Failed to load session transcript."
+      },
+      "transcript": {
+        "empty": "No messages recorded for this session.",
+        "toolCall": "Tool call",
+        "capture": {
+          "alt": "Screen capture sent to the agent",
+          "dimensions": "{{width}}×{{height}}px"
+        }
+      },
+      "error": "Error"
     },
     "debug": {
       "title": "Debug",

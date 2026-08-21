@@ -170,6 +170,16 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     );
     let history_manager =
         Arc::new(HistoryManager::new(app_handle).expect("Failed to initialize history manager"));
+    // Shares `history.db` with `HistoryManager` (same file, its own migration
+    // sequence appended after history's) rather than opening a second
+    // database. This must stay *after* `HistoryManager::new` above: it drives
+    // `user_version` past what history's own migration list knows about, and
+    // history would then fail with `DatabaseTooFarAhead` instead of no-opping.
+    // See `managers::agent_store::build_migrations`.
+    let agent_store = Arc::new(
+        managers::agent_store::AgentStore::new(app_handle)
+            .expect("Failed to initialize agent store"),
+    );
     // Clicky's lifetime is app-scoped (not tied to a selected transcription
     // model like `HttpAsrClient`), so it's constructed once here rather than
     // inside `TranscriptionManager`. It's seeded with whatever base URL is in
@@ -191,6 +201,7 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(model_manager.clone());
     app_handle.manage(transcription_manager.clone());
     app_handle.manage(history_manager.clone());
+    app_handle.manage(agent_store.clone());
     app_handle.manage(clicky_client.clone());
     app_handle.manage(tray::CurrentTrayIconState::new());
 
@@ -700,6 +711,10 @@ pub fn run(cli_args: CliArgs) {
             shortcut::clicky_health,
             shortcut::clicky_state,
             shortcut::clicky_request_permissions,
+            shortcut::agent_sessions_list,
+            shortcut::agent_session_get,
+            shortcut::agent_session_cancel,
+            shortcut::agent_session_delete,
             shortcut::handy_keys::start_handy_keys_recording,
             shortcut::handy_keys::stop_handy_keys_recording,
             secure_input::get_secure_input_status,
@@ -762,6 +777,7 @@ pub fn run(cli_args: CliArgs) {
             managers::history::HistoryUpdatePayload,
             managers::transcription::StreamTextEvent,
             managers::transcription::StreamPhaseEvent,
+            managers::agent_store::AgentSessionStatusEvent,
         ]);
 
     #[cfg(debug_assertions)] // <- Only export on non-release builds

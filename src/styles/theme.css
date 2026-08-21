@@ -1,4 +1,6 @@
-/* Astro Colors — accent sampled from the logo art (hoodie #2d74e1) */
+/* Astro Colors — accent sampled from the logo art (hoodie #2d74e1) in light
+   mode; dark mode is unified with the companion macOS app's darker, richer
+   palette (surfaces/borders/text/accent/semantic tokens below). */
 
 :root {
   /* Palette source of truth. Each themed color is defined once as a
@@ -9,23 +11,73 @@
   --light-color-logo-primary: #a5c6f3;
   --light-color-logo-stroke: #22314a;
 
-  --dark-color-text: #fbfbfb;
-  --dark-color-background: #2c2b29;
+  --dark-color-text: #eceeed;
+  --dark-color-background: #101211;
   --dark-color-logo-primary: #5b9bf0;
   --dark-color-logo-stroke: #cfe0fa;
 
   /* Semantic status colors. First used by SecureInputWarning; intended to
      replace the ad-hoc yellow-500/red-500 usages (e.g. ui/Alert.tsx) over
-     time so status styling is themeable from one place. */
+     time so status styling is themeable from one place. Dark values match
+     the companion app's warning/destructive tokens. */
   --light-color-warning: #d97706;
   --light-color-error: #dc2626;
-  --dark-color-warning: #fbbf24;
-  --dark-color-error: #f87171;
+  --dark-color-warning: #ffb224;
+  --dark-color-error: #e5484d;
+
+  /* Companion-aligned surface ramp — base app background plus three raised
+     surface levels (cards/sidebar, inputs/elevated, hover, pressed). Light
+     values are a light-gray equivalent ramp so the same tokens work in both
+     themes; dark values are the companion app's exact hexes. */
+  --light-color-surface-1: #f3f4f3;
+  --light-color-surface-2: #eaebea;
+  --light-color-surface-3: #e1e3e1;
+  --light-color-surface-4: #d8dad9;
+
+  --dark-color-surface-1: #171918;
+  --dark-color-surface-2: #202221;
+  --dark-color-surface-3: #272a29;
+  --dark-color-surface-4: #2e3130;
+
+  /* Companion-aligned border ramp, distinct from --color-mid-gray (which
+     remains the legacy translucent-border/secondary-label token used by
+     existing components). New components should prefer these. */
+  --light-color-border-subtle: #e4e6e4;
+  --light-color-border-strong: #c9ccc9;
+  --dark-color-border-subtle: #373b39;
+  --dark-color-border-strong: #444947;
+
+  /* Companion-aligned text tiers, for components that need more than one
+     level of muted text (secondary/tertiary) beyond --color-text. */
+  --light-color-text-secondary: #5b6360;
+  --light-color-text-tertiary: #838b87;
+  --dark-color-text-secondary: #adb5b2;
+  --dark-color-text-tertiary: #6b736f;
+
+  /* Accent. --color-background-ui keeps its name/role (primary accent used
+     by Button, Sidebar, etc.); dark mode adopts the companion's accent so
+     the two apps read as related. Light mode keeps the logo-sampled blue. */
+  --light-color-background-ui: #2d74e1;
+  --dark-color-background-ui: #2563eb;
+
+  --light-color-accent-hover: #1d5bbf;
+  --dark-color-accent-hover: #1d4ed8;
+
+  --light-color-accent-text: #1d4ed8;
+  --dark-color-accent-text: #60a5fa;
+
+  /* Success semantic, new alongside the existing warning/error tokens. */
+  --light-color-success: #047857;
+  --dark-color-success: #34d399;
 
   /* Tokens that do not change between light and dark */
-  --color-background-ui: #2d74e1;
   --color-text-stroke: #f6f6f6;
   --color-mid-gray: #808080;
+
+  /* Reserved for agent/cursor state (voice-interaction strip, live agent
+     cursor overlays). Intentionally constant across themes and distinct
+     from the general accent above — do not reuse this for anything else. */
+  --color-agent-cursor: #3380ff;
 
   /* Active palette — defaults to light, follows the OS via the media query
      below, or is forced by `data-theme` (see App.css). */
@@ -35,6 +87,18 @@
   --color-logo-stroke: var(--light-color-logo-stroke);
   --color-warning: var(--light-color-warning);
   --color-error: var(--light-color-error);
+  --color-background-ui: var(--light-color-background-ui);
+  --color-surface-1: var(--light-color-surface-1);
+  --color-surface-2: var(--light-color-surface-2);
+  --color-surface-3: var(--light-color-surface-3);
+  --color-surface-4: var(--light-color-surface-4);
+  --color-border-subtle: var(--light-color-border-subtle);
+  --color-border-strong: var(--light-color-border-strong);
+  --color-text-secondary: var(--light-color-text-secondary);
+  --color-text-tertiary: var(--light-color-text-tertiary);
+  --color-accent-hover: var(--light-color-accent-hover);
+  --color-accent-text: var(--light-color-accent-text);
+  --color-success: var(--light-color-success);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -45,5 +109,17 @@
     --color-logo-stroke: var(--dark-color-logo-stroke);
     --color-warning: var(--dark-color-warning);
     --color-error: var(--dark-color-error);
+    --color-background-ui: var(--dark-color-background-ui);
+    --color-surface-1: var(--dark-color-surface-1);
+    --color-surface-2: var(--dark-color-surface-2);
+    --color-surface-3: var(--dark-color-surface-3);
+    --color-surface-4: var(--dark-color-surface-4);
+    --color-border-subtle: var(--dark-color-border-subtle);
+    --color-border-strong: var(--dark-color-border-strong);
+    --color-text-secondary: var(--dark-color-text-secondary);
+    --color-text-tertiary: var(--dark-color-text-tertiary);
+    --color-accent-hover: var(--dark-color-accent-hover);
+    --color-accent-text: var(--dark-color-accent-text);
+    --color-success: var(--dark-color-success);
   }
 }
