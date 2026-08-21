@@ -17,7 +17,13 @@ use tauri_specta::Event;
 /// Note: For users upgrading from tauri-plugin-sql, migrate_from_tauri_plugin_sql()
 /// converts the old _sqlx_migrations table tracking to the user_version pragma,
 /// ensuring migrations don't re-run on existing databases.
-static MIGRATIONS: &[M] = &[
+///
+/// `pub(crate)` so `agent_store.rs` can build on top of this exact sequence:
+/// it shares this same SQLite file (`history.db`) and extends this list with
+/// its own tables rather than opening a second migrated database. Because
+/// `rusqlite_migration` only executes migrations at indices >= the file's
+/// current `user_version`, appending never re-runs (or re-hashes) these.
+pub(crate) static MIGRATIONS: &[M] = &[
     M::up(
         "CREATE TABLE IF NOT EXISTS transcription_history (
             id INTEGER PRIMARY KEY AUTOINCREMENT,

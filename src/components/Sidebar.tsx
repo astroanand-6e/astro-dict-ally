@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Activity,
   Bot,
   Cog,
   FlaskConical,
@@ -21,6 +22,7 @@ import {
   PostProcessingSettings,
   ModelsSettings,
   AgentSettings,
+  ActivitySettings,
 } from "./settings";
 
 export type SidebarSection = keyof typeof SECTIONS_CONFIG;
@@ -51,6 +53,12 @@ export const SECTIONS_CONFIG = {
     labelKey: "sidebar.history",
     icon: History,
     component: HistorySettings,
+    enabled: () => true,
+  },
+  activity: {
+    labelKey: "sidebar.activity",
+    icon: Activity,
+    component: ActivitySettings,
     enabled: () => true,
   },
   models: {

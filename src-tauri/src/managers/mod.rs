@@ -1,3 +1,4 @@
+pub mod agent_store;
 pub mod audio;
 pub mod clicky_client;
 pub mod gguf_meta;
