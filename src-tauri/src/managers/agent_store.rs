@@ -80,16 +80,15 @@ static AGENT_STORE_MIGRATIONS: &[M] = &[
 /// Builds the full migration list for `history.db`: `HistoryManager`'s
 /// existing migrations followed by this module's.
 ///
-/// **`HistoryManager` must be constructed before `AgentStore`** — see the
-/// ordering in `initialize_core_logic`. `to_latest` targets *its own* list's
-/// length, and `Migrations::goto` returns `DatabaseTooFarAhead` when the
-/// database's `user_version` is greater than the caller's migration count.
-/// So running this store first would push `user_version` to the combined
-/// length, and history's subsequent `to_latest` — which only knows about its
-/// own 4 migrations — would fail rather than no-op, panicking at startup on
-/// its `.expect()`. The reverse order is fine: history stops at its own
-/// version and this call carries the DB the rest of the way.
-fn build_migrations() -> Migrations<'static> {
+/// **Every manager sharing this database must migrate through this function,
+/// never through its own list alone.** `Migrations::goto` returns
+/// `DatabaseTooFarAhead` when the database's `user_version` exceeds the
+/// caller's migration count, so a manager that knows only its own subset
+/// crashes as soon as another manager has advanced the version — which, once
+/// the agent tables exist, is every subsequent launch. Construction order
+/// does not save it: ordering only helps the very first run, while the
+/// version is still below history's own count.
+pub(crate) fn build_migrations() -> Migrations<'static> {
     let mut all: Vec<M> = super::history::MIGRATIONS.to_vec();
     all.extend(AGENT_STORE_MIGRATIONS.to_vec());
     Migrations::new(all)
@@ -749,39 +748,6 @@ mod tests {
         conn
     }
 
-    /// `AgentStore` appends its migrations to history's, which means it can
-    /// only run *after* `HistoryManager` has taken the DB to its own version.
-    /// Initializing in the other order pushes `user_version` beyond what
-    /// history's list covers, and its `to_latest` then fails outright instead
-    /// of no-opping — a startup panic behind `HistoryManager::new`'s `.expect`.
-    /// This pins that asymmetry so a reorder in `initialize_core_logic` fails
-    /// here instead of at launch.
-    #[test]
-    fn history_must_migrate_before_agent_store() {
-        // The real order: history first, then the combined list carries on.
-        let mut conn = Connection::open_in_memory().expect("open in-memory db");
-        Migrations::new(crate::managers::history::MIGRATIONS.to_vec())
-            .to_latest(&mut conn)
-            .expect("history migrations apply to a fresh db");
-        build_migrations()
-            .to_latest(&mut conn)
-            .expect("agent store migrations apply on top of history's");
-
-        // The inverted order: history can no longer migrate a DB we advanced.
-        let mut conn = Connection::open_in_memory().expect("open in-memory db");
-        build_migrations()
-            .to_latest(&mut conn)
-            .expect("combined migrations apply to a fresh db");
-        assert!(
-            Migrations::new(crate::managers::history::MIGRATIONS.to_vec())
-                .to_latest(&mut conn)
-                .is_err(),
-            "history's to_latest must fail once agent_store has advanced \
-             user_version — if this ever starts passing, the ordering comments \
-             in build_migrations and initialize_core_logic are stale"
-        );
-    }
-
     fn create_session(conn: &Connection, status: &str) -> String {
         let session =
             AgentStore::create_session_with_conn(conn, "hotkey", "gemma-3", "local", None)
@@ -796,7 +762,44 @@ mod tests {
         session.id
     }
 
-    // ---- state machine ----
+    /// Reproduces the second-launch crash: once the agent tables exist, the
+    /// database sits at the combined version, and any manager migrating with a
+    /// subset of the list dies on `DatabaseTooFarAhead`. The first assertion is
+    /// the bug; the second is the fix (everyone uses `build_migrations`).
+    ///
+    /// An earlier version of this test checked both orders within a single run
+    /// and passed while the app still crashed on relaunch — order was never the
+    /// invariant, sharing the list is.
+    #[test]
+    fn second_launch_survives_an_already_migrated_database() {
+        // First launch: the combined list takes a fresh database to the top.
+        let mut conn = Connection::open_in_memory().expect("open in-memory db");
+        build_migrations()
+            .to_latest(&mut conn)
+            .expect("combined migrations apply to a fresh db");
+        let advanced: i32 = conn
+            .pragma_query_value(None, "user_version", |row| row.get(0))
+            .expect("read user_version");
+        assert!(
+            advanced as usize > crate::managers::history::MIGRATIONS.len(),
+            "combined list must exceed history's own count for this test to mean anything"
+        );
+
+        // Second launch, the bug: history's own subset against that database.
+        assert!(
+            Migrations::new(crate::managers::history::MIGRATIONS.to_vec())
+                .to_latest(&mut conn)
+                .is_err(),
+            "a subset of the migration list must fail against an advanced database — \
+             if this passes, rusqlite_migration changed and the shared-list \
+             requirement should be re-examined"
+        );
+
+        // Second launch, the fix: the shared list no-ops cleanly.
+        build_migrations()
+            .to_latest(&mut conn)
+            .expect("shared list must no-op on an already-migrated database");
+    }
 
     #[test]
     fn valid_transitions_are_accepted() {

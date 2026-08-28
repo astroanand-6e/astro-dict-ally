@@ -111,8 +111,15 @@ impl HistoryManager {
         // tauri-plugin-sql used _sqlx_migrations table, rusqlite_migration uses user_version pragma
         self.migrate_from_tauri_plugin_sql(&conn)?;
 
-        // Create migrations object and run to latest version
-        let migrations = Migrations::new(MIGRATIONS.to_vec());
+        // The combined list — history's migrations plus `agent_store`'s, which
+        // share this database file. Using only `MIGRATIONS` here is a
+        // second-launch crash: `agent_store` drives `user_version` past
+        // history's count, and on the next start `to_latest` sees a database
+        // ahead of the migrations it knows about and returns
+        // `DatabaseTooFarAhead` rather than no-opping, panicking on the
+        // `.expect` at the call site. Ordering the two managers is not enough:
+        // it only helps the first run, when the version is still low.
+        let migrations = crate::managers::agent_store::build_migrations();
 
         // Validate migrations in debug builds
         #[cfg(debug_assertions)]
