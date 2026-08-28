@@ -528,6 +528,53 @@ async clickyRequestPermissions() : Promise<Result<null, string>> {
 }
 },
 /**
+ * Lists agent sessions newest-first, paginated. `limit` is capped at 100 by
+ * `AgentStore::list_sessions` regardless of what's requested here.
+ */
+async agentSessionsList(offset: number, limit: number) : Promise<Result<PaginatedAgentSessions, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("agent_sessions_list", { offset, limit }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Fetches one session with its full message and per-model usage history,
+ * for a session detail view. `Ok(None)` if the id doesn't exist.
+ */
+async agentSessionGet(id: string) : Promise<Result<AgentSessionDetail | null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("agent_session_get", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Cancels a running/queued/waiting session — an intentional stop, recorded
+ * distinctly from an error (`failed`). See `AgentStore::cancel_session`.
+ */
+async agentSessionCancel(id: string) : Promise<Result<AgentSession, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("agent_session_cancel", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Deletes a session and cascades to its messages and per-model usage rows.
+ */
+async agentSessionDelete(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("agent_session_delete", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Start key recording mode
  */
 async startHandyKeysRecording(bindingId: string) : Promise<Result<null, string>> {
@@ -973,10 +1020,12 @@ async launchAppRoute(bundleId: string) : Promise<Result<null, string>> {
 
 
 export const events = __makeEvents__<{
+agentSessionStatusEvent: AgentSessionStatusEvent,
 historyUpdatePayload: HistoryUpdatePayload,
 streamPhaseEvent: StreamPhaseEvent,
 streamTextEvent: StreamTextEvent
 }>({
+agentSessionStatusEvent: "agent-session-status-event",
 historyUpdatePayload: "history-update-payload",
 streamPhaseEvent: "stream-phase-event",
 streamTextEvent: "stream-text-event"
@@ -988,6 +1037,36 @@ streamTextEvent: "stream-text-event"
 
 /** user-defined types **/
 
+/**
+ * A single turn within an agent session. Screenshots are referenced by
+ * `capture_path` (plus dimensions/byte size) rather than inlined as
+ * base64 — a blob column would make the audit trail unusable at volume.
+ */
+export type AgentMessage = { id: number; sessionId: string; role: string; content: string; timestamp: number; toolName: string | null; capturePath: string | null; captureWidth: number | null; captureHeight: number | null; captureBytes: number | null }
+/**
+ * Per-(model, provider, task) token/cost totals for one session. `task`
+ * distinguishes what the tokens were spent on (`""` for the main
+ * conversation, `"vision"`, `"compression"`, `"title_generation"`) so a
+ * flat session total can't hide, e.g., screenshot analysis cost.
+ */
+export type AgentModelUsage = { sessionId: string; model: string; provider: string; task: string; inputTokens: number; outputTokens: number; estimatedCostUsd: number | null }
+/**
+ * A background-agent session: one hotkey/HTTP/UI-initiated run of an agent,
+ * with running totals of messages/tokens/cost. `parent_session_id` links a
+ * subagent back to the session that spawned it.
+ */
+export type AgentSession = { id: string; source: string; model: string; provider: string; status: string; createdAt: number; lastActivityAt: number; messageCount: number; inputTokens: number; outputTokens: number; estimatedCostUsd: number | null; parentSessionId: string | null; error: string | null }
+/**
+ * A session plus its full message and usage history, for the session
+ * detail view.
+ */
+export type AgentSessionDetail = { session: AgentSession; messages: AgentMessage[]; modelUsage: AgentModelUsage[] }
+/**
+ * Emitted on every status transition so a UI can render live session state
+ * without polling. Mirrors [`crate::managers::history::HistoryUpdatePayload`]'s
+ * role for transcription history, but for the agent audit trail.
+ */
+export type AgentSessionStatusEvent = { sessionId: string; previousStatus: string; status: string; error: string | null; timestamp: number }
 export type AppRouteMatch = { bundle_id: string; name: string; kind: MatchKind; 
 /**
  * Similarity score in [0, 1]; 1.0 for exact matches.
@@ -1169,6 +1248,10 @@ export type OverlayPosition = "top" | "bottom"
  * streaming mode (that is driven purely by model capability).
  */
 export type OverlayStyle = "none" | "minimal" | "live"
+/**
+ * A page of sessions, newest first.
+ */
+export type PaginatedAgentSessions = { sessions: AgentSession[]; hasMore: boolean }
 export type PaginatedHistory = { entries: HistoryEntry[]; has_more: boolean }
 export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v" | "external_script"
 export type PermissionAccess = "allowed" | "denied" | "unknown"
