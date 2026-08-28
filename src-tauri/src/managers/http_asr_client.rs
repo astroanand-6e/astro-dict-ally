@@ -1,6 +1,8 @@
 use anyhow::{anyhow, Result};
 use serde::Deserialize;
-use std::io::Cursor;
+use std::io::{Cursor, Write};
+use std::os::unix::fs::OpenOptionsExt;
+use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -29,6 +31,10 @@ use std::time::Duration;
 pub struct HttpAsrClient {
     base_url: String,
     child: Arc<Mutex<Option<Child>>>,
+    /// Shared secret for the loopback ASR server. Loopback is not an access
+    /// control — every process on the machine can reach 127.0.0.1, and this
+    /// endpoint carries microphone audio and its transcripts.
+    token: String,
 }
 
 #[derive(Deserialize)]
@@ -36,12 +42,59 @@ struct TranscribeResponse {
     text: String,
 }
 
+/// Header the ASR server authenticates on. Must match `TOKEN_HEADER` in
+/// `wispr/asr/serve_http.py`.
+const ASR_TOKEN_HEADER: &str = "x-wispr-token";
+
 impl HttpAsrClient {
     pub fn new(base_url: impl Into<String>) -> Self {
         Self {
             base_url: base_url.into(),
             child: Arc::new(Mutex::new(None)),
+            token: Self::load_or_create_token().unwrap_or_default(),
         }
+    }
+
+    /// Path of the shared token file. Deliberately a file rather than an
+    /// environment variable: a process environment is readable via `ps` on
+    /// macOS, which would hand the secret to exactly the local processes the
+    /// token exists to keep out.
+    pub fn token_file_path() -> Result<PathBuf> {
+        let home = std::env::var("HOME").map_err(|_| anyhow!("HOME is not set"))?;
+        Ok(PathBuf::from(home)
+            .join("Library/Application Support/com.anand.astro")
+            .join("asr-token"))
+    }
+
+    /// Reads the token, creating a fresh random one on first run.
+    ///
+    /// Written 0600 before any content, so the secret is never briefly
+    /// world-readable between `create` and `set_permissions`.
+    fn load_or_create_token() -> Result<String> {
+        let path = Self::token_file_path()?;
+        if let Ok(existing) = std::fs::read_to_string(&path) {
+            let trimmed = existing.trim().to_string();
+            if !trimmed.is_empty() {
+                return Ok(trimmed);
+            }
+        }
+
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+
+        // 128 CSPRNG bits, hex, no hyphens. `uuid` is already a dependency, so
+        // this needs no new crate for randomness.
+        let token = uuid::Uuid::new_v4().simple().to_string();
+
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .mode(0o600)
+            .open(&path)?;
+        file.write_all(token.as_bytes())?;
+        Ok(token)
     }
 
     /// Confirms the server is reachable before it's selected as the active
@@ -49,6 +102,7 @@ impl HttpAsrClient {
     /// instead of surfacing as a mysterious transcription failure later.
     pub fn health_check(&self) -> Result<()> {
         let base_url = self.base_url.clone();
+        let token = self.token.clone();
         run_off_tokio(move || {
             let url = format!("{}/health", base_url);
             let client = reqwest::blocking::Client::builder()
@@ -56,6 +110,7 @@ impl HttpAsrClient {
                 .build()?;
             client
                 .get(&url)
+                .header(ASR_TOKEN_HEADER, &token)
                 .send()
                 .map_err(|e| {
                     anyhow!(
@@ -94,9 +149,17 @@ impl HttpAsrClient {
             .try_clone()
             .map_err(|e| anyhow!("Failed to clone ASR server log handle: {}", e))?;
 
+        // Hand the server the same token file rather than the secret itself:
+        // the path is not sensitive, but a value in the child's environment
+        // would be readable by any local process via `ps`.
+        let token_file = Self::token_file_path()
+            .map(|p| p.to_string_lossy().to_string())
+            .unwrap_or_default();
+
         let child = Command::new("sh")
             .arg("-c")
             .arg(spawn_command)
+            .env("WISPR_HTTP_TOKEN_FILE", &token_file)
             .current_dir(spawn_cwd)
             .stdin(Stdio::null())
             .stdout(Stdio::from(log))
@@ -130,6 +193,7 @@ impl HttpAsrClient {
     pub fn transcribe(&self, audio: &[f32]) -> Result<String> {
         let wav_bytes = encode_wav_16k_mono(audio)?;
         let base_url = self.base_url.clone();
+        let token = self.token.clone();
         run_off_tokio(move || {
             let url = format!("{}/transcribe", base_url);
             let client = reqwest::blocking::Client::builder()
@@ -145,6 +209,7 @@ impl HttpAsrClient {
 
             let response = client
                 .post(&url)
+                .header(ASR_TOKEN_HEADER, &token)
                 .multipart(form)
                 .send()
                 .map_err(|e| anyhow!("ASR server request failed: {}", e))?
