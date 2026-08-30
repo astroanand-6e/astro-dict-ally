@@ -130,6 +130,31 @@ pub enum OverlayStyle {
     Live,
 }
 
+/// One pluggable ASR backend reachable over HTTP.
+///
+/// The engine that actually runs the weights is deliberately out of scope: any
+/// server answering `GET /health` and `POST /transcribe` with a WAV works —
+/// `mlx_vlm`, a llama.cpp server, a remote box, or something not written yet.
+/// That is the point; swapping the model must not require rebuilding the app.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Type)]
+pub struct HttpAsrBackend {
+    /// Stable identifier, and the model id the rest of the app selects on —
+    /// changing it after the fact deselects the model.
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub base_url: String,
+    /// Shell command that starts the server when it is not already answering.
+    /// Empty disables autostart and leaves it to the user.
+    #[serde(default)]
+    pub autostart_command: String,
+    #[serde(default)]
+    pub autostart_cwd: String,
+    /// Display only.
+    #[serde(default)]
+    pub languages: Vec<String>,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum ModelUnloadTimeout {
@@ -371,6 +396,49 @@ pub struct AppSettings {
     pub whats_new_last_seen_version: String,
     #[serde(default = "default_model")]
     pub selected_model: String,
+    /// Base URL of the locally-run ASR HTTP server (e.g. `wispr.asr.serve_http`),
+    /// used only when the selected model's `engine_type` is `HttpAsr`.
+    #[serde(default = "default_http_asr_base_url")]
+    pub http_asr_base_url: String,
+    /// Shell command that starts the ASR server if it isn't already running
+    /// when the `HttpAsr` model is loaded. Empty string disables autostart
+    /// (falls back to requiring the user start it manually). Machine-specific
+    /// absolute paths are expected here — this isn't meant to be portable
+    /// across machines, just to skip the manual `uvicorn` step on this one.
+    #[serde(default = "default_http_asr_autostart_command")]
+    pub http_asr_autostart_command: String,
+    /// Working directory `http_asr_autostart_command` runs in (the wispr-local
+    /// repo root — `serve_http.py` is invoked as a module so cwd mostly just
+    /// matters for relative log/model paths).
+    #[serde(default = "default_http_asr_autostart_cwd")]
+    pub http_asr_autostart_cwd: String,
+    /// Additional pluggable ASR servers, each surfaced as its own selectable
+    /// model. The three scalar `http_asr_*` fields above are the legacy
+    /// single-backend path; they remain so an older settings file still opens.
+    #[serde(default = "default_http_asr_backends")]
+    pub http_asr_backends: Vec<HttpAsrBackend>,
+    /// Base URL of the headless Clicky helper (screen state/capture/point/ask
+    /// HTTP server). Only consulted when `clicky_enabled` is true.
+    #[serde(default = "default_clicky_base_url")]
+    pub clicky_base_url: String,
+    /// Shell command that starts Clicky if it isn't already running.
+    /// Empty string disables autostart (falls back to requiring the user
+    /// start it manually), mirroring `http_asr_autostart_command`.
+    #[serde(default = "default_clicky_autostart_command")]
+    pub clicky_autostart_command: String,
+    /// Working directory `clicky_autostart_command` runs in.
+    #[serde(default = "default_clicky_autostart_cwd")]
+    pub clicky_autostart_cwd: String,
+    /// Whether the Clicky agent integration is enabled at all. Gates both
+    /// the settings UI section's visibility and whether Astro tries to
+    /// manage/use the Clicky helper.
+    #[serde(default = "default_clicky_enabled")]
+    pub clicky_enabled: bool,
+    /// Which brain answers agent (Clicky) requests: `local-qwen`,
+    /// `local-lfm2`, or `claude-subscription`. Purely descriptive on the
+    /// Astro side today — Clicky itself decides how to route based on this.
+    #[serde(default = "default_clicky_orchestrator")]
+    pub clicky_orchestrator: String,
     #[serde(default)]
     pub onboarding_completed: bool,
     #[serde(default = "default_always_on_microphone")]
@@ -481,6 +549,60 @@ fn default_model() -> String {
     "".to_string()
 }
 
+fn default_http_asr_base_url() -> String {
+    "http://127.0.0.1:8766".to_string()
+}
+
+/// Starts the bundled ASR server from the repo's own virtualenv.
+///
+/// Relative, not absolute: the previous default hardcoded one machine's home
+/// directory, so the model simply failed to start for anyone else — and the
+/// failure looked like a broken app rather than a missing environment.
+/// `server/setup.sh` creates the venv this expects.
+fn default_http_asr_autostart_command() -> String {
+    "./server/.venv/bin/python -m uvicorn asr.serve_http:app --host 127.0.0.1 --port 8766"
+        .to_string()
+}
+
+/// Empty means "the directory the app was launched from". A checkout path
+/// cannot be guessed at build time, so this is left for the user to set in
+/// Settings — `server/setup.sh` prints the value to paste in.
+fn default_http_asr_autostart_cwd() -> String {
+    String::new()
+}
+
+fn default_http_asr_backends() -> Vec<HttpAsrBackend> {
+    vec![HttpAsrBackend {
+        id: "astro-codeswitch-http".to_string(),
+        name: "Astro Code-Switch (local server)".to_string(),
+        description: "Hinglish/Gujlish dictation. Astro starts the server itself.".to_string(),
+        base_url: default_http_asr_base_url(),
+        autostart_command: default_http_asr_autostart_command(),
+        autostart_cwd: default_http_asr_autostart_cwd(),
+        languages: vec!["hi".to_string(), "gu".to_string(), "en".to_string()],
+    }]
+}
+
+fn default_clicky_base_url() -> String {
+    "http://127.0.0.1:5555".to_string()
+}
+
+fn default_clicky_autostart_command() -> String {
+    "".to_string()
+}
+
+fn default_clicky_autostart_cwd() -> String {
+    "".to_string()
+}
+
+fn default_clicky_enabled() -> bool {
+    false
+}
+
+fn default_clicky_orchestrator() -> String {
+    "local-qwen-35b".to_string()
+}
+
 const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 1;
 
 fn default_settings_schema_version() -> u32 {
@@ -508,7 +630,12 @@ fn default_autostart_enabled() -> bool {
 }
 
 fn default_update_checks_enabled() -> bool {
-    true
+    // Off, because Astro has no release feed. The configured endpoint used to be
+    // upstream Handy's, so an update check did not update this app — it replaced
+    // it with cjpais/Handy under a different bundle id. The endpoint is gone now;
+    // this keeps the frontend's on-mount check from firing as well. Flip back to
+    // true once there is an Astro-owned endpoint to point at.
+    false
 }
 
 fn default_show_whats_new_on_update() -> bool {
@@ -864,6 +991,15 @@ pub fn get_default_settings() -> AppSettings {
         show_whats_new_on_update: default_show_whats_new_on_update(),
         whats_new_last_seen_version: default_whats_new_last_seen_version(),
         selected_model: "".to_string(),
+        http_asr_base_url: default_http_asr_base_url(),
+        http_asr_autostart_command: default_http_asr_autostart_command(),
+        http_asr_backends: default_http_asr_backends(),
+        http_asr_autostart_cwd: default_http_asr_autostart_cwd(),
+        clicky_base_url: default_clicky_base_url(),
+        clicky_autostart_command: default_clicky_autostart_command(),
+        clicky_autostart_cwd: default_clicky_autostart_cwd(),
+        clicky_enabled: default_clicky_enabled(),
+        clicky_orchestrator: default_clicky_orchestrator(),
         onboarding_completed: false,
         always_on_microphone: false,
         selected_microphone: None,

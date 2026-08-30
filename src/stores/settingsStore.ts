@@ -176,6 +176,16 @@ const settingUpdaters: {
     commands.changeTranscribeGpuDevice(value as number),
   extra_recording_buffer_ms: (value) =>
     commands.changeExtraRecordingBufferSetting(value as number),
+  clicky_enabled: (value) =>
+    commands.changeClickyEnabledSetting(value as boolean),
+  clicky_base_url: (value) =>
+    commands.changeClickyBaseUrlSetting(value as string),
+  clicky_autostart_command: (value) =>
+    commands.changeClickyAutostartCommandSetting(value as string),
+  clicky_autostart_cwd: (value) =>
+    commands.changeClickyAutostartCwdSetting(value as string),
+  clicky_orchestrator: (value) =>
+    commands.changeClickyOrchestratorSetting(value as string),
 };
 
 export const useSettingsStore = create<SettingsStore>()(

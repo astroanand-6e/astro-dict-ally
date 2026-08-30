@@ -462,6 +462,126 @@ async changeTranscribeGpuDevice(device: number) : Promise<Result<null, string>> 
 async getAvailableAccelerators() : Promise<AvailableAccelerators> {
     return await TAURI_INVOKE("get_available_accelerators");
 },
+async changeClickyEnabledSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_clicky_enabled_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeClickyBaseUrlSetting(baseUrl: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_clicky_base_url_setting", { baseUrl }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeClickyAutostartCommandSetting(command: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_clicky_autostart_command_setting", { command }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeClickyAutostartCwdSetting(cwd: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_clicky_autostart_cwd_setting", { cwd }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeClickyOrchestratorSetting(orchestrator: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_clicky_orchestrator_setting", { orchestrator }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Health-checks Clicky at its currently configured base URL without
+ * spawning it — a manual "check connection" button in settings, not the
+ * adopt-or-spawn path `ensure_running` takes when Clicky is actually used.
+ */
+async clickyHealth() : Promise<ClickyHealthStatus> {
+    return await TAURI_INVOKE("clicky_health");
+},
+/**
+ * Fetches Clicky's current voice state and macOS permission flags — used by
+ * the agent onboarding step and settings UI to show live permission status.
+ */
+async clickyState() : Promise<Result<ClickyState, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("clicky_state") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Asks Clicky to trigger the macOS ScreenCaptureKit permission prompt.
+ * The helper must be restarted after the user approves for the grant to
+ * take effect.
+ */
+async clickyRequestPermissions() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("clicky_request_permissions") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Lists agent sessions newest-first, paginated. `limit` is capped at 100 by
+ * `AgentStore::list_sessions` regardless of what's requested here.
+ */
+async agentSessionsList(offset: number, limit: number) : Promise<Result<PaginatedAgentSessions, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("agent_sessions_list", { offset, limit }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Fetches one session with its full message and per-model usage history,
+ * for a session detail view. `Ok(None)` if the id doesn't exist.
+ */
+async agentSessionGet(id: string) : Promise<Result<AgentSessionDetail | null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("agent_session_get", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Cancels a running/queued/waiting session — an intentional stop, recorded
+ * distinctly from an error (`failed`). See `AgentStore::cancel_session`.
+ */
+async agentSessionCancel(id: string) : Promise<Result<AgentSession, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("agent_session_cancel", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Deletes a session and cascades to its messages and per-model usage rows.
+ */
+async agentSessionDelete(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("agent_session_delete", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 /**
  * Start key recording mode
  */
@@ -901,6 +1021,22 @@ async isLaptop() : Promise<Result<boolean, string>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+async resolveAppRoute(transcript: string) : Promise<Result<AppRouteMatch | null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("resolve_app_route", { transcript }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async launchAppRoute(bundleId: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("launch_app_route", { bundleId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -908,10 +1044,12 @@ async isLaptop() : Promise<Result<boolean, string>> {
 
 
 export const events = __makeEvents__<{
+agentSessionStatusEvent: AgentSessionStatusEvent,
 historyUpdatePayload: HistoryUpdatePayload,
 streamPhaseEvent: StreamPhaseEvent,
 streamTextEvent: StreamTextEvent
 }>({
+agentSessionStatusEvent: "agent-session-status-event",
 historyUpdatePayload: "history-update-payload",
 streamPhaseEvent: "stream-phase-event",
 streamTextEvent: "stream-text-event"
@@ -923,6 +1061,41 @@ streamTextEvent: "stream-text-event"
 
 /** user-defined types **/
 
+/**
+ * A single turn within an agent session. Screenshots are referenced by
+ * `capture_path` (plus dimensions/byte size) rather than inlined as
+ * base64 — a blob column would make the audit trail unusable at volume.
+ */
+export type AgentMessage = { id: number; sessionId: string; role: string; content: string; timestamp: number; toolName: string | null; capturePath: string | null; captureWidth: number | null; captureHeight: number | null; captureBytes: number | null }
+/**
+ * Per-(model, provider, task) token/cost totals for one session. `task`
+ * distinguishes what the tokens were spent on (`""` for the main
+ * conversation, `"vision"`, `"compression"`, `"title_generation"`) so a
+ * flat session total can't hide, e.g., screenshot analysis cost.
+ */
+export type AgentModelUsage = { sessionId: string; model: string; provider: string; task: string; inputTokens: number; outputTokens: number; estimatedCostUsd: number | null }
+/**
+ * A background-agent session: one hotkey/HTTP/UI-initiated run of an agent,
+ * with running totals of messages/tokens/cost. `parent_session_id` links a
+ * subagent back to the session that spawned it.
+ */
+export type AgentSession = { id: string; source: string; model: string; provider: string; status: string; createdAt: number; lastActivityAt: number; messageCount: number; inputTokens: number; outputTokens: number; estimatedCostUsd: number | null; parentSessionId: string | null; error: string | null }
+/**
+ * A session plus its full message and usage history, for the session
+ * detail view.
+ */
+export type AgentSessionDetail = { session: AgentSession; messages: AgentMessage[]; modelUsage: AgentModelUsage[] }
+/**
+ * Emitted on every status transition so a UI can render live session state
+ * without polling. Mirrors [`crate::managers::history::HistoryUpdatePayload`]'s
+ * role for transcription history, but for the agent audit trail.
+ */
+export type AgentSessionStatusEvent = { sessionId: string; previousStatus: string; status: string; error: string | null; timestamp: number }
+export type AppRouteMatch = { bundle_id: string; name: string; kind: MatchKind; 
+/**
+ * Similarity score in [0, 1]; 1.0 for exact matches.
+ */
+score: number }
 /**
  * The container-level `serde(default)` (backed by the `Default` impl below)
  * guarantees every field — including ones added in the future — falls back to
@@ -948,7 +1121,53 @@ bindings?: Partial<{ [key in string]: ShortcutBinding }>; push_to_talk?: boolean
  * upgrading from before this key existed are blanked by the migration so they
  * see the current release's notes — see `apply_settings_migrations`.
  */
-whats_new_last_seen_version?: string; selected_model?: string; onboarding_completed?: boolean; always_on_microphone?: boolean; selected_microphone?: string | null; 
+whats_new_last_seen_version?: string; selected_model?: string; 
+/**
+ * Base URL of the locally-run ASR HTTP server (e.g. `wispr.asr.serve_http`),
+ * used only when the selected model's `engine_type` is `HttpAsr`.
+ */
+http_asr_base_url?: string; 
+/**
+ * Shell command that starts the ASR server if it isn't already running
+ * when the `HttpAsr` model is loaded. Empty string disables autostart
+ * (falls back to requiring the user start it manually). Machine-specific
+ * absolute paths are expected here — this isn't meant to be portable
+ * across machines, just to skip the manual `uvicorn` step on this one.
+ */
+http_asr_autostart_command?: string; 
+/**
+ * Working directory `http_asr_autostart_command` runs in (the wispr-local
+ * repo root — `serve_http.py` is invoked as a module so cwd mostly just
+ * matters for relative log/model paths).
+ */
+http_asr_autostart_cwd?: string; 
+/**
+ * Base URL of the headless Clicky helper (screen state/capture/point/ask
+ * HTTP server). Only consulted when `clicky_enabled` is true.
+ */
+clicky_base_url?: string; 
+/**
+ * Shell command that starts Clicky if it isn't already running.
+ * Empty string disables autostart (falls back to requiring the user
+ * start it manually), mirroring `http_asr_autostart_command`.
+ */
+clicky_autostart_command?: string; 
+/**
+ * Working directory `clicky_autostart_command` runs in.
+ */
+clicky_autostart_cwd?: string; 
+/**
+ * Whether the Clicky agent integration is enabled at all. Gates both
+ * the settings UI section's visibility and whether Astro tries to
+ * manage/use the Clicky helper.
+ */
+clicky_enabled?: boolean; 
+/**
+ * Which brain answers agent (Clicky) requests: `local-qwen`,
+ * `local-lfm2`, or `claude-subscription`. Purely descriptive on the
+ * Astro side today — Clicky itself decides how to route based on this.
+ */
+clicky_orchestrator?: string; onboarding_completed?: boolean; always_on_microphone?: boolean; selected_microphone?: string | null; 
 /**
  * Which input channel to use on the selected microphone device.
  * None means "average all channels" (original behavior).
@@ -970,6 +1189,22 @@ export type AudioDevice = { index: string; name: string; is_default: boolean }
 export type AutoSubmitKey = "enter" | "ctrl_enter" | "cmd_enter"
 export type AvailableAccelerators = { transcribe: string[]; ort: string[]; gpu_devices: GpuDeviceOption[] }
 export type BindingResponse = { success: boolean; binding: ShortcutBinding | null; error: string | null }
+/**
+ * Result of a Clicky reachability check, surfaced to the settings UI so a
+ * forgotten/crashed helper process shows a clear status instead of the user
+ * only discovering it's down the next time they actually need it.
+ */
+export type ClickyHealthStatus = { healthy: boolean; message: string }
+/**
+ * Snapshot of Clicky's `/state` endpoint. Screen Recording is actually two
+ * separate macOS grants: `has_screen_recording_permission` is the CGPreflight
+ * check, while `has_screen_content_permission` is whether ScreenCaptureKit
+ * will actually return displays. The former can be `true` while the latter
+ * is `false` — that's the state where screen capture silently fails with
+ * "the user declined TCC" and no system prompt appears. After approving the
+ * ScreenCaptureKit prompt, Clicky must be restarted before it takes effect.
+ */
+export type ClickyState = { voiceState: string; hasAccessibilityPermission: boolean; hasScreenRecordingPermission: boolean; hasScreenContentPermission: boolean; hasMicrophonePermission: boolean }
 export type ClipboardHandling = "dont_modify" | "copy_to_clipboard"
 export type CustomSounds = { start: boolean; stop: boolean }
 export type EngineType = 
@@ -978,7 +1213,14 @@ export type EngineType =
  * Voxtral, Qwen3-ASR, Nemotron, …). The architecture is auto-detected from
  * the file, so this one variant covers the whole transcribe-cpp family.
  */
-"TranscribeCpp" | "Parakeet" | "Moonshine" | "MoonshineStreaming" | "SenseVoice" | "GigaAM" | "Canary" | "Cohere"
+"TranscribeCpp" | "Parakeet" | "Moonshine" | "MoonshineStreaming" | "SenseVoice" | "GigaAM" | "Canary" | "Cohere" | 
+/**
+ * A model served by a locally-run HTTP process outside Handy's own
+ * binary (e.g. `wispr.asr.serve_http` wrapping a Python/MLX model).
+ * Always "downloaded" — there's nothing for Handy to fetch, the user
+ * starts the server themselves.
+ */
+"HttpAsr"
 export type GpuDeviceOption = { id: number; name: string; total_vram_mb: number }
 export type HistoryEntry = { id: number; file_name: string; timestamp: number; saved: boolean; title: string; transcription_text: string; post_processed_text: string | null; post_process_prompt: string | null; post_process_requested: boolean }
 export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number }
@@ -998,6 +1240,7 @@ key_down: number; key_up: number; flags_changed: number; mouse: number; duration
 export type KeyboardImplementation = "tauri" | "handy_keys"
 export type LLMPrompt = { id: string; name: string; prompt: string }
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error"
+export type MatchKind = "exact" | "fuzzy"
 export type ModelInfo = { id: string; name: string; description: string; filename: string; source: ModelSource; size_mb: number; is_downloaded: boolean; is_downloading: boolean; partial_size: number; is_directory: boolean; engine_type: EngineType; accuracy_score: number; speed_score: number; supports_translation: boolean; is_recommended: boolean; supported_languages: string[]; supports_language_selection: boolean; is_custom: boolean; supports_streaming: boolean; supports_language_detection: boolean }
 export type ModelLoadStatus = { is_loaded: boolean; current_model: string | null }
 /**
@@ -1034,6 +1277,10 @@ export type OverlayPosition = "top" | "bottom"
  * streaming mode (that is driven purely by model capability).
  */
 export type OverlayStyle = "none" | "minimal" | "live"
+/**
+ * A page of sessions, newest first.
+ */
+export type PaginatedAgentSessions = { sessions: AgentSession[]; hasMore: boolean }
 export type PaginatedHistory = { entries: HistoryEntry[]; has_more: boolean }
 export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v" | "external_script"
 export type PermissionAccess = "allowed" | "denied" | "unknown"

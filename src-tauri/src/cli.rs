@@ -2,7 +2,10 @@ use clap::Parser;
 use std::path::PathBuf;
 
 #[derive(Parser, Debug, Clone, Default)]
-#[command(name = "handy", about = "Handy - Speech to Text")]
+#[command(
+    name = "astro",
+    about = "Astro - code-switched dictation and screen agent"
+)]
 pub struct CliArgs {
     /// Start with the main window hidden
     #[arg(long)]

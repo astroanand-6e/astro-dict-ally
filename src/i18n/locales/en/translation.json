@@ -4,6 +4,7 @@
     "checkUpdates": "Check for Updates...",
     "copyLastTranscript": "Copy Last Transcript",
     "unloadModel": "Unload Model",
+    "loadModel": "Load Model",
     "model": "Model",
     "quit": "Quit",
     "cancel": "Cancel",
@@ -15,6 +16,8 @@
     "advanced": "Advanced",
     "postProcessing": "Post Process",
     "history": "History",
+    "activity": "Activity",
+    "agent": "Agent",
     "debug": "Debug",
     "about": "About"
   },
@@ -101,7 +104,7 @@
     },
     "permissions": {
       "title": "Permissions Required",
-      "description": "Handy needs a couple of permissions to work properly.",
+      "description": "Astro needs a couple of permissions to work properly.",
       "microphone": {
         "title": "Microphone Access",
         "description": "Required to hear your voice for transcription."
@@ -118,6 +121,53 @@
         "checkFailed": "Failed to check permissions. Please try again.",
         "requestFailed": "Failed to request permission. Please try again."
       }
+    },
+    "agent": {
+      "title": "Agent Companion",
+      "description": "Astro can pair with a separate helper app that sees your screen and acts on it for you. This step is optional — you can set it up later in Settings.",
+      "separateAppNotice": "The agent companion (\"astro-hands\") is a separate app with its own macOS permissions, independent from Astro's.",
+      "enabled": {
+        "label": "Enable Agent Companion"
+      },
+      "checkConnection": {
+        "button": "Check Connection",
+        "checking": "Checking...",
+        "healthy": "Connected",
+        "unhealthy": "Not reachable"
+      },
+      "permissions": {
+        "title": "Helper Permissions",
+        "restartNotice": "After approving screen access, restart the agent companion helper for it to take effect.",
+        "accessibility": "Accessibility",
+        "screenRecording": "Screen Recording (preflight)",
+        "screenContent": "Screen Content (ScreenCaptureKit)",
+        "microphone": "Microphone",
+        "granted": "Granted",
+        "notGranted": "Not granted",
+        "requestButton": "Request Screen Access",
+        "requesting": "Requesting...",
+        "unavailable": "Connect to the agent companion to see permission status."
+      },
+      "skip": "Skip"
+    },
+    "orchestrator": {
+      "title": "Choose Your Agent's Brain",
+      "description": "Pick which model answers requests from the agent companion. You can change this later in Settings.",
+      "options": {
+        "local-qwen-35b": {
+          "label": "Local — Qwen3.6-35B-A3B",
+          "description": "~21 GB RAM, can see the screen, ~1.7 s response, fully private."
+        },
+        "local-lfm-26b": {
+          "label": "Local — LFM2.5-2.6B",
+          "description": "1.5 GB, fast, cannot see the screen — text/routing only."
+        },
+        "claude-subscription": {
+          "label": "Claude subscription",
+          "description": "Uses your own Claude Code login, ~9 s response, leaves the machine."
+        }
+      },
+      "skip": "Skip"
     }
   },
   "modelSelector": {
@@ -161,7 +211,7 @@
     "general": {
       "title": "General",
       "shortcut": {
-        "title": "Handy Shortcuts",
+        "title": "Astro Shortcuts",
         "description": "Configure keyboard shortcuts to trigger speech-to-text recording",
         "loading": "Loading shortcuts...",
         "none": "No shortcuts configured",
@@ -215,7 +265,7 @@
       },
       "rescan": {
         "label": "Rescan",
-        "tooltip": "Rescan for models added to the models folder or Hugging Face cache outside Handy"
+        "tooltip": "Rescan for models added to the models folder or Hugging Face cache outside Astro"
       },
       "noModelsMatch": "No models match this filter."
     },
@@ -283,11 +333,11 @@
       },
       "autostart": {
         "label": "Launch on Startup",
-        "description": "Automatically start Handy when you log in to your computer."
+        "description": "Automatically start Astro when you log in to your computer."
       },
       "showTrayIcon": {
         "label": "Show Tray Icon",
-        "description": "Display the Handy icon in the system tray."
+        "description": "Display the Astro icon in the system tray."
       },
       "overlay": {
         "style": {
@@ -382,6 +432,59 @@
         "description": "Removes common hesitation words from transcriptions. Turn off to keep them."
       }
     },
+    "agent": {
+      "title": "Clicky Agent",
+      "groups": {
+        "voice": "Voice",
+        "connection": "Connection",
+        "orchestrator": "Orchestrator"
+      },
+      "orchestrator": {
+        "label": "Agent Brain",
+        "description": "Which model answers requests from the agent companion.",
+        "options": {
+          "local-qwen-35b": "Local — Qwen3.6-35B-A3B (screen-aware, ~1.7s, private)",
+          "local-lfm-26b": "Local — LFM2.5-2.6B (fast, text only)",
+          "claude-subscription": "Claude subscription (~9s, leaves the machine)"
+        }
+      },
+      "enabled": {
+        "label": "Enable Clicky Agent",
+        "description": "Lets Astro spawn, monitor, and use the headless Clicky helper for screen-aware agent actions."
+      },
+      "baseUrl": {
+        "label": "Base URL",
+        "description": "Address Clicky's HTTP server listens on.",
+        "placeholder": "http://127.0.0.1:5555"
+      },
+      "autostartCommand": {
+        "label": "Autostart Command",
+        "description": "Shell command used to start Clicky if it isn't already running. Leave empty to disable autostart and start it manually.",
+        "placeholder": "e.g. clicky --port 5555"
+      },
+      "autostartCwd": {
+        "label": "Autostart Working Directory",
+        "description": "Working directory the autostart command runs in.",
+        "placeholder": "/path/to/clicky"
+      },
+      "healthCheck": {
+        "button": "Check Connection",
+        "checking": "Checking...",
+        "healthy": "Connected",
+        "unhealthy": "Not reachable"
+      },
+      "voiceStrip": {
+        "title": "Voice",
+        "description": "Live voice state of the companion helper, polled while it's connected.",
+        "states": {
+          "idle": "Idle",
+          "listening": "Listening",
+          "processing": "Processing",
+          "responding": "Responding"
+        },
+        "unavailable": "Not connected"
+      }
+    },
     "postProcessing": {
       "hotkey": {
         "title": "Hotkey"
@@ -451,6 +554,62 @@
       "transcribing": "Transcribing...",
       "transcriptionFailed": "Transcription failed. You can re-transcribe using the retry icon."
     },
+    "activity": {
+      "title": "Activity",
+      "description": "Background agent sessions Astro has run, with a full audit trail of what was sent and captured.",
+      "loading": "Loading activity...",
+      "empty": {
+        "title": "No agent runs yet",
+        "description": "When a background agent session runs, it will show up here with its transcript and any screen captures it used."
+      },
+      "status": {
+        "queued": "Queued",
+        "running": "Running",
+        "waiting": "Waiting",
+        "done": "Done",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      },
+      "fields": {
+        "model": "Model",
+        "provider": "Provider",
+        "messages": "Messages",
+        "inputTokens": "Input tokens",
+        "outputTokens": "Output tokens",
+        "cost": "Cost",
+        "costUnavailable": "—",
+        "created": "Started",
+        "lastActivity": "Last activity",
+        "source": "Source",
+        "parentSession": "Parent session"
+      },
+      "actions": {
+        "expand": "Show transcript",
+        "collapse": "Hide transcript",
+        "cancel": "Cancel",
+        "cancelling": "Cancelling...",
+        "delete": "Delete",
+        "deleteConfirmTitle": "Delete this session?",
+        "deleteConfirmDescription": "This permanently removes the session, its transcript, and any captures. This can't be undone.",
+        "deleteConfirmButton": "Delete session",
+        "deleteCancelButton": "Keep session"
+      },
+      "toast": {
+        "loadError": "Failed to load agent sessions.",
+        "cancelError": "Failed to cancel session.",
+        "deleteError": "Failed to delete session.",
+        "detailError": "Failed to load session transcript."
+      },
+      "transcript": {
+        "empty": "No messages recorded for this session.",
+        "toolCall": "Tool call",
+        "capture": {
+          "alt": "Screen capture sent to the agent",
+          "dimensions": "{{width}}×{{height}}px"
+        }
+      },
+      "error": "Error"
+    },
     "debug": {
       "title": "Debug",
       "logDirectory": {
@@ -474,7 +633,7 @@
       },
       "updateChecks": {
         "label": "Check for Updates",
-        "description": "Automatically check for new versions of Handy"
+        "description": "Automatically check for new versions of Astro"
       },
       "whatsNewPreview": {
         "title": "Preview What's New",
@@ -554,7 +713,7 @@
       },
       "keyboardDiagnostic": {
         "title": "Keyboard Diagnostic",
-        "description": "Checks whether keyboard events reach Handy. Only event counts are recorded — never which keys you press.",
+        "description": "Checks whether keyboard events reach Astro. Only event counts are recorded — never which keys you press.",
         "run": "Run 10s diagnostic",
         "running": "Listening… press your shortcut a few times (e.g. Option+Space)",
         "secureInputLabel": "Secure Input",
@@ -568,7 +727,7 @@
         "mouse": "Mouse",
         "verdictBlocked": "Secure Input is blocking key events — keyed shortcuts cannot work until it is resolved.",
         "verdictSuspicious": "Modifier events arrived but no key events — something is suppressing keys even though Secure Input reports disabled. Please report this on GitHub.",
-        "verdictOk": "Key events are reaching Handy normally.",
+        "verdictOk": "Key events are reaching Astro normally.",
         "verdictNoEvents": "No events captured — did you press any keys during the test?",
         "failed": "Diagnostic failed: {{error}}"
       }
@@ -577,15 +736,15 @@
       "title": "About",
       "version": {
         "title": "Version",
-        "description": "Current version of Handy"
+        "description": "Current version of Astro"
       },
       "whatsNewUpdates": {
         "label": "Show What's New",
-        "description": "Show release notes after Handy updates"
+        "description": "Show release notes after Astro updates"
       },
       "appDataDirectory": {
         "title": "App Data Directory",
-        "description": "Location where Handy stores its data"
+        "description": "Location where Astro stores its data"
       },
       "sourceCode": {
         "title": "Source Code",
@@ -594,7 +753,7 @@
       },
       "supportDevelopment": {
         "title": "Support Development",
-        "description": "Help us continue building Handy",
+        "description": "Help us continue building Astro",
         "button": "Donate"
       },
       "acknowledgments": {
@@ -602,7 +761,7 @@
         "ggml": {
           "title": "ggml",
           "description": "High-performance tensor library for on-device machine learning inference",
-          "details": "Handy's local speech-to-text is built on transcribe.cpp and ggml. Thanks to the amazing work by Georgi Gerganov and contributors."
+          "details": "Astro's local speech-to-text is built on transcribe.cpp and ggml. Thanks to the amazing work by Georgi Gerganov and contributors."
         }
       }
     }
@@ -623,7 +782,7 @@
     "portableUpdateBrowseButton": "Open GitHub Releases"
   },
   "whatsNew": {
-    "title": "New in Handy v{{version}}"
+    "title": "New in Astro v{{version}}"
   },
   "common": {
     "loading": "Loading...",
@@ -632,10 +791,11 @@
     "open": "Open",
     "copy": "Copy",
     "clear": "Clear",
+    "continue": "Continue",
     "noOptionsFound": "No options found"
   },
   "accessibility": {
-    "permissionsDescription": "Handy needs accessibility permissions to type transcribed text.",
+    "permissionsDescription": "Astro needs accessibility permissions to type transcribed text.",
     "openSettings": "Open System Settings"
   },
   "errors": {
@@ -658,11 +818,11 @@
   },
   "appLanguage": {
     "title": "Application Language",
-    "description": "Change the language of the Handy interface"
+    "description": "Change the language of the Astro interface"
   },
   "theme": {
     "title": "Application Theme",
-    "description": "Choose whether Handy follows your system theme or stays light or dark",
+    "description": "Choose whether Astro follows your system theme or stays light or dark",
     "options": {
       "system": "System",
       "light": "Light",

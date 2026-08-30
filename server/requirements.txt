@@ -1,0 +1,11 @@
+# Minimal set for the ASR server. The desktop CLI's extras (sounddevice,
+# pynput, pyperclip, rumps) are deliberately absent — a headless server needs
+# none of them, and each one is another thing that can fail to install.
+fastapi
+uvicorn[standard]
+python-multipart
+mlx-vlm
+transformers
+numpy
+huggingface_hub
+indic-transliteration

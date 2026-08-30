@@ -1,4 +1,5 @@
 mod actions;
+mod app_router;
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 mod apple_intelligence;
 mod audio_feedback;
@@ -167,6 +168,24 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     );
     let history_manager =
         Arc::new(HistoryManager::new(app_handle).expect("Failed to initialize history manager"));
+    // Shares `history.db` with `HistoryManager` (same file, its own migration
+    // sequence appended after history's) rather than opening a second
+    // database. This must stay *after* `HistoryManager::new` above: it drives
+    // `user_version` past what history's own migration list knows about, and
+    // history would then fail with `DatabaseTooFarAhead` instead of no-opping.
+    // See `managers::agent_store::build_migrations`.
+    let agent_store = Arc::new(
+        managers::agent_store::AgentStore::new(app_handle)
+            .expect("Failed to initialize agent store"),
+    );
+    // Clicky's lifetime is app-scoped (not tied to a selected transcription
+    // model like `HttpAsrClient`), so it's constructed once here rather than
+    // inside `TranscriptionManager`. It's seeded with whatever base URL is in
+    // settings at startup; changing `clicky_base_url` afterwards takes effect
+    // on the next Astro launch, same as most other settings.
+    let clicky_client = Arc::new(managers::clicky_client::ClickyClient::new(
+        settings::get_settings(app_handle).clicky_base_url,
+    ));
 
     // Initialize the transcribe-cpp native backend (logging + backend module
     // registration) once, before any whisper model is loaded.
@@ -180,7 +199,29 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(model_manager.clone());
     app_handle.manage(transcription_manager.clone());
     app_handle.manage(history_manager.clone());
+    app_handle.manage(agent_store.clone());
+    app_handle.manage(clicky_client.clone());
     app_handle.manage(tray::CurrentTrayIconState::new());
+
+    // If the user has opted into the Clicky agent integration, adopt-or-spawn
+    // it now rather than waiting for the settings UI's health-check button —
+    // otherwise Clicky would silently never start on a normal launch. Runs on
+    // a plain thread since `ensure_running` blocks (polls for up to 90s) and
+    // this must not hold up app startup.
+    {
+        let settings = settings::get_settings(app_handle);
+        if settings.clicky_enabled {
+            let clicky_client = clicky_client.clone();
+            std::thread::spawn(move || {
+                if let Err(e) = clicky_client.ensure_running(
+                    &settings.clicky_autostart_command,
+                    &settings.clicky_autostart_cwd,
+                ) {
+                    log::warn!("Clicky did not start at launch: {}", e);
+                }
+            });
+        }
+    }
 
     // Note: Shortcuts are NOT initialized here.
     // The frontend is responsible for calling the `initialize_shortcuts` command
@@ -279,6 +320,29 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                     Ok(()) => log::info!("Model unloaded via tray."),
                     Err(e) => log::error!("Failed to unload model via tray: {}", e),
                 }
+            }
+            "load_model" => {
+                let transcription_manager = app.state::<Arc<TranscriptionManager>>();
+                if transcription_manager.is_model_loaded() {
+                    log::warn!("A model is already loaded.");
+                    return;
+                }
+                // Loading is slow enough (seconds for a cold model) to block
+                // the menu callback, so it runs off-thread and the tray label
+                // flips when the manager reports the new state.
+                let selected = crate::settings::get_settings(app).selected_model;
+                if selected.trim().is_empty() {
+                    log::warn!("No model selected; nothing to load.");
+                    return;
+                }
+                let app_handle = app.clone();
+                std::thread::spawn(move || {
+                    let tm = app_handle.state::<Arc<TranscriptionManager>>();
+                    match tm.load_model(&selected) {
+                        Ok(()) => log::info!("Model '{}' loaded via tray.", selected),
+                        Err(e) => log::error!("Failed to load model via tray: {}", e),
+                    }
+                });
             }
             "cancel" => {
                 use crate::utils::cancel_current_operation;
@@ -658,6 +722,18 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_ort_accelerator_setting,
             shortcut::change_transcribe_gpu_device,
             shortcut::get_available_accelerators,
+            shortcut::change_clicky_enabled_setting,
+            shortcut::change_clicky_base_url_setting,
+            shortcut::change_clicky_autostart_command_setting,
+            shortcut::change_clicky_autostart_cwd_setting,
+            shortcut::change_clicky_orchestrator_setting,
+            shortcut::clicky_health,
+            shortcut::clicky_state,
+            shortcut::clicky_request_permissions,
+            shortcut::agent_sessions_list,
+            shortcut::agent_session_get,
+            shortcut::agent_session_cancel,
+            shortcut::agent_session_delete,
             shortcut::handy_keys::start_handy_keys_recording,
             shortcut::handy_keys::stop_handy_keys_recording,
             secure_input::get_secure_input_status,
@@ -715,11 +791,14 @@ pub fn run(cli_args: CliArgs) {
             commands::history::update_history_limit,
             commands::history::update_recording_retention_period,
             helpers::clamshell::is_laptop,
+            app_router::resolve_app_route,
+            app_router::launch_app_route,
         ])
         .events(collect_events![
             managers::history::HistoryUpdatePayload,
             managers::transcription::StreamTextEvent,
             managers::transcription::StreamPhaseEvent,
+            managers::agent_store::AgentSessionStatusEvent,
         ]);
 
     #[cfg(debug_assertions)] // <- Only export on non-release builds
@@ -816,7 +895,11 @@ pub fn run(cli_args: CliArgs) {
     builder
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_process::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
+        // The updater plugin is deliberately not registered. It panics during
+        // setup when `plugins.updater` is absent from tauri.conf.json, and that
+        // config is gone because its endpoint pointed at upstream Handy's
+        // releases — checking for updates replaced this app with cjpais/Handy.
+        // Register it again only together with an Astro-owned endpoint.
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_macos_permissions::init())
@@ -877,7 +960,7 @@ pub fn run(cli_args: CliArgs) {
             // for portable mode (redirects WebView2 cache to portable Data dir)
             let mut win_builder =
                 tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::App("/".into()))
-                    .title("Handy")
+                    .title("Astro")
                     .inner_size(680.0, 570.0)
                     .min_inner_size(680.0, 570.0)
                     .resizable(true)

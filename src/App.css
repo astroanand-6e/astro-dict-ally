@@ -13,6 +13,24 @@
   --color-mid-gray: var(--color-mid-gray);
   --color-warning: var(--color-warning);
   --color-error: var(--color-error);
+
+  /* Companion-aligned surface ramp, border ramp, text tiers, accent
+     variants and success semantic — see src/styles/theme.css for the
+     light/dark hex source of truth. */
+  --color-surface-1: var(--color-surface-1);
+  --color-surface-2: var(--color-surface-2);
+  --color-surface-3: var(--color-surface-3);
+  --color-surface-4: var(--color-surface-4);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-border-strong: var(--color-border-strong);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-tertiary: var(--color-text-tertiary);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-text: var(--color-accent-text);
+  --color-success: var(--color-success);
+
+  /* Reserved for agent/cursor state — do not reuse as a general accent. */
+  --color-agent-cursor: var(--color-agent-cursor);
 }
 
 :root {
@@ -75,6 +93,18 @@
   --color-logo-stroke: var(--light-color-logo-stroke);
   --color-warning: var(--light-color-warning);
   --color-error: var(--light-color-error);
+  --color-background-ui: var(--light-color-background-ui);
+  --color-surface-1: var(--light-color-surface-1);
+  --color-surface-2: var(--light-color-surface-2);
+  --color-surface-3: var(--light-color-surface-3);
+  --color-surface-4: var(--light-color-surface-4);
+  --color-border-subtle: var(--light-color-border-subtle);
+  --color-border-strong: var(--light-color-border-strong);
+  --color-text-secondary: var(--light-color-text-secondary);
+  --color-text-tertiary: var(--light-color-text-tertiary);
+  --color-accent-hover: var(--light-color-accent-hover);
+  --color-accent-text: var(--light-color-accent-text);
+  --color-success: var(--light-color-success);
 }
 
 :root[data-theme="dark"] {
@@ -84,6 +114,18 @@
   --color-logo-stroke: var(--dark-color-logo-stroke);
   --color-warning: var(--dark-color-warning);
   --color-error: var(--dark-color-error);
+  --color-background-ui: var(--dark-color-background-ui);
+  --color-surface-1: var(--dark-color-surface-1);
+  --color-surface-2: var(--dark-color-surface-2);
+  --color-surface-3: var(--dark-color-surface-3);
+  --color-surface-4: var(--dark-color-surface-4);
+  --color-border-subtle: var(--dark-color-border-subtle);
+  --color-border-strong: var(--dark-color-border-strong);
+  --color-text-secondary: var(--dark-color-text-secondary);
+  --color-text-tertiary: var(--dark-color-text-tertiary);
+  --color-accent-hover: var(--dark-color-accent-hover);
+  --color-accent-text: var(--dark-color-accent-text);
+  --color-success: var(--dark-color-success);
 }
 
 /* macOS - tint native overlay scrollbar thumb */

@@ -1,7 +1,7 @@
 [package]
 name = "handy"
-version = "0.9.5"
-description = "Handy"
+version = "0.0.1"
+description = "Astro"
 authors = ["cjpais"]
 edition = "2021"
 license = "MIT"
@@ -44,6 +44,9 @@ tauri-plugin-clipboard-manager = "2.3.2"
 tauri-plugin-macos-permissions = "2.3.0"
 tauri-plugin-process = "2.3.1"
 rusqlite_migration = "2.3"
+# Already in the lockfile transitively; declared here so `agent_store` can mint
+# session ids without hand-rolling a UUID.
+uuid = { version = "1", features = ["v4"] }
 tauri-plugin-fs = "2.4.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -58,7 +61,15 @@ tokio = "1.43.0"
 vad-rs = { git = "https://github.com/cjpais/vad-rs", default-features = false }
 enigo = "0.6.1"
 rodio = { git = "https://github.com/cjpais/rodio.git" }
-reqwest = { version = "0.12", features = ["json", "stream", "gzip", "brotli", "deflate"] }
+reqwest = { version = "0.12", features = [
+  "json",
+  "stream",
+  "blocking",
+  "multipart",
+  "gzip",
+  "brotli",
+  "deflate",
+] }
 futures-util = "0.3"
 rustfft = "6.4.0"
 strsim = "0.11.0"

@@ -45,3 +45,13 @@ result
 
 # Python bytecode (scripts/)
 __pycache__/
+
+# graphify knowledge-graph output (regenerable tool artifact)
+graphify-out/
+
+# Original Handy tray art, kept locally for reference
+src-tauri/resources/.handy-tray-backup/
+
+# ASR server virtualenv, created by server/setup.sh
+server/.venv/
+server/**/__pycache__/

@@ -1,8 +1,17 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Cog, FlaskConical, History, Info, Sparkles, Cpu } from "lucide-react";
-import HandyTextLogo from "./icons/HandyTextLogo";
-import HandyHand from "./icons/HandyHand";
+import {
+  Activity,
+  Bot,
+  Cog,
+  FlaskConical,
+  History,
+  Info,
+  Sparkles,
+  Cpu,
+} from "lucide-react";
+import AstroLogo from "./icons/AstroLogo";
+import AstroMark from "./icons/AstroMark";
 import { useSettings } from "../hooks/useSettings";
 import {
   GeneralSettings,
@@ -12,6 +21,8 @@ import {
   AboutSettings,
   PostProcessingSettings,
   ModelsSettings,
+  AgentSettings,
+  ActivitySettings,
 } from "./settings";
 
 export type SidebarSection = keyof typeof SECTIONS_CONFIG;
@@ -34,7 +45,7 @@ interface SectionConfig {
 export const SECTIONS_CONFIG = {
   general: {
     labelKey: "sidebar.general",
-    icon: HandyHand,
+    icon: AstroMark,
     component: GeneralSettings,
     enabled: () => true,
   },
@@ -42,6 +53,12 @@ export const SECTIONS_CONFIG = {
     labelKey: "sidebar.history",
     icon: History,
     component: HistorySettings,
+    enabled: () => true,
+  },
+  activity: {
+    labelKey: "sidebar.activity",
+    icon: Activity,
+    component: ActivitySettings,
     enabled: () => true,
   },
   models: {
@@ -61,6 +78,15 @@ export const SECTIONS_CONFIG = {
     icon: Sparkles,
     component: PostProcessingSettings,
     enabled: (settings) => settings?.post_process_enabled ?? false,
+  },
+  agent: {
+    labelKey: "sidebar.agent",
+    icon: Bot,
+    component: AgentSettings,
+    // Always visible, unlike postprocessing, because this section *contains*
+    // its own enable toggle. Gating it on clicky_enabled hid the only control
+    // that can set clicky_enabled, so the agent could never be turned on.
+    enabled: () => true,
   },
   debug: {
     labelKey: "sidebar.debug",
@@ -94,7 +120,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <div className="flex flex-col w-40 h-full border-e border-mid-gray/20 items-center px-2">
-      <HandyTextLogo width={120} className="m-4" />
+      <AstroLogo width={120} className="m-4" />
       <div className="flex flex-col w-full items-center gap-1 pt-2 border-t border-mid-gray/20">
         {availableSections.map((section) => {
           const Icon = section.icon;

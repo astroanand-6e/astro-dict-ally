@@ -1352,3 +1352,201 @@ pub async fn get_available_accelerators() -> crate::managers::transcription::Ava
         .await
         .expect("get_available_accelerators panicked")
 }
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_clicky_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.clicky_enabled = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_clicky_base_url_setting(app: AppHandle, base_url: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.clicky_base_url = base_url;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_clicky_autostart_command_setting(
+    app: AppHandle,
+    command: String,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.clicky_autostart_command = command;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_clicky_autostart_cwd_setting(app: AppHandle, cwd: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.clicky_autostart_cwd = cwd;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// Result of a Clicky reachability check, surfaced to the settings UI so a
+/// forgotten/crashed helper process shows a clear status instead of the user
+/// only discovering it's down the next time they actually need it.
+#[derive(Serialize, Clone, Debug, Type)]
+pub struct ClickyHealthStatus {
+    pub healthy: bool,
+    pub message: String,
+}
+
+/// Health-checks Clicky at its currently configured base URL without
+/// spawning it — a manual "check connection" button in settings, not the
+/// adopt-or-spawn path `ensure_running` takes when Clicky is actually used.
+#[tauri::command]
+#[specta::specta]
+pub async fn clicky_health(app: AppHandle) -> ClickyHealthStatus {
+    let client = app
+        .state::<std::sync::Arc<crate::managers::clicky_client::ClickyClient>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || match client.health_check() {
+        Ok(()) => ClickyHealthStatus {
+            healthy: true,
+            message: "Clicky is reachable.".to_string(),
+        },
+        Err(e) => ClickyHealthStatus {
+            healthy: false,
+            message: e.to_string(),
+        },
+    })
+    .await
+    .expect("clicky_health panicked")
+}
+
+/// Fetches Clicky's current voice state and macOS permission flags — used by
+/// the agent onboarding step and settings UI to show live permission status.
+#[tauri::command]
+#[specta::specta]
+pub async fn clicky_state(
+    app: AppHandle,
+) -> Result<crate::managers::clicky_client::ClickyState, String> {
+    let client = app
+        .state::<std::sync::Arc<crate::managers::clicky_client::ClickyClient>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || client.fetch_state().map_err(|e| e.to_string()))
+        .await
+        .expect("clicky_state panicked")
+}
+
+/// Asks Clicky to trigger the macOS ScreenCaptureKit permission prompt.
+/// The helper must be restarted after the user approves for the grant to
+/// take effect.
+#[tauri::command]
+#[specta::specta]
+pub async fn clicky_request_permissions(app: AppHandle) -> Result<(), String> {
+    let client = app
+        .state::<std::sync::Arc<crate::managers::clicky_client::ClickyClient>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        client.request_permissions().map_err(|e| e.to_string())
+    })
+    .await
+    .expect("clicky_request_permissions panicked")
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_clicky_orchestrator_setting(
+    app: AppHandle,
+    orchestrator: String,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.clicky_orchestrator = orchestrator;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+// ============================================================================
+// Agent Session Audit Trail Commands
+// ============================================================================
+
+/// Lists agent sessions newest-first, paginated. `limit` is capped at 100 by
+/// `AgentStore::list_sessions` regardless of what's requested here.
+#[tauri::command]
+#[specta::specta]
+pub async fn agent_sessions_list(
+    app: AppHandle,
+    offset: u32,
+    limit: u32,
+) -> Result<crate::managers::agent_store::PaginatedAgentSessions, String> {
+    let store = app
+        .state::<std::sync::Arc<crate::managers::agent_store::AgentStore>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        store
+            .list_sessions(offset as usize, limit as usize)
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .expect("agent_sessions_list panicked")
+}
+
+/// Fetches one session with its full message and per-model usage history,
+/// for a session detail view. `Ok(None)` if the id doesn't exist.
+#[tauri::command]
+#[specta::specta]
+pub async fn agent_session_get(
+    app: AppHandle,
+    id: String,
+) -> Result<Option<crate::managers::agent_store::AgentSessionDetail>, String> {
+    let store = app
+        .state::<std::sync::Arc<crate::managers::agent_store::AgentStore>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        store
+            .get_session_with_messages(&id)
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .expect("agent_session_get panicked")
+}
+
+/// Cancels a running/queued/waiting session — an intentional stop, recorded
+/// distinctly from an error (`failed`). See `AgentStore::cancel_session`.
+#[tauri::command]
+#[specta::specta]
+pub async fn agent_session_cancel(
+    app: AppHandle,
+    id: String,
+) -> Result<crate::managers::agent_store::AgentSession, String> {
+    let store = app
+        .state::<std::sync::Arc<crate::managers::agent_store::AgentStore>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        store.cancel_session(&id).map_err(|e| e.to_string())
+    })
+    .await
+    .expect("agent_session_cancel panicked")
+}
+
+/// Deletes a session and cascades to its messages and per-model usage rows.
+#[tauri::command]
+#[specta::specta]
+pub async fn agent_session_delete(app: AppHandle, id: String) -> Result<(), String> {
+    let store = app
+        .state::<std::sync::Arc<crate::managers::agent_store::AgentStore>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        store.delete_session(&id).map_err(|e| e.to_string())
+    })
+    .await
+    .expect("agent_session_delete panicked")
+}

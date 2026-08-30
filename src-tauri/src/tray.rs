@@ -173,11 +173,19 @@ pub fn tray_tooltip() -> String {
     version_label()
 }
 
+/// Shown in the tray menu's first item and as the tray tooltip.
+///
+/// Deliberately not derived from `CARGO_PKG_VERSION`. That version is still the
+/// upstream Handy semver the updater and appcast compare against, whereas this
+/// is Astro's own release signature and moves independently. Keep the two in
+/// step by hand when Astro cuts a release.
+const APP_SIGNATURE: &str = "astro_alpha0.01";
+
 fn version_label() -> String {
     if cfg!(debug_assertions) {
-        format!("Handy v{} (Dev)", env!("CARGO_PKG_VERSION"))
+        format!("{} (Dev)", APP_SIGNATURE)
     } else {
-        format!("Handy v{}", env!("CARGO_PKG_VERSION"))
+        APP_SIGNATURE.to_string()
     }
 }
 
@@ -220,14 +228,12 @@ pub fn update_tray_menu(app: &AppHandle, locale: Option<&str>) {
         settings_accelerator,
     )
     .expect("failed to create settings item");
-    let check_updates_i = MenuItem::with_id(
-        app,
-        "check_updates",
-        &strings.check_updates,
-        settings.update_checks_enabled,
-        None::<&str>,
-    )
-    .expect("failed to create check updates item");
+    // No "Check for Updates" item. The updater endpoint pointed at upstream
+    // Handy's releases, so triggering it replaced this app with cjpais/Handy —
+    // different bundle id, none of Astro's branding, and the settings store
+    // orphaned behind it. Astro has no release feed of its own yet, so the
+    // honest state is no update path at all rather than one aimed at somebody
+    // else's build. Restore this only alongside an Astro-owned endpoint.
     let copy_last_transcript_i = MenuItem::with_id(
         app,
         "copy_last_transcript",
@@ -271,14 +277,23 @@ pub fn update_tray_menu(app: &AppHandle, locale: Option<&str>) {
         submenu
     };
 
-    let unload_model_i = MenuItem::with_id(
-        app,
-        "unload_model",
-        &strings.unload_model,
-        model_loaded,
-        None::<&str>,
-    )
-    .expect("failed to create unload model item");
+    // One slot, two meanings. Previously this was always "Unload Model",
+    // merely disabled when nothing was loaded — which left no way to bring a
+    // model back after the idle timer evicted it, and read as a broken menu
+    // rather than an unavailable action.
+    let load_unload_model_i = if model_loaded {
+        MenuItem::with_id(
+            app,
+            "unload_model",
+            &strings.unload_model,
+            true,
+            None::<&str>,
+        )
+        .expect("failed to create unload model item")
+    } else {
+        MenuItem::with_id(app, "load_model", &strings.load_model, true, None::<&str>)
+            .expect("failed to create load model item")
+    };
 
     let menu = match state {
         TrayIconState::Recording | TrayIconState::Transcribing => {
@@ -294,7 +309,6 @@ pub fn update_tray_menu(app: &AppHandle, locale: Option<&str>) {
                     &copy_last_transcript_i,
                     &separator(),
                     &settings_i,
-                    &check_updates_i,
                     &separator(),
                     &quit_i,
                 ],
@@ -309,10 +323,9 @@ pub fn update_tray_menu(app: &AppHandle, locale: Option<&str>) {
                 &copy_last_transcript_i,
                 &separator(),
                 &model_submenu,
-                &unload_model_i,
+                &load_unload_model_i,
                 &separator(),
                 &settings_i,
-                &check_updates_i,
                 &separator(),
                 &quit_i,
             ],
