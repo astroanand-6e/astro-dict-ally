@@ -48,3 +48,6 @@ __pycache__/
 
 # graphify knowledge-graph output (regenerable tool artifact)
 graphify-out/
+
+# Original Handy tray art, kept locally for reference
+src-tauri/resources/.handy-tray-backup/
