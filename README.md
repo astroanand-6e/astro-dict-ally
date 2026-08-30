@@ -86,6 +86,26 @@ bun run tauri build
 If cmake complains, prefix the build:
 `CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run tauri build`
 
+**Signing.** With no certificate configured, Tauri signs the app ad-hoc and it
+runs fine locally. The catch is that an ad-hoc signature changes on every build,
+and macOS ties Accessibility and Microphone grants to the signature — so every
+rebuild silently drops the permissions and the hotkey stops working until you
+re-grant them.
+
+If you have an Apple Developer certificate, point the build at it and the grants
+survive rebuilds:
+
+```bash
+security find-identity -v -p codesigning     # copy the quoted name
+export APPLE_SIGNING_IDENTITY="Apple Development: you@example.com (TEAMID)"
+bun run tauri build
+```
+
+**Full Xcode is not required** — Command Line Tools are enough. The build detects
+a CLT-only toolchain and falls back to stubs for Apple Intelligence
+(`FoundationModels` needs full Xcode); you will see a warning saying so, and
+everything else works.
+
 The app lands in `src-tauri/target/release/bundle/macos/Astro.app` — drag it to
 Applications. `bun run tauri dev` runs it without bundling.
 
@@ -131,6 +151,9 @@ export ASTRO_CODESWITCH_LOCAL_DIR=/path/to/e4b-dec4bit
 | hotkey does nothing | Accessibility permission not granted |
 | Code-Switch model fails to load | server venv missing, or working directory not set in Settings |
 | `setup.sh` refuses to run | not Apple Silicon — MLX cannot run on Intel |
+| build fails at codesign | a certificate is configured that you do not have — unset `APPLE_SIGNING_IDENTITY` |
+| permissions reset after every rebuild | ad-hoc signing; set `APPLE_SIGNING_IDENTITY` |
+| shows as "handy" in System Settings | old build — `mainBinaryName` fixes this |
 
 ## Shortcuts
 
