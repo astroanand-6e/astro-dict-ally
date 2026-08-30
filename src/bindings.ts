@@ -1142,6 +1142,12 @@ http_asr_autostart_command?: string;
  */
 http_asr_autostart_cwd?: string; 
 /**
+ * Additional pluggable ASR servers, each surfaced as its own selectable
+ * model. The three scalar `http_asr_*` fields above are the legacy
+ * single-backend path; they remain so an older settings file still opens.
+ */
+http_asr_backends?: HttpAsrBackend[]; 
+/**
  * Base URL of the headless Clicky helper (screen state/capture/point/ask
  * HTTP server). Only consulted when `clicky_enabled` is true.
  */
@@ -1224,6 +1230,29 @@ export type EngineType =
 export type GpuDeviceOption = { id: number; name: string; total_vram_mb: number }
 export type HistoryEntry = { id: number; file_name: string; timestamp: number; saved: boolean; title: string; transcription_text: string; post_processed_text: string | null; post_process_prompt: string | null; post_process_requested: boolean }
 export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number }
+/**
+ * One pluggable ASR backend reachable over HTTP.
+ * 
+ * The engine that actually runs the weights is deliberately out of scope: any
+ * server answering `GET /health` and `POST /transcribe` with a WAV works —
+ * `mlx_vlm`, a llama.cpp server, a remote box, or something not written yet.
+ * That is the point; swapping the model must not require rebuilding the app.
+ */
+export type HttpAsrBackend = { 
+/**
+ * Stable identifier, and the model id the rest of the app selects on —
+ * changing it after the fact deselects the model.
+ */
+id: string; name: string; description: string; base_url: string; 
+/**
+ * Shell command that starts the server when it is not already answering.
+ * Empty disables autostart and leaves it to the user.
+ */
+autostart_command?: string; autostart_cwd?: string; 
+/**
+ * Display only.
+ */
+languages?: string[] }
 /**
  * Result of changing keyboard implementation
  */
