@@ -1110,39 +1110,51 @@ impl ModelManager {
             },
         );
 
-        // Code-switch dictation model, served locally via
-        // `wispr.asr.serve_http` (Python/MLX, run manually by the user with
-        // `uvicorn` before selecting this model). Nothing to download —
-        // Astro just needs the model to show up so it can be selected and
-        // dispatched to over HTTP.
-        available_models.insert(
-            "astro-codeswitch-http".to_string(),
-            ModelInfo {
-                id: "astro-codeswitch-http".to_string(),
-                name: "Astro Code-Switch (local server)".to_string(),
-                description:
-                    "Hinglish/Gujlish dictation via a locally-run wispr HTTP server. \
-                    Start it first: conda run -n wispr uvicorn wispr.asr.serve_http:app --port 8766"
-                        .to_string(),
-                filename: String::new(),
-                source: ModelSource::Local,
-                size_mb: 0,
-                is_downloaded: true,
-                is_downloading: false,
-                partial_size: 0,
-                is_directory: false,
-                engine_type: EngineType::HttpAsr,
-                accuracy_score: 0.9,
-                speed_score: 0.8,
-                supports_translation: false,
-                is_recommended: false,
-                supported_languages: vec!["hi".to_string(), "gu".to_string(), "en".to_string()],
-                supports_language_selection: false,
-                is_custom: false,
-                supports_streaming: false,
-                supports_language_detection: false,
-            },
-        );
+        // Pluggable HTTP ASR backends. One selectable model per configured
+        // server, so a new engine is a settings entry rather than a code
+        // change — Astro only needs to know the URL, never the runtime.
+        //
+        // Nothing to download: these point at a server the user (or Astro's
+        // autostart) runs, so they are reported as already installed.
+        for backend in crate::settings::get_settings(app_handle).http_asr_backends {
+            if backend.id.trim().is_empty() || backend.base_url.trim().is_empty() {
+                warn!(
+                    "Skipping HTTP ASR backend with empty id or base_url: {:?}",
+                    backend.name
+                );
+                continue;
+            }
+            let languages = if backend.languages.is_empty() {
+                vec!["en".to_string()]
+            } else {
+                backend.languages.clone()
+            };
+            available_models.insert(
+                backend.id.clone(),
+                ModelInfo {
+                    id: backend.id.clone(),
+                    name: backend.name.clone(),
+                    description: backend.description.clone(),
+                    filename: String::new(),
+                    source: ModelSource::Local,
+                    size_mb: 0,
+                    is_downloaded: true,
+                    is_downloading: false,
+                    partial_size: 0,
+                    is_directory: false,
+                    engine_type: EngineType::HttpAsr,
+                    accuracy_score: 0.9,
+                    speed_score: 0.8,
+                    supports_translation: false,
+                    is_recommended: false,
+                    supported_languages: languages,
+                    supports_language_selection: false,
+                    is_custom: false,
+                    supports_streaming: false,
+                    supports_language_detection: false,
+                },
+            );
+        }
 
         // Seed the bundled offline catalog before the on-disk scans, so a model
         // already in the HF cache dedups onto its richer catalog entry (the scans

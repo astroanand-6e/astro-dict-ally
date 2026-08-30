@@ -673,17 +673,29 @@ impl TranscriptionManager {
             }
             EngineType::HttpAsr => {
                 let settings = get_settings(&self.app_handle);
-                let client = crate::managers::http_asr_client::HttpAsrClient::new(
-                    settings.http_asr_base_url,
-                );
+                // Resolve by model id so several backends can coexist. Falling
+                // back to the legacy scalar fields keeps a settings file that
+                // predates the backend list working.
+                let backend = settings
+                    .http_asr_backends
+                    .iter()
+                    .find(|b| b.id == model_id)
+                    .cloned();
+                let (base_url, autostart_command, autostart_cwd) = match backend {
+                    Some(b) => (b.base_url, b.autostart_command, b.autostart_cwd),
+                    None => (
+                        settings.http_asr_base_url.clone(),
+                        settings.http_asr_autostart_command.clone(),
+                        settings.http_asr_autostart_cwd.clone(),
+                    ),
+                };
+                let client =
+                    crate::managers::http_asr_client::HttpAsrClient::new(base_url);
                 // Spawns the server itself (cold model load can take a while)
                 // if it isn't already up, rather than requiring the user to
                 // start `uvicorn` by hand first.
                 client
-                    .ensure_running(
-                        &settings.http_asr_autostart_command,
-                        &settings.http_asr_autostart_cwd,
-                    )
+                    .ensure_running(&autostart_command, &autostart_cwd)
                     .map_err(|e| {
                         let error_msg = e.to_string();
                         emit_loading_failed(&error_msg);

@@ -130,6 +130,31 @@ pub enum OverlayStyle {
     Live,
 }
 
+/// One pluggable ASR backend reachable over HTTP.
+///
+/// The engine that actually runs the weights is deliberately out of scope: any
+/// server answering `GET /health` and `POST /transcribe` with a WAV works —
+/// `mlx_vlm`, a llama.cpp server, a remote box, or something not written yet.
+/// That is the point; swapping the model must not require rebuilding the app.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Type)]
+pub struct HttpAsrBackend {
+    /// Stable identifier, and the model id the rest of the app selects on —
+    /// changing it after the fact deselects the model.
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub base_url: String,
+    /// Shell command that starts the server when it is not already answering.
+    /// Empty disables autostart and leaves it to the user.
+    #[serde(default)]
+    pub autostart_command: String,
+    #[serde(default)]
+    pub autostart_cwd: String,
+    /// Display only.
+    #[serde(default)]
+    pub languages: Vec<String>,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum ModelUnloadTimeout {
@@ -387,6 +412,11 @@ pub struct AppSettings {
     /// matters for relative log/model paths).
     #[serde(default = "default_http_asr_autostart_cwd")]
     pub http_asr_autostart_cwd: String,
+    /// Additional pluggable ASR servers, each surfaced as its own selectable
+    /// model. The three scalar `http_asr_*` fields above are the legacy
+    /// single-backend path; they remain so an older settings file still opens.
+    #[serde(default = "default_http_asr_backends")]
+    pub http_asr_backends: Vec<HttpAsrBackend>,
     /// Base URL of the headless Clicky helper (screen state/capture/point/ask
     /// HTTP server). Only consulted when `clicky_enabled` is true.
     #[serde(default = "default_clicky_base_url")]
@@ -523,6 +553,18 @@ fn default_http_asr_autostart_command() -> String {
 
 fn default_http_asr_autostart_cwd() -> String {
     "/Users/anand/Github_project_portfolio/wispr-local".to_string()
+}
+
+fn default_http_asr_backends() -> Vec<HttpAsrBackend> {
+    vec![HttpAsrBackend {
+        id: "astro-codeswitch-http".to_string(),
+        name: "Astro Code-Switch (local server)".to_string(),
+        description: "Hinglish/Gujlish dictation. Astro starts the server itself.".to_string(),
+        base_url: default_http_asr_base_url(),
+        autostart_command: default_http_asr_autostart_command(),
+        autostart_cwd: default_http_asr_autostart_cwd(),
+        languages: vec!["hi".to_string(), "gu".to_string(), "en".to_string()],
+    }]
 }
 
 fn default_clicky_base_url() -> String {
@@ -931,6 +973,7 @@ pub fn get_default_settings() -> AppSettings {
         selected_model: "".to_string(),
         http_asr_base_url: default_http_asr_base_url(),
         http_asr_autostart_command: default_http_asr_autostart_command(),
+        http_asr_backends: default_http_asr_backends(),
         http_asr_autostart_cwd: default_http_asr_autostart_cwd(),
         clicky_base_url: default_clicky_base_url(),
         clicky_autostart_command: default_clicky_autostart_command(),
