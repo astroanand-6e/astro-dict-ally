@@ -59,11 +59,20 @@ for almost no size saving. 3-bit was tried and is unusable: WER 260%, runaway re
 
 ## Setup
 
-**Requirements:** macOS on Apple Silicon, [Bun](https://bun.sh), Rust, and a Python env with
-`mlx-vlm` for the ASR server.
+**You need:** a Mac with **Apple Silicon** (M1 or later — MLX has no Intel path),
+[Bun](https://bun.sh), [Rust](https://rustup.rs), Xcode Command Line Tools, and
+Python 3.10+.
 
 ```bash
-git clone git@github.com:astroanand-6e/astro-dict-ally.git
+xcode-select --install                      # if you have not already
+curl -fsSL https://bun.sh/install | bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+### 1. Clone and build the app
+
+```bash
+git clone -b astro https://github.com/astroanand-6e/astro-dict-ally.git
 cd astro-dict-ally
 bun install
 
@@ -71,25 +80,57 @@ mkdir -p src-tauri/resources/models
 curl -o src-tauri/resources/models/silero_vad_v4.onnx \
   https://blob.handy.computer/silero_vad_v4.onnx
 
-bun run tauri dev
-# cmake error on macOS? prefix with CMAKE_POLICY_VERSION_MINIMUM=3.5
+bun run tauri build
 ```
 
-### The ASR server
+If cmake complains, prefix the build:
+`CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run tauri build`
 
-Astro starts it on the first dictation. Configure the command in Settings, or run it
-yourself:
+The app lands in `src-tauri/target/release/bundle/macos/Astro.app` — drag it to
+Applications. `bun run tauri dev` runs it without bundling.
+
+**macOS will refuse to open it the first time.** The build is signed but not
+notarized, so use **right-click → Open**, then confirm. Double-clicking just
+shows a "cannot be opened" error. Once done, it opens normally forever.
+
+Astro asks for **Microphone** and **Accessibility** permission — the second is
+what lets the global hotkey work at all.
+
+### 2. Set up the code-switch ASR server (optional)
+
+Skip this and Astro still works: it ships a catalog of 67 speech models
+(Parakeet, Whisper, and others) that run natively in Rust and download from the
+app itself. Do this part only if you want the **Hinglish/Gujlish** model.
 
 ```bash
-WISPR_HTTP_TOKEN_FILE="$HOME/Library/Application Support/com.anand.astro/asr-token" \
-  python -m uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8766
+./server/setup.sh
 ```
 
-**It is authenticated, and will refuse to start without a token.** Loopback is not an access
-control — every process on the machine can reach `127.0.0.1`, and this endpoint carries
-microphone audio and its transcripts. Astro mints a 128-bit token on first run, stores it
-`0600`, and sends it as `x-wispr-token`. The server is handed the token file's *path*, never
-the secret itself, because a child process environment is readable via `ps`.
+That builds a virtualenv in `server/.venv` and installs `mlx-vlm` and friends —
+a few minutes, and a few hundred MB. It prints a path when it finishes.
+
+Then in **Astro → Settings**, set the ASR server working directory to the path
+it printed (your checkout root), and select **Astro Code-Switch** as the model.
+
+The first run downloads
+[the weights](https://huggingface.co/astroanand/astro-code-switch-0.5_7.9B)
+(~4.8 GB) and caches them under `~/.cache/huggingface`. Later starts are instant.
+Astro launches the server itself — there is nothing to run by hand.
+
+Already have the model quantized locally? Point at it and skip the download:
+
+```bash
+export ASTRO_CODESWITCH_LOCAL_DIR=/path/to/e4b-dec4bit
+```
+
+### Troubleshooting
+
+| symptom | cause |
+|---|---|
+| "cannot be opened" | not notarized — right-click → Open |
+| hotkey does nothing | Accessibility permission not granted |
+| Code-Switch model fails to load | server venv missing, or working directory not set in Settings |
+| `setup.sh` refuses to run | not Apple Silicon — MLX cannot run on Intel |
 
 ## Shortcuts
 

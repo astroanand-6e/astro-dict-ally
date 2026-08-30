@@ -547,12 +547,22 @@ fn default_http_asr_base_url() -> String {
     "http://127.0.0.1:8766".to_string()
 }
 
+/// Starts the bundled ASR server from the repo's own virtualenv.
+///
+/// Relative, not absolute: the previous default hardcoded one machine's home
+/// directory, so the model simply failed to start for anyone else — and the
+/// failure looked like a broken app rather than a missing environment.
+/// `server/setup.sh` creates the venv this expects.
 fn default_http_asr_autostart_command() -> String {
-    "/Users/anand/miniconda3/envs/wispr/bin/python -m uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8766".to_string()
+    "./server/.venv/bin/python -m uvicorn asr.serve_http:app --host 127.0.0.1 --port 8766"
+        .to_string()
 }
 
+/// Empty means "the directory the app was launched from". A checkout path
+/// cannot be guessed at build time, so this is left for the user to set in
+/// Settings — `server/setup.sh` prints the value to paste in.
 fn default_http_asr_autostart_cwd() -> String {
-    "/Users/anand/Github_project_portfolio/wispr-local".to_string()
+    String::new()
 }
 
 fn default_http_asr_backends() -> Vec<HttpAsrBackend> {

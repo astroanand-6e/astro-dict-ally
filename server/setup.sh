@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Creates the ASR server's virtualenv. Run once, from the repo root:
+#   ./server/setup.sh
+#
+# A dedicated venv rather than your global Python on purpose: mlx-vlm pins
+# transformers versions that tend to fight whatever else you have installed,
+# and a broken global env is far more annoying to unpick than a throwaway one.
+set -euo pipefail
+
+cd "$(dirname "$0")"
+REPO_ROOT="$(cd .. && pwd)"
+
+if [[ "$(uname -s)" != "Darwin" || "$(uname -m)" != "arm64" ]]; then
+    echo "error: the ASR server needs Apple Silicon — MLX has no CPU or Intel path." >&2
+    exit 1
+fi
+
+PY="${PYTHON:-python3}"
+"$PY" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' || {
+    echo "error: Python 3.10+ required. Set PYTHON=/path/to/python3 to choose one." >&2
+    exit 1
+}
+
+echo "==> creating venv in server/.venv"
+"$PY" -m venv .venv
+./.venv/bin/python -m pip install --quiet --upgrade pip
+echo "==> installing dependencies (a few minutes; mlx and transformers are large)"
+./.venv/bin/python -m pip install --quiet -r requirements.txt
+
+echo
+echo "done."
+echo
+echo "In Astro > Settings, set the ASR server working directory to:"
+echo "    $REPO_ROOT"
+echo
+echo "Then pick 'Astro Code-Switch' as the model. The first run downloads"
+echo "~4.8 GB of weights from Hugging Face and caches them; later runs are instant."
