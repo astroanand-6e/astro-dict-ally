@@ -323,6 +323,29 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                     Err(e) => log::error!("Failed to unload model via tray: {}", e),
                 }
             }
+            "load_model" => {
+                let transcription_manager = app.state::<Arc<TranscriptionManager>>();
+                if transcription_manager.is_model_loaded() {
+                    log::warn!("A model is already loaded.");
+                    return;
+                }
+                // Loading is slow enough (seconds for a cold model) to block
+                // the menu callback, so it runs off-thread and the tray label
+                // flips when the manager reports the new state.
+                let selected = crate::settings::get_settings(app).selected_model;
+                if selected.trim().is_empty() {
+                    log::warn!("No model selected; nothing to load.");
+                    return;
+                }
+                let app_handle = app.clone();
+                std::thread::spawn(move || {
+                    let tm = app_handle.state::<Arc<TranscriptionManager>>();
+                    match tm.load_model(&selected) {
+                        Ok(()) => log::info!("Model '{}' loaded via tray.", selected),
+                        Err(e) => log::error!("Failed to load model via tray: {}", e),
+                    }
+                });
+            }
             "cancel" => {
                 use crate::utils::cancel_current_operation;
 

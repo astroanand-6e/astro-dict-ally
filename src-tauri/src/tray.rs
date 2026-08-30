@@ -277,14 +277,23 @@ pub fn update_tray_menu(app: &AppHandle, locale: Option<&str>) {
         submenu
     };
 
-    let unload_model_i = MenuItem::with_id(
-        app,
-        "unload_model",
-        &strings.unload_model,
-        model_loaded,
-        None::<&str>,
-    )
-    .expect("failed to create unload model item");
+    // One slot, two meanings. Previously this was always "Unload Model",
+    // merely disabled when nothing was loaded — which left no way to bring a
+    // model back after the idle timer evicted it, and read as a broken menu
+    // rather than an unavailable action.
+    let load_unload_model_i = if model_loaded {
+        MenuItem::with_id(
+            app,
+            "unload_model",
+            &strings.unload_model,
+            true,
+            None::<&str>,
+        )
+        .expect("failed to create unload model item")
+    } else {
+        MenuItem::with_id(app, "load_model", &strings.load_model, true, None::<&str>)
+            .expect("failed to create load model item")
+    };
 
     let menu = match state {
         TrayIconState::Recording | TrayIconState::Transcribing => {
@@ -314,7 +323,7 @@ pub fn update_tray_menu(app: &AppHandle, locale: Option<&str>) {
                 &copy_last_transcript_i,
                 &separator(),
                 &model_submenu,
-                &unload_model_i,
+                &load_unload_model_i,
                 &separator(),
                 &settings_i,
                 &separator(),
