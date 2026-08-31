@@ -559,8 +559,13 @@ fn default_http_asr_base_url() -> String {
 /// directory, so the model simply failed to start for anyone else — and the
 /// failure looked like a broken app rather than a missing environment.
 /// `server/setup.sh` creates the venv this expects.
+///
+/// Both the interpreter path and the module path are resolved from the repo
+/// root, so they have to agree on it: `server.asr.serve_http`, not
+/// `asr.serve_http` (which would only import with `server/` as the cwd — where
+/// `./server/.venv/bin/python` in turn wouldn't exist).
 fn default_http_asr_autostart_command() -> String {
-    "./server/.venv/bin/python -m uvicorn asr.serve_http:app --host 127.0.0.1 --port 8766"
+    "./server/.venv/bin/python -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766"
         .to_string()
 }
 
@@ -603,7 +608,7 @@ fn default_clicky_orchestrator() -> String {
     "local-qwen-35b".to_string()
 }
 
-const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 1;
+const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 2;
 
 fn default_settings_schema_version() -> u32 {
     CURRENT_SETTINGS_SCHEMA_VERSION
@@ -1231,6 +1236,33 @@ fn apply_settings_migrations(
         } else {
             OverlayStyle::Live
         };
+        updated = true;
+    }
+
+    if stored_schema_version < 2 {
+        // The shipped autostart command named the server module `asr.serve_http`,
+        // which only imports with `server/` as the cwd — but the interpreter path
+        // in the same command (`./server/.venv/bin/python`) only resolves from the
+        // repo root. No cwd satisfied both, so autostart could never work. Repair
+        // stored copies of the broken command, but only where the user hasn't
+        // customised it: a hand-edited command is theirs to keep.
+        const BROKEN_MODULE: &str = "-m uvicorn asr.serve_http:app";
+        const FIXED_MODULE: &str = "-m uvicorn server.asr.serve_http:app";
+        if settings.http_asr_autostart_command.contains(BROKEN_MODULE) {
+            settings.http_asr_autostart_command = settings
+                .http_asr_autostart_command
+                .replace(BROKEN_MODULE, FIXED_MODULE);
+            updated = true;
+        }
+        for backend in &mut settings.http_asr_backends {
+            if backend.autostart_command.contains(BROKEN_MODULE) {
+                backend.autostart_command = backend
+                    .autostart_command
+                    .replace(BROKEN_MODULE, FIXED_MODULE);
+                updated = true;
+            }
+        }
+        settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
         updated = true;
     }
 

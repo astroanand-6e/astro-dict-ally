@@ -6,6 +6,9 @@ uvicorn[standard]
 python-multipart
 mlx-vlm
 transformers
+# transformers needs jinja2 for `apply_chat_template`, but declares it only as
+# an extra — without it the server imports fine and then dies at model load.
+jinja2
 numpy
 huggingface_hub
 indic-transliteration

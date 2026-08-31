@@ -141,13 +141,20 @@ impl ClickyClient {
             .try_clone()
             .map_err(|e| anyhow!("Failed to clone Clicky log handle: {}", e))?;
 
-        let child = Command::new("sh")
+        let mut command = Command::new("sh");
+        command
             .arg("-c")
             .arg(spawn_command)
-            .current_dir(spawn_cwd)
             .stdin(Stdio::null())
             .stdout(Stdio::from(log))
-            .stderr(Stdio::from(log_err))
+            .stderr(Stdio::from(log_err));
+        // Empty means "inherit Astro's own cwd" — see the equivalent note in
+        // `HttpAsrClient::ensure_running` for why this can't just be passed
+        // straight to `current_dir`.
+        if !spawn_cwd.trim().is_empty() {
+            command.current_dir(spawn_cwd);
+        }
+        let child = command
             .spawn()
             .map_err(|e| anyhow!("Failed to start Clicky ({}). Command: {}", e, spawn_command))?;
         // Tracked so Drop can kill it later — see the struct doc comment.

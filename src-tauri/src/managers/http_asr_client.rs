@@ -114,8 +114,10 @@ impl HttpAsrClient {
                 .send()
                 .map_err(|e| {
                     anyhow!(
-                        "ASR server not reachable at {} ({}). Start it first with:\n  \
-                         conda run -n wispr uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8766",
+                        "ASR server not reachable at {} ({}). Run `./server/setup.sh` once, \
+                         then start it from the repo root with:\n  \
+                         ./server/.venv/bin/python -m uvicorn server.asr.serve_http:app \
+                         --host 127.0.0.1 --port 8766",
                         base_url,
                         e
                     )
@@ -128,9 +130,9 @@ impl HttpAsrClient {
 
     /// Makes sure the server is reachable, spawning it if it isn't.
     ///
-    /// `spawn_command` is run via `sh -c` in `spawn_cwd` (e.g. `python -m
-    /// uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8766` in the
-    /// wispr-local repo, using the wispr conda env's python). stdout/stderr
+    /// `spawn_command` is run via `sh -c` in `spawn_cwd` (e.g. `./server/.venv/bin/python
+    /// -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766` with the
+    /// repo root as the cwd). stdout/stderr
     /// are redirected to `/tmp/wispr_asr_server.log` so a failed cold start
     /// is diagnosable instead of silently swallowed. Cold start includes
     /// loading the MLX model into memory, so this polls for up to 90s rather
@@ -156,22 +158,33 @@ impl HttpAsrClient {
             .map(|p| p.to_string_lossy().to_string())
             .unwrap_or_default();
 
-        let child = Command::new("sh")
+        let mut command = Command::new("sh");
+        command
             .arg("-c")
             .arg(spawn_command)
             .env("WISPR_HTTP_TOKEN_FILE", &token_file)
-            .current_dir(spawn_cwd)
             .stdin(Stdio::null())
             .stdout(Stdio::from(log))
-            .stderr(Stdio::from(log_err))
-            .spawn()
-            .map_err(|e| {
-                anyhow!(
-                    "Failed to start ASR server ({}). Command: {}",
-                    e,
-                    spawn_command
-                )
-            })?;
+            .stderr(Stdio::from(log_err));
+        // An unset working directory means "inherit Astro's own cwd". Passing
+        // the empty string to `current_dir` is not that — it's an invalid path,
+        // and the spawn fails with a bare ENOENT that reads as if the *command*
+        // were missing.
+        if !spawn_cwd.trim().is_empty() {
+            command.current_dir(spawn_cwd);
+        }
+        let child = command.spawn().map_err(|e| {
+            anyhow!(
+                "Failed to start ASR server ({}). Command: {} (working directory: {})",
+                e,
+                spawn_command,
+                if spawn_cwd.trim().is_empty() {
+                    "<Astro's own>"
+                } else {
+                    spawn_cwd
+                }
+            )
+        })?;
         // Tracked so Drop can kill it later and actually free the model's
         // memory — see the struct doc comment.
         *self.child.lock().unwrap() = Some(child);
