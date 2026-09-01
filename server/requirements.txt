@@ -15,3 +15,9 @@ transformers==5.16.1
 numpy==2.5.2
 huggingface_hub==1.29.0
 indic-transliteration==2.3.82
+# Not a direct import of ours: transformers treats jinja2 as optional, but
+# mlx-vlm's apply_chat_template needs it, and that is on the model-load path.
+# Absent, the server installs cleanly, downloads the weights, and only then
+# dies at startup with "apply_chat_template requires jinja2" — which is why
+# this was missed until server/setup.sh was first run end to end.
+jinja2==3.1.6
