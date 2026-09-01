@@ -178,7 +178,7 @@ enum LoadedEngine {
     GigaAM(GigaAMModel),
     Canary(CanaryModel),
     Cohere(CohereModel),
-    /// A model served by a locally-run HTTP process (e.g. `wispr.asr.serve_http`).
+    /// A model served by a locally-run HTTP process (`server.asr.serve_http`).
     HttpAsr(crate::managers::http_asr_client::HttpAsrClient),
 }
 
