@@ -1,11 +1,17 @@
 # Minimal set for the ASR server. The desktop CLI's extras (sounddevice,
 # pynput, pyperclip, rumps) are deliberately absent — a headless server needs
 # none of them, and each one is another thing that can fail to install.
-fastapi
-uvicorn[standard]
-python-multipart
-mlx-vlm
-transformers
-numpy
-huggingface_hub
-indic-transliteration
+#
+# Pinned exactly. Unpinned, a fresh `pip install` months later can resolve a
+# different mlx-vlm/transformers pairing than the one actually tested, and
+# the failure shows up as a mysterious server crash on a new machine, not as
+# a dependency change — that's what happened setting this up on a second
+# machine. Bump deliberately, not by accident.
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+python-multipart==0.0.32
+mlx-vlm==0.6.17
+transformers==5.16.1
+numpy==2.5.2
+huggingface_hub==1.29.0
+indic-transliteration==2.3.82

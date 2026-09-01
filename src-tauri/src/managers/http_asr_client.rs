@@ -1,11 +1,46 @@
 use anyhow::{anyhow, Result};
 use serde::Deserialize;
-use std::io::{Cursor, Write};
+use std::io::{Cursor, Read, Write};
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+
+/// stdout/stderr of the spawned Python/MLX server both land here — see
+/// `ensure_running`.
+const ASR_SERVER_LOG_PATH: &str = "/tmp/wispr_asr_server.log";
+
+/// The first activation of the code-switch model triggers a ~4.8GB
+/// `huggingface_hub.snapshot_download` inside the Python server, which can
+/// take much longer than a normal cold model load on a slow connection.
+/// `huggingface_hub`'s tqdm progress bars land in the log we're already
+/// redirecting stdout to, so we can tell "still downloading" apart from
+/// "actually crashed" by grepping for its output shape instead of guessing
+/// a single fixed timeout for both cases.
+fn log_shows_active_download(log_tail: &str) -> bool {
+    (log_tail.contains("Fetching") && log_tail.contains('%'))
+        || log_tail.contains("it/s]")
+        || log_tail.contains("B/s]")
+}
+
+/// Best-effort read of the last `max_bytes` of the ASR server log, for
+/// surfacing in errors. Never fails the caller — a log we can't read yet
+/// (e.g. not flushed) just means an emptier error message, not a crash.
+fn read_log_tail(max_bytes: u64) -> String {
+    let Ok(mut file) = std::fs::File::open(ASR_SERVER_LOG_PATH) else {
+        return String::new();
+    };
+    let len = file.metadata().map(|m| m.len()).unwrap_or(0);
+    let skip = len.saturating_sub(max_bytes);
+    if skip > 0 {
+        use std::io::{Seek, SeekFrom};
+        let _ = file.seek(SeekFrom::Start(skip));
+    }
+    let mut buf = String::new();
+    let _ = file.read_to_string(&mut buf);
+    buf
+}
 
 /// Client for a locally-run ASR HTTP server (e.g. `wispr.asr.serve_http`,
 /// wrapping the Python/MLX 4-bit code-switch dictation model). Mirrors the
@@ -131,10 +166,12 @@ impl HttpAsrClient {
     /// `spawn_command` is run via `sh -c` in `spawn_cwd` (e.g. `python -m
     /// uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8766` in the
     /// wispr-local repo, using the wispr conda env's python). stdout/stderr
-    /// are redirected to `/tmp/wispr_asr_server.log` so a failed cold start
-    /// is diagnosable instead of silently swallowed. Cold start includes
-    /// loading the MLX model into memory, so this polls for up to 90s rather
-    /// than failing fast like `health_check` does.
+    /// are redirected to `ASR_SERVER_LOG_PATH` so a failed cold start is
+    /// diagnosable instead of silently swallowed. Cold start includes
+    /// loading the MLX model into memory (and, on first activation,
+    /// downloading it — see `log_shows_active_download`), so this polls for
+    /// up to 90s normally, or up to 30 minutes if the log shows a download
+    /// still running, rather than failing fast like `health_check` does.
     pub fn ensure_running(&self, spawn_command: &str, spawn_cwd: &str) -> Result<()> {
         if self.health_check().is_ok() {
             return Ok(());
@@ -143,7 +180,7 @@ impl HttpAsrClient {
             return self.health_check(); // surfaces the normal "not reachable" error
         }
 
-        let log = std::fs::File::create("/tmp/wispr_asr_server.log")
+        let log = std::fs::File::create(ASR_SERVER_LOG_PATH)
             .map_err(|e| anyhow!("Failed to create ASR server log file: {}", e))?;
         let log_err = log
             .try_clone()
@@ -189,15 +226,43 @@ impl HttpAsrClient {
         // memory — see the struct doc comment.
         *self.child.lock().unwrap() = Some(child);
 
-        for _ in 0..90 {
+        // The first activation of the code-switch model downloads it
+        // (~4.8GB) inside the Python process before the server can answer
+        // `/health` at all, which routinely takes well past 90s on anything
+        // short of a fast connection. A single fixed timeout can't tell that
+        // apart from an actual crash, so: fail fast at 90s unless the log
+        // shows an in-progress download, in which case keep polling (with
+        // its own generous but finite cap) instead of surfacing a false
+        // "broken" error for a download that was simply still running.
+        let mut elapsed = 0u64;
+        loop {
             std::thread::sleep(Duration::from_secs(1));
+            elapsed += 1;
             if self.health_check().is_ok() {
                 return Ok(());
             }
+
+            let downloading = log_shows_active_download(&read_log_tail(4096));
+            if elapsed >= 90 && !downloading {
+                break;
+            }
+            if elapsed >= 1800 {
+                break; // even a real download doesn't get unlimited time
+            }
         }
+
+        let tail = read_log_tail(4096);
+        let tail = if tail.trim().is_empty() {
+            "(log is empty)".to_string()
+        } else {
+            tail
+        };
         Err(anyhow!(
-            "ASR server didn't become healthy within 90s of starting it. \
-             Check /tmp/wispr_asr_server.log for details."
+            "ASR server didn't become healthy within {}s of starting it.\n\n\
+             Last output from {}:\n{}",
+            elapsed,
+            ASR_SERVER_LOG_PATH,
+            tail
         ))
     }
 
