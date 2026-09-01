@@ -1,8 +1,14 @@
-"""Local HTTP ASR server, so a non-Python frontend (the Handy fork) can use
-wispr's Python/MLX backends as a transcription engine over loopback HTTP.
+"""Local HTTP ASR server, so a non-Python frontend (Astro) can use the
+Python/MLX backends as a transcription engine over loopback HTTP.
 
-Run manually before opening Handy:
-    conda run -n wispr uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8765
+Astro starts this itself once `server/setup.sh` has run. To run it by hand,
+from the repo root (not from `server/` — the interpreter path and the module
+path are both resolved against the root):
+
+    ./server/.venv/bin/python -m uvicorn server.asr.serve_http:app \
+        --host 127.0.0.1 --port 8766
+
+It refuses to start without WISPR_HTTP_TOKEN_FILE; see `_load_token`.
 
 The backend loads once at startup (kept warm across requests) rather than
 per-request, since model load is the expensive part (~seconds) and per-utterance
