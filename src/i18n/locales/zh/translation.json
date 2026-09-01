@@ -174,6 +174,30 @@
       "rescan": {
         "label": "重新扫描",
         "tooltip": "重新扫描在 Astro 之外添加到模型文件夹或 Hugging Face 缓存中的模型"
+      },
+      "asrServer": {
+        "description": "选择该模型后，Astro 会自行启动这个服务器。把它指向你的 Astro 代码目录即可，其他项通常无需改动。",
+        "cwd": {
+          "label": "服务器目录",
+          "description": "你的 Astro 代码目录——`server/setup.sh` 完成时打印的路径。留空则 Astro 会在启动所在文件夹附近查找该目录。",
+          "placeholder": "/path/to/astro_dict_ally",
+          "browse": "选择…"
+        },
+        "command": {
+          "label": "启动命令",
+          "description": "当服务器尚未响应时，Astro 用来启动它的 shell 命令。在上面的服务器目录中执行。留空则由你自行启动。",
+          "placeholder": "./server/.venv/bin/python -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766"
+        },
+        "baseUrl": {
+          "label": "服务器地址",
+          "description": "ASR 服务器监听的地址。",
+          "placeholder": "http://127.0.0.1:8766"
+        },
+        "save": {
+          "label": "保存",
+          "description": "应用这些设置。下次加载模型时生效。",
+          "saving": "正在保存…"
+        }
       }
     },
     "general": {

@@ -174,6 +174,30 @@
       "rescan": {
         "label": "Quét lại",
         "tooltip": "Quét lại các mô hình được thêm vào thư mục mô hình hoặc bộ nhớ đệm Hugging Face bên ngoài Astro"
+      },
+      "asrServer": {
+        "description": "Astro tự khởi động máy chủ này khi bạn chọn mô hình. Hãy trỏ tới bản sao Astro của bạn — thường không cần đổi gì khác ở đây.",
+        "cwd": {
+          "label": "Thư mục máy chủ",
+          "description": "Bản sao Astro của bạn — đường dẫn mà `server/setup.sh` in ra khi hoàn tất. Để trống thì Astro sẽ tìm bản sao quanh thư mục nơi nó được khởi chạy.",
+          "placeholder": "/path/to/astro_dict_ally",
+          "browse": "Chọn…"
+        },
+        "command": {
+          "label": "Lệnh khởi động",
+          "description": "Lệnh shell Astro chạy để khởi động máy chủ khi nó chưa phản hồi. Lệnh chạy trong thư mục máy chủ ở trên. Để trống nếu bạn muốn tự khởi động.",
+          "placeholder": "./server/.venv/bin/python -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766"
+        },
+        "baseUrl": {
+          "label": "Địa chỉ máy chủ",
+          "description": "Địa chỉ mà máy chủ ASR lắng nghe.",
+          "placeholder": "http://127.0.0.1:8766"
+        },
+        "save": {
+          "label": "Lưu",
+          "description": "Áp dụng các thiết lập này. Có hiệu lực ở lần tải mô hình tiếp theo.",
+          "saving": "Đang lưu…"
+        }
       }
     },
     "general": {

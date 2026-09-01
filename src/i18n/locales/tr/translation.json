@@ -174,6 +174,30 @@
       "rescan": {
         "label": "Yeniden tara",
         "tooltip": "Astro dışında modeller klasörüne veya Hugging Face önbelleğine eklenen modelleri yeniden tara"
+      },
+      "asrServer": {
+        "description": "Modeli seçtiğinizde Astro bu sunucuyu kendisi başlatır. Astro kopyanızın yolunu gösterin — burada genellikle başka bir şey değiştirmeniz gerekmez.",
+        "cwd": {
+          "label": "Sunucu dizini",
+          "description": "Astro kopyanız — `server/setup.sh` bittiğinde yazdırdığı yol. Boş bırakırsanız Astro, başlatıldığı klasörün çevresinde kopyayı arar.",
+          "placeholder": "/path/to/astro_dict_ally",
+          "browse": "Seç…"
+        },
+        "command": {
+          "label": "Başlatma komutu",
+          "description": "Sunucu henüz yanıt vermiyorsa Astro'nun onu başlatmak için çalıştırdığı kabuk komutu. Yukarıdaki sunucu dizininde çalışır. Kendiniz başlatmak için boş bırakın.",
+          "placeholder": "./server/.venv/bin/python -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766"
+        },
+        "baseUrl": {
+          "label": "Sunucu adresi",
+          "description": "ASR sunucusunun dinlediği adres.",
+          "placeholder": "http://127.0.0.1:8766"
+        },
+        "save": {
+          "label": "Kaydet",
+          "description": "Bu ayarları uygular. Model bir sonraki yüklenişinde etkili olur.",
+          "saving": "Kaydediliyor…"
+        }
       }
     },
     "general": {

@@ -174,6 +174,30 @@
       "rescan": {
         "label": "再スキャン",
         "tooltip": "Astro を使わずに models フォルダーまたは Hugging Face キャッシュに追加されたモデルを再スキャンします"
+      },
+      "asrServer": {
+        "description": "モデルを選ぶと Astro がこのサーバーを自分で起動します。Astro のチェックアウト先を指定してください。ほかの項目は通常そのままで構いません。",
+        "cwd": {
+          "label": "サーバーのディレクトリ",
+          "description": "Astro のチェックアウト先 — `server/setup.sh` の完了時に表示されたパスです。空欄にすると、Astro は起動元フォルダーの周辺からチェックアウトを探します。",
+          "placeholder": "/path/to/astro_dict_ally",
+          "browse": "選択…"
+        },
+        "command": {
+          "label": "起動コマンド",
+          "description": "サーバーがまだ応答しないときに Astro が実行するシェルコマンドです。上のサーバーディレクトリで実行されます。自分で起動する場合は空欄にしてください。",
+          "placeholder": "./server/.venv/bin/python -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766"
+        },
+        "baseUrl": {
+          "label": "サーバーのアドレス",
+          "description": "ASR サーバーが待ち受けるアドレスです。",
+          "placeholder": "http://127.0.0.1:8766"
+        },
+        "save": {
+          "label": "保存",
+          "description": "この設定を適用します。次にモデルを読み込むときに反映されます。",
+          "saving": "保存中…"
+        }
       }
     },
     "general": {

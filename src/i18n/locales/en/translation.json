@@ -265,7 +265,31 @@
         "label": "Rescan",
         "tooltip": "Rescan for models added to the models folder or Hugging Face cache outside Astro"
       },
-      "noModelsMatch": "No models match this filter."
+      "noModelsMatch": "No models match this filter.",
+      "asrServer": {
+        "description": "Astro starts this server itself when you select the model. Point it at your Astro checkout — nothing else here usually needs changing.",
+        "cwd": {
+          "label": "Server directory",
+          "description": "Your Astro checkout — the path `server/setup.sh` printed when it finished. Leave empty and Astro looks for the checkout around the folder it was launched from.",
+          "placeholder": "/path/to/astro_dict_ally",
+          "browse": "Choose…"
+        },
+        "command": {
+          "label": "Start command",
+          "description": "Shell command Astro runs to start the server when it isn't already answering. It runs in the server directory above. Leave empty to start it yourself.",
+          "placeholder": "./server/.venv/bin/python -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766"
+        },
+        "baseUrl": {
+          "label": "Server address",
+          "description": "Address the ASR server listens on.",
+          "placeholder": "http://127.0.0.1:8766"
+        },
+        "save": {
+          "label": "Save",
+          "description": "Applies these settings. Takes effect the next time the model loads.",
+          "saving": "Saving…"
+        }
+      }
     },
     "sound": {
       "title": "Sound",

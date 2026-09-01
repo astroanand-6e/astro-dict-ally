@@ -215,6 +215,30 @@
       "rescan": {
         "label": "Reescanear",
         "tooltip": "Reescaneia em busca de modelos adicionados à pasta de modelos ou ao cache do Hugging Face fora do Astro"
+      },
+      "asrServer": {
+        "description": "O Astro inicia este servidor sozinho quando você seleciona o modelo. Aponte-o para o seu checkout do Astro — normalmente não é preciso mudar mais nada aqui.",
+        "cwd": {
+          "label": "Diretório do servidor",
+          "description": "Seu checkout do Astro — o caminho que o `server/setup.sh` imprimiu ao terminar. Deixe vazio e o Astro procura o checkout em torno da pasta de onde foi iniciado.",
+          "placeholder": "/path/to/astro_dict_ally",
+          "browse": "Escolher…"
+        },
+        "command": {
+          "label": "Comando de inicialização",
+          "description": "Comando de shell que o Astro executa para iniciar o servidor quando ele ainda não responde. Roda no diretório acima. Deixe vazio para iniciá-lo você mesmo.",
+          "placeholder": "./server/.venv/bin/python -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766"
+        },
+        "baseUrl": {
+          "label": "Endereço do servidor",
+          "description": "Endereço em que o servidor de ASR escuta.",
+          "placeholder": "http://127.0.0.1:8766"
+        },
+        "save": {
+          "label": "Salvar",
+          "description": "Aplica estas configurações. Passam a valer no próximo carregamento do modelo.",
+          "saving": "Salvando…"
+        }
       }
     },
     "sound": {

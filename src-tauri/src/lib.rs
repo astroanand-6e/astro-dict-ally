@@ -727,6 +727,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_transcribe_gpu_device,
             shortcut::get_available_accelerators,
             shortcut::change_clicky_enabled_setting,
+            shortcut::update_http_asr_backend,
             shortcut::change_clicky_base_url_setting,
             shortcut::change_clicky_autostart_command_setting,
             shortcut::change_clicky_autostart_cwd_setting,

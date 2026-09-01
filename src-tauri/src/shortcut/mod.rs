@@ -1356,6 +1356,38 @@ pub fn change_clicky_enabled_setting(app: AppHandle, enabled: bool) -> Result<()
     Ok(())
 }
 
+/// Edits one entry of `settings.http_asr_backends` in place, by id.
+///
+/// Per-backend rather than a setter for the whole list: the list is the model
+/// catalog's source of truth for every `HttpAsr` entry, and a settings pane
+/// that writes it wholesale would silently drop any backend added since it
+/// last read. The id is the key the rest of the app selects models on, so it
+/// is matched, never written.
+///
+/// The legacy scalar `http_asr_*` fields are deliberately left alone. They are
+/// only ever consulted when a selected model id is *absent* from this list
+/// (see `transcription.rs`), which by construction cannot be true of a backend
+/// being edited here.
+#[tauri::command]
+#[specta::specta]
+pub fn update_http_asr_backend(
+    app: AppHandle,
+    id: String,
+    base_url: String,
+    autostart_command: String,
+    autostart_cwd: String,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    let Some(backend) = settings.http_asr_backends.iter_mut().find(|b| b.id == id) else {
+        return Err(format!("No HTTP ASR backend with id `{}`", id));
+    };
+    backend.base_url = base_url;
+    backend.autostart_command = autostart_command;
+    backend.autostart_cwd = autostart_cwd;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
 #[tauri::command]
 #[specta::specta]
 pub fn change_clicky_base_url_setting(app: AppHandle, base_url: String) -> Result<(), String> {

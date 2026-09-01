@@ -215,6 +215,30 @@
       "rescan": {
         "label": "סריקה מחדש",
         "tooltip": "סריקה מחדש לאיתור מודלים שנוספו לתיקיית המודלים או למטמון של Hugging Face מחוץ ל-Astro"
+      },
+      "asrServer": {
+        "description": "‏Astro מפעיל את השרת הזה בעצמו כשבוחרים את המודל. הפנו אותו לעותק המקומי של Astro — בדרך כלל אין צורך לשנות כאן דבר נוסף.",
+        "cwd": {
+          "label": "תיקיית השרת",
+          "description": "העותק המקומי של Astro — הנתיב ש‑`server/setup.sh` הדפיס בסיום. השאירו ריק ו‑Astro יחפש את העותק סביב התיקייה שממנה הופעל.",
+          "placeholder": "/path/to/astro_dict_ally",
+          "browse": "בחירה…"
+        },
+        "command": {
+          "label": "פקודת הפעלה",
+          "description": "פקודת מעטפת ש‑Astro מריץ כדי להפעיל את השרת כשהוא עדיין לא משיב. רצה בתיקיית השרת שלמעלה. השאירו ריק כדי להפעיל אותו בעצמכם.",
+          "placeholder": "./server/.venv/bin/python -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766"
+        },
+        "baseUrl": {
+          "label": "כתובת השרת",
+          "description": "הכתובת שבה שרת זיהוי הדיבור מאזין.",
+          "placeholder": "http://127.0.0.1:8766"
+        },
+        "save": {
+          "label": "שמירה",
+          "description": "מחיל את ההגדרות. נכנס לתוקף בטעינה הבאה של המודל.",
+          "saving": "שומר…"
+        }
       }
     },
     "sound": {

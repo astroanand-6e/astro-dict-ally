@@ -156,22 +156,35 @@ impl HttpAsrClient {
             .map(|p| p.to_string_lossy().to_string())
             .unwrap_or_default();
 
-        let child = Command::new("sh")
+        let resolved_cwd = resolve_spawn_cwd(spawn_cwd)?;
+
+        let mut command = Command::new("sh");
+        command
             .arg("-c")
             .arg(spawn_command)
             .env("WISPR_HTTP_TOKEN_FILE", &token_file)
-            .current_dir(spawn_cwd)
             .stdin(Stdio::null())
             .stdout(Stdio::from(log))
-            .stderr(Stdio::from(log_err))
-            .spawn()
-            .map_err(|e| {
-                anyhow!(
-                    "Failed to start ASR server ({}). Command: {}",
-                    e,
-                    spawn_command
-                )
-            })?;
+            .stderr(Stdio::from(log_err));
+        // Only set it when we have a real directory. `current_dir("")` is not
+        // "leave it alone" — it is a chdir to the empty path, which fails with
+        // ENOENT, so the shipped empty default made every spawn fail before the
+        // command was even parsed.
+        if let Some(dir) = resolved_cwd.as_ref() {
+            command.current_dir(dir);
+        }
+
+        let child = command.spawn().map_err(|e| {
+            anyhow!(
+                "Failed to start ASR server ({}). Command: {} (working directory: {})",
+                e,
+                spawn_command,
+                resolved_cwd
+                    .as_ref()
+                    .map(|p| p.display().to_string())
+                    .unwrap_or_else(|| "inherited".to_string())
+            )
+        })?;
         // Tracked so Drop can kill it later and actually free the model's
         // memory — see the struct doc comment.
         *self.child.lock().unwrap() = Some(child);
@@ -284,4 +297,121 @@ fn encode_wav_16k_mono(audio: &[f32]) -> Result<Vec<u8>> {
         writer.finalize()?;
     }
     Ok(cursor.into_inner())
+}
+
+/// Turns the configured working directory into one we can actually hand to
+/// `Command`, or `None` meaning "inherit the app's own".
+///
+/// Three cases, in order:
+///
+/// 1. **The user set one.** `~` is expanded, and the path is checked to be a
+///    directory here rather than letting `spawn` fail with a bare ENOENT that
+///    names neither the setting nor the path.
+/// 2. **Empty, and a checkout is findable.** Walks up from the working
+///    directory looking for `server/asr/serve_http.py`. This is what makes a
+///    fresh clone work with no configuration at all: the repo root is found
+///    when Astro is run from it, and `bun run tauri dev` is found from
+///    `src-tauri/` one level down. Bounded to a handful of levels — a marker
+///    that is not close by is not this repo.
+/// 3. **Empty, no checkout.** An installed `.app` has a working directory of
+///    `/`, so there is nothing to find and nothing sensible to guess. Inherit,
+///    and let the spawn fail with a message naming the setting.
+fn resolve_spawn_cwd(configured: &str) -> Result<Option<PathBuf>> {
+    let configured = configured.trim();
+    if !configured.is_empty() {
+        let path = expand_tilde(configured);
+        if !path.is_dir() {
+            return Err(anyhow!(
+                "ASR server working directory does not exist: {}. \
+                 Set it in Settings → Models to your Astro checkout \
+                 (the path `server/setup.sh` prints).",
+                path.display()
+            ));
+        }
+        return Ok(Some(path));
+    }
+
+    let mut dir = std::env::current_dir().ok();
+    for _ in 0..4 {
+        let Some(candidate) = dir else { break };
+        if candidate.join("server/asr/serve_http.py").is_file() {
+            return Ok(Some(candidate));
+        }
+        dir = candidate.parent().map(|p| p.to_path_buf());
+    }
+    Ok(None)
+}
+
+/// `sh -c` would expand a leading `~` itself, but the path also has to be
+/// stat-able here to give a useful error, and `Path` has no notion of it.
+fn expand_tilde(path: &str) -> PathBuf {
+    let Some(rest) = path.strip_prefix('~') else {
+        return PathBuf::from(path);
+    };
+    // This module is already unix-only (see the `OpenOptionsExt` import), so
+    // `$HOME` is the whole story — no need for a cross-platform crate.
+    let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else {
+        return PathBuf::from(path);
+    };
+    match rest.strip_prefix('/') {
+        Some(tail) => home.join(tail),
+        // `~user/...` is someone else's home, not ours to guess at.
+        None if rest.is_empty() => home,
+        None => PathBuf::from(path),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The bug this whole path exists to prevent: an empty setting must mean
+    /// "don't chdir", never "chdir to the empty path".
+    #[test]
+    fn empty_cwd_never_yields_an_empty_path() {
+        let resolved = resolve_spawn_cwd("").expect("empty cwd must not be an error");
+        if let Some(path) = resolved {
+            assert!(
+                path.is_dir(),
+                "resolved {} is not a directory",
+                path.display()
+            );
+            assert_ne!(path.as_os_str(), "");
+        }
+    }
+
+    /// Walking up for the marker is what makes a fresh clone work unconfigured,
+    /// including from `src-tauri/` where `bun run tauri dev` runs.
+    #[test]
+    fn finds_the_checkout_from_a_subdirectory() {
+        let repo = std::env::current_dir()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .to_path_buf();
+        if !repo.join("server/asr/serve_http.py").is_file() {
+            return; // not run from a checkout that has the server vendored
+        }
+        assert_eq!(resolve_spawn_cwd("").unwrap(), Some(repo));
+    }
+
+    #[test]
+    fn a_missing_configured_directory_is_reported_not_silently_inherited() {
+        let err = resolve_spawn_cwd("/definitely/not/a/real/astro/checkout")
+            .expect_err("a nonexistent directory must fail loudly");
+        let message = err.to_string();
+        assert!(message.contains("/definitely/not/a/real/astro/checkout"));
+        assert!(message.contains("Settings"));
+    }
+
+    #[test]
+    fn tilde_is_expanded_because_command_never_sees_it() {
+        let home = PathBuf::from(std::env::var_os("HOME").unwrap());
+        assert_eq!(expand_tilde("~"), home);
+        assert_eq!(expand_tilde("~/code/astro"), home.join("code/astro"));
+        // Someone else's home is not ours to guess at, and an absolute path
+        // has nothing to expand.
+        assert_eq!(expand_tilde("~otheruser/x"), PathBuf::from("~otheruser/x"));
+        assert_eq!(expand_tilde("/tmp"), PathBuf::from("/tmp"));
+    }
 }

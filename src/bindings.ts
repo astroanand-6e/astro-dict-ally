@@ -462,6 +462,14 @@ async changeClickyEnabledSetting(enabled: boolean) : Promise<Result<null, string
     else return { status: "error", error: e  as any };
 }
 },
+async updateHttpAsrBackend(id: string, baseUrl: string, autostartCommand: string, autostartCwd: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("update_http_asr_backend", { id, baseUrl, autostartCommand, autostartCwd }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changeClickyBaseUrlSetting(baseUrl: string) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_clicky_base_url_setting", { baseUrl }) };
@@ -1118,6 +1126,12 @@ http_asr_autostart_command?: string;
  */
 http_asr_autostart_cwd?: string; 
 /**
+ * Additional pluggable ASR servers, each surfaced as its own selectable
+ * model. The three scalar `http_asr_*` fields above are the legacy
+ * single-backend path; they remain so an older settings file still opens.
+ */
+http_asr_backends?: HttpAsrBackend[]; 
+/**
  * Base URL of the headless Clicky helper (screen state/capture/point/ask
  * HTTP server). Only consulted when `clicky_enabled` is true.
  */
@@ -1195,6 +1209,21 @@ export type EngineType =
 export type GpuDeviceOption = { id: number; name: string; total_vram_mb: number }
 export type HistoryEntry = { id: number; file_name: string; timestamp: number; saved: boolean; title: string; transcription_text: string; post_processed_text: string | null; post_process_prompt: string | null; post_process_requested: boolean }
 export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number }
+export type HttpAsrBackend = { 
+/**
+ * Stable identifier, and the model id the rest of the app selects on —
+ * changing it after the fact deselects the model.
+ */
+id: string; name: string; description: string; base_url: string; 
+/**
+ * Shell command that starts the server when it is not already answering.
+ * Empty disables autostart and leaves it to the user.
+ */
+autostart_command?: string; autostart_cwd?: string; 
+/**
+ * Display only.
+ */
+languages?: string[] }
 /**
  * Result of changing keyboard implementation
  */

@@ -11,6 +11,7 @@ import {
   supportsLanguageCode,
 } from "@/lib/constants/languages.ts";
 import type { ModelInfo } from "@/bindings";
+import { HttpAsrServerSettings } from "./HttpAsrServerSettings";
 
 // check if model supports a language based on its supported_languages list
 const modelSupportsLanguage = (model: ModelInfo, langCode: string): boolean => {
@@ -408,6 +409,11 @@ export const ModelsSettings: React.FC = () => {
           {t("settings.models.noModelsMatch")}
         </div>
       )}
+
+      {/* Below the catalog on purpose: this configures a server for a model
+          already in the list above, so it reads as that model's settings
+          rather than a second way to pick one. */}
+      <HttpAsrServerSettings />
     </div>
   );
 };

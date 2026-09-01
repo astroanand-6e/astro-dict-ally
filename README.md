@@ -129,8 +129,10 @@ app itself. Do this part only if you want the **Hinglish/Gujlish** model.
 That builds a virtualenv in `server/.venv` and installs `mlx-vlm` and friends —
 a few minutes, and a few hundred MB. It prints a path when it finishes.
 
-Then in **Astro → Settings**, set the ASR server working directory to the path
-it printed (your checkout root), and select **Astro Code-Switch** as the model.
+Then select **Astro Code-Switch** as the model. If you launched Astro from this
+checkout, that is all — it finds the server itself. If you are running the
+installed `/Applications/Astro.app`, it cannot know where your checkout is, so
+set **Settings → Models → Server directory** to the path `setup.sh` printed.
 
 The first run downloads
 [the weights](https://huggingface.co/astroanand/astro-code-switch-0.5_7.9B)

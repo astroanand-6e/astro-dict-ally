@@ -553,14 +553,32 @@ fn default_http_asr_base_url() -> String {
 /// directory, so the model simply failed to start for anyone else — and the
 /// failure looked like a broken app rather than a missing environment.
 /// `server/setup.sh` creates the venv this expects.
+///
+/// Both halves are resolved against the **repo root**, which is why the module
+/// is `server.asr.serve_http` and not `asr.serve_http`: the interpreter path is
+/// relative to the working directory, so the module has to be too, or the two
+/// disagree about where they are. `asr.serve_http` only imports with the
+/// working directory set to `server/`, where `./server/.venv/bin/python` in
+/// turn does not exist — the pair could never both resolve. `server/__init__.py`
+/// is what makes the packaged form importable.
 fn default_http_asr_autostart_command() -> String {
-    "./server/.venv/bin/python -m uvicorn asr.serve_http:app --host 127.0.0.1 --port 8766"
+    "./server/.venv/bin/python -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766"
         .to_string()
 }
 
-/// Empty means "the directory the app was launched from". A checkout path
-/// cannot be guessed at build time, so this is left for the user to set in
-/// Settings — `server/setup.sh` prints the value to paste in.
+/// The autostart command that shipped before the module path was corrected.
+/// Kept only so `apply_settings_migrations` can recognise and repair a stored
+/// copy of it; nothing else should reference it.
+pub(crate) const LEGACY_BROKEN_HTTP_ASR_AUTOSTART_COMMAND: &str =
+    "./server/.venv/bin/python -m uvicorn asr.serve_http:app --host 127.0.0.1 --port 8766";
+
+/// Empty means "find the checkout, or inherit". A checkout path cannot be
+/// guessed at build time, so the client walks up from the working directory
+/// looking for `server/asr/serve_http.py` (see
+/// `http_asr_client::resolve_spawn_cwd`) — which covers running from the repo
+/// and `bun run tauri dev`, but not an installed `.app`, whose working
+/// directory is `/`. There the user sets it in Settings → Models;
+/// `server/setup.sh` prints the value.
 fn default_http_asr_autostart_cwd() -> String {
     String::new()
 }
@@ -1187,6 +1205,24 @@ fn apply_settings_migrations(
         updated = true;
     }
 
+    // Repair the autostart command that shipped pointing at `asr.serve_http`.
+    // That module only imports with the working directory set to `server/`,
+    // where the interpreter path in the same string does not exist — so the
+    // command could never start the server on any machine, and the failure
+    // surfaced as "Astro Code-Switch is broken" rather than "this default is
+    // wrong". Gated on the exact broken string rather than a schema version so
+    // it repairs the value without touching a store the user has since edited.
+    if settings.http_asr_autostart_command == LEGACY_BROKEN_HTTP_ASR_AUTOSTART_COMMAND {
+        settings.http_asr_autostart_command = default_http_asr_autostart_command();
+        updated = true;
+    }
+    for backend in settings.http_asr_backends.iter_mut() {
+        if backend.autostart_command == LEGACY_BROKEN_HTTP_ASR_AUTOSTART_COMMAND {
+            backend.autostart_command = default_http_asr_autostart_command();
+            updated = true;
+        }
+    }
+
     let stored_schema_version = settings_value
         .get("settings_schema_version")
         .and_then(|v| v.as_u64())
@@ -1573,6 +1609,66 @@ mod tests {
             settings.settings_schema_version,
             CURRENT_SETTINGS_SCHEMA_VERSION
         );
+    }
+
+    /// The shipped default could not start the server on any machine, so a
+    /// store holding a verbatim copy of it is holding a known-broken value,
+    /// not a user's choice.
+    #[test]
+    fn broken_asr_autostart_command_is_repaired() {
+        let mut settings = get_default_settings();
+        settings.http_asr_autostart_command = LEGACY_BROKEN_HTTP_ASR_AUTOSTART_COMMAND.to_string();
+        settings.http_asr_backends[0].autostart_command =
+            LEGACY_BROKEN_HTTP_ASR_AUTOSTART_COMMAND.to_string();
+
+        let raw = serde_json::json!({
+            "settings_schema_version": CURRENT_SETTINGS_SCHEMA_VERSION,
+            "onboarding_completed": false,
+            "whats_new_last_seen_version": default_whats_new_last_seen_version(),
+            "overlay_style": "live",
+        });
+
+        assert!(apply_settings_migrations(&mut settings, &raw));
+        assert_eq!(
+            settings.http_asr_autostart_command,
+            default_http_asr_autostart_command()
+        );
+        assert_eq!(
+            settings.http_asr_backends[0].autostart_command,
+            default_http_asr_autostart_command()
+        );
+    }
+
+    /// The repair is gated on the exact broken string precisely so that a
+    /// command the user has since pointed at their own environment survives.
+    #[test]
+    fn edited_asr_autostart_command_survives_migration() {
+        let mut settings = get_default_settings();
+        let custom = "/opt/homebrew/bin/python -m uvicorn server.asr.serve_http:app";
+        settings.http_asr_autostart_command = custom.to_string();
+        settings.http_asr_backends[0].autostart_command = custom.to_string();
+
+        let raw = serde_json::json!({
+            "settings_schema_version": CURRENT_SETTINGS_SCHEMA_VERSION,
+            "onboarding_completed": false,
+            "whats_new_last_seen_version": default_whats_new_last_seen_version(),
+            "overlay_style": "live",
+        });
+
+        apply_settings_migrations(&mut settings, &raw);
+        assert_eq!(settings.http_asr_autostart_command, custom);
+        assert_eq!(settings.http_asr_backends[0].autostart_command, custom);
+    }
+
+    /// The interpreter path and the module path in the default command are
+    /// resolved against the same working directory, so they have to agree
+    /// about which one that is. This pins the pairing that §9.1 got wrong.
+    #[test]
+    fn default_asr_command_resolves_both_halves_from_the_repo_root() {
+        let command = default_http_asr_autostart_command();
+        assert!(command.contains("./server/.venv/bin/python"));
+        assert!(command.contains("server.asr.serve_http:app"));
+        assert!(!command.contains(" asr.serve_http:app"));
     }
 
     #[test]

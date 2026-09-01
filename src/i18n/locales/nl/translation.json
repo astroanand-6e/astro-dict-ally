@@ -215,7 +215,31 @@
         "label": "Opnieuw scannen",
         "tooltip": "Scannen naar modellen die buiten Astro om zijn toegevoegd aan de modellenmap of Hugging Face-cache"
       },
-      "noModelsMatch": "Geen modellen voldoen aan dit filter."
+      "noModelsMatch": "Geen modellen voldoen aan dit filter.",
+      "asrServer": {
+        "description": "Astro start deze server zelf zodra je het model kiest. Wijs hem naar je Astro-checkout — verder hoeft hier meestal niets te veranderen.",
+        "cwd": {
+          "label": "Servermap",
+          "description": "Je Astro-checkout — het pad dat `server/setup.sh` afdrukte toen het klaar was. Laat leeg en Astro zoekt de checkout rond de map waaruit het is gestart.",
+          "placeholder": "/path/to/astro_dict_ally",
+          "browse": "Kiezen…"
+        },
+        "command": {
+          "label": "Startopdracht",
+          "description": "Shell-opdracht die Astro uitvoert om de server te starten als die nog niet antwoordt. Draait in de servermap hierboven. Laat leeg om hem zelf te starten.",
+          "placeholder": "./server/.venv/bin/python -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766"
+        },
+        "baseUrl": {
+          "label": "Serveradres",
+          "description": "Adres waarop de ASR-server luistert.",
+          "placeholder": "http://127.0.0.1:8766"
+        },
+        "save": {
+          "label": "Opslaan",
+          "description": "Past deze instellingen toe. Werkt de volgende keer dat het model laadt.",
+          "saving": "Opslaan…"
+        }
+      }
     },
     "sound": {
       "title": "Geluid",

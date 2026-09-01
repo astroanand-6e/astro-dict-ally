@@ -238,6 +238,30 @@
       "rescan": {
         "label": "다시 스캔",
         "tooltip": "Astro 외부에서 모델 폴더 또는 Hugging Face 캐시에 추가된 모델을 다시 스캔합니다"
+      },
+      "asrServer": {
+        "description": "모델을 선택하면 Astro가 이 서버를 직접 실행합니다. Astro 체크아웃 위치만 지정하면 되고, 나머지는 대개 그대로 두면 됩니다.",
+        "cwd": {
+          "label": "서버 디렉터리",
+          "description": "Astro 체크아웃 위치 — `server/setup.sh`가 완료될 때 출력한 경로입니다. 비워 두면 Astro가 실행된 폴더 주변에서 체크아웃을 찾습니다.",
+          "placeholder": "/path/to/astro_dict_ally",
+          "browse": "선택…"
+        },
+        "command": {
+          "label": "시작 명령",
+          "description": "서버가 아직 응답하지 않을 때 Astro가 실행하는 셸 명령입니다. 위의 서버 디렉터리에서 실행됩니다. 직접 실행하려면 비워 두세요.",
+          "placeholder": "./server/.venv/bin/python -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766"
+        },
+        "baseUrl": {
+          "label": "서버 주소",
+          "description": "ASR 서버가 수신 대기하는 주소입니다.",
+          "placeholder": "http://127.0.0.1:8766"
+        },
+        "save": {
+          "label": "저장",
+          "description": "이 설정을 적용합니다. 모델을 다음에 불러올 때 반영됩니다.",
+          "saving": "저장 중…"
+        }
       }
     },
     "advanced": {

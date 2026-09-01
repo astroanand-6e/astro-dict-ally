@@ -215,6 +215,30 @@
       "rescan": {
         "label": "Skanna om",
         "tooltip": "Skanna om efter modeller som lagts till i modellmappen eller Hugging Face-cachen utanför Astro"
+      },
+      "asrServer": {
+        "description": "Astro startar servern själv när du väljer modellen. Peka ut din Astro-utcheckning — resten behöver sällan ändras.",
+        "cwd": {
+          "label": "Serverkatalog",
+          "description": "Din Astro-utcheckning — sökvägen som `server/setup.sh` skrev ut när den blev klar. Lämna tomt så letar Astro efter utcheckningen kring mappen den startades från.",
+          "placeholder": "/path/to/astro_dict_ally",
+          "browse": "Välj…"
+        },
+        "command": {
+          "label": "Startkommando",
+          "description": "Skalkommandot Astro kör för att starta servern när den inte redan svarar. Körs i serverkatalogen ovan. Lämna tomt för att starta den själv.",
+          "placeholder": "./server/.venv/bin/python -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766"
+        },
+        "baseUrl": {
+          "label": "Serveradress",
+          "description": "Adressen som ASR-servern lyssnar på.",
+          "placeholder": "http://127.0.0.1:8766"
+        },
+        "save": {
+          "label": "Spara",
+          "description": "Tillämpar inställningarna. Träder i kraft nästa gång modellen laddas.",
+          "saving": "Sparar…"
+        }
       }
     },
     "sound": {

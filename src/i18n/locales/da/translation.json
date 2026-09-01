@@ -215,7 +215,31 @@
         "label": "Søg igen",
         "tooltip": "Søg igen efter modeller, der er tilføjet til modelmappen eller Hugging Face-cachen uden for Astro"
       },
-      "noModelsMatch": "Ingen modeller matcher dette filter."
+      "noModelsMatch": "Ingen modeller matcher dette filter.",
+      "asrServer": {
+        "description": "Astro starter selv denne server, når du vælger modellen. Peg den på dit Astro-checkout — resten skal sjældent ændres.",
+        "cwd": {
+          "label": "Servermappe",
+          "description": "Dit Astro-checkout — stien, som `server/setup.sh` skrev, da den var færdig. Lad feltet stå tomt, så leder Astro efter checkoutet omkring den mappe, det blev startet fra.",
+          "placeholder": "/path/to/astro_dict_ally",
+          "browse": "Vælg…"
+        },
+        "command": {
+          "label": "Startkommando",
+          "description": "Shell-kommandoen, Astro kører for at starte serveren, når den ikke allerede svarer. Den kører i servermappen ovenfor. Lad den stå tom for selv at starte serveren.",
+          "placeholder": "./server/.venv/bin/python -m uvicorn server.asr.serve_http:app --host 127.0.0.1 --port 8766"
+        },
+        "baseUrl": {
+          "label": "Serveradresse",
+          "description": "Adressen, ASR-serveren lytter på.",
+          "placeholder": "http://127.0.0.1:8766"
+        },
+        "save": {
+          "label": "Gem",
+          "description": "Anvender indstillingerne. Træder i kraft, næste gang modellen indlæses.",
+          "saving": "Gemmer…"
+        }
+      }
     },
     "sound": {
       "title": "Lyd",

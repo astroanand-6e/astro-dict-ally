@@ -30,8 +30,12 @@ echo "==> installing dependencies (a few minutes; mlx and transformers are large
 echo
 echo "done."
 echo
-echo "In Astro > Settings, set the ASR server working directory to:"
+echo "Pick 'Astro Code-Switch' as the model in Astro."
+echo
+echo "Running Astro from this checkout? Nothing else to do — it finds the"
+echo "server itself. Running the installed Astro.app? It cannot know where"
+echo "this checkout is, so set Settings > Models > Server directory to:"
 echo "    $REPO_ROOT"
 echo
-echo "Then pick 'Astro Code-Switch' as the model. The first run downloads"
+echo "The first run downloads"
 echo "~4.8 GB of weights from Hugging Face and caches them; later runs are instant."
