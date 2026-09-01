@@ -116,6 +116,58 @@ bun run tauri build
 
 This compiles a release binary and generates platform-specific bundles (deb, rpm, AppImage on Linux; dmg on macOS; msi on Windows).
 
+### 5. macOS: build with a stable signature (`bun run build:macos`)
+
+On macOS, build through the wrapper instead of calling `tauri build` directly:
+
+```bash
+bun run build:macos          # == ./scripts/build-macos.sh
+```
+
+**Why this matters.** `tauri.conf.json` intentionally does not pin a
+`signingIdentity` — pinning one developer's certificate makes every other
+developer's `codesign` step fail (that is why it was removed in `0bc6061`, and
+the failure misleadingly looks like a missing-Xcode problem; it is not — full
+Xcode is *not* required, `build.rs` detects a CLT-only toolchain and stubs out
+Apple Intelligence).
+
+But with no identity configured, Tauri signs the bundle **ad-hoc**, and an
+ad-hoc signature has a different code-directory hash on every build. macOS keys
+its TCC (privacy) grants to that signature, so each plain `bun run tauri build`
+produces an app macOS considers *new*: Accessibility and Microphone permissions
+are silently dropped and the global hotkey stops working until you re-grant
+them in System Settings.
+
+`scripts/build-macos.sh` resolves the signing identity from *your own* keychain
+at build time and exports `APPLE_SIGNING_IDENTITY` before invoking Tauri. No
+certificate is committed to the repo, and your signature stays stable across
+rebuilds, so the TCC grants survive.
+
+If you hold more than one code-signing identity (or you are in CI), the script
+stops and asks you to choose:
+
+```bash
+security find-identity -v -p codesigning     # list what you have
+export APPLE_SIGNING_IDENTITY="Apple Development: you@example.com (TEAMID)"
+bun run build:macos
+```
+
+To build ad-hoc on purpose (no certificate available), opt in explicitly and
+accept that permissions must be re-granted afterwards:
+
+```bash
+APPLE_SIGNING_IDENTITY="-" bun run build:macos
+```
+
+Verify what you produced:
+
+```bash
+/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' \
+  src-tauri/target/release/bundle/macos/Astro.app/Contents/Info.plist   # -> Astro
+codesign -dv --verbose=2 src-tauri/target/release/bundle/macos/Astro.app 2>&1 |
+  grep -E 'Authority|Signature'                                          # not "adhoc"
+```
+
 ## Linux Install (from source)
 
 The raw binary (`src-tauri/target/release/handy`) cannot run standalone — it needs Tauri resource files (tray icons, sounds, VAD model) to be co-located at the expected path.

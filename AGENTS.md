@@ -23,6 +23,12 @@ CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run tauri dev
 # Build for production
 bun run tauri build
 
+# Build for production on macOS -- use this instead of `tauri build`.
+# It resolves your own signing identity from the keychain and exports
+# APPLE_SIGNING_IDENTITY, so the signature stays stable and macOS does not
+# drop Accessibility/Microphone grants on each rebuild. See BUILD.md.
+bun run build:macos
+
 # Frontend only development
 bun run dev        # Start Vite dev server
 bun run build      # Build frontend (TypeScript + Vite)
