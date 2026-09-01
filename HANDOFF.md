@@ -8,8 +8,16 @@ code on 2026-08-30. Everything under "Claimed" comes from notes written earlier 
 been re-verified — treat it as a lead, not a fact. Where an earlier note is now stale, it says
 so explicitly.
 
-**First thing to do:** read [§9 Known defects](#9-known-defects--verified-2026-08-30). Three of
-them will bite you within the first hour.
+**Updated 2026-09-01.** §2 and §9 were re-verified against `astro` @ `4281903` and corrected.
+Four of the seven defects are now fixed and are marked ✅ FIXED rather than deleted, so that a
+reader who was handed the old text can see what changed and why. One new defect (§9.9) was found
+by finally running `server/setup.sh` end to end. The same Verified/Claimed discipline applies to
+the update: each ✅ says what was run to check it, and claims that were *not* re-checked still say
+so.
+
+**First thing to do:** read [§9 Known defects](#9-known-defects--verified-2026-08-30). The live
+ones are §9.4, §9.7, §9.8 and the new §9.9; §9.2 also carries a live *warning* about
+`origin/rishi` even though the original defect is fixed.
 
 ---
 
@@ -126,19 +134,19 @@ ops, window management. The wedge is: *give your machine a command and go do som
 |---|---|
 | Working dir | `~/Github_project_portfolio/astro_dict_ally` (renamed from `handy-gemma`) |
 | Repo | `git@github.com:astroanand-6e/astro-dict-ally.git` — **public** |
-| Active branch | `astro` @ `0bc6061` |
+| Active branch | `astro` @ `4281903` (was `0bc6061` on 2026-08-30; 9 commits since) |
 | Default branch on GitHub | `main` (⚠ still points at upstream Handy — see §9.4) |
 | Other remote branches | `handy-gemma` (old name), `rishi` (teammate), `main` |
 | Upstream remote | `https://github.com/cjpais/Handy.git` |
-| Clone depth | **shallow** (`.git/shallow` present) — `main` has exactly 1 commit, `astro` has 25 |
+| Clone depth | **shallow** (`.git/shallow` present) — `main` has exactly 1 commit, `astro` has 34 |
 | App installed | `/Applications/Astro.app`, running, pid alive |
-| Installed executable | `Contents/MacOS/handy` ⚠ — predates the `mainBinaryName` fix |
+| Installed executable | `Contents/MacOS/Astro` ✅ — rebuilt since; `CFBundleExecutable = Astro` (§9.3) |
 | Installed signature | `Apple Development: anandthakkar2208@gmail.com (BA23N3SZ37)`, Team `G8U744K8LN`, hardened runtime |
 | Bundle id | `com.anand.astro` |
 | Version label in tray | `astro_alpha0.01` (`src-tauri/src/tray.rs:182`) |
 | App data dir | `~/Library/Application Support/com.anand.astro/` |
-| History DB | `history.db`, `user_version = 7`, **593 rows** |
-| Recordings on disk | **593** WAVs — a clean paired corpus (see §8) |
+| History DB | `history.db`, `user_version = 7`, **621 rows** (2026-09-01) |
+| Recordings on disk | **621** WAVs — a clean paired corpus (see §8) |
 | Rust LOC | 25,952 across `src-tauri/src` |
 | TS/TSX LOC | 15,824 across `src` |
 | Model catalog | 67 models in `src-tauri/src/catalog/catalog.json` |
@@ -156,8 +164,11 @@ ops, window management. The wedge is: *give your machine a command and go do som
 | `model_unload_timeout` | `hour1` |
 | `post_process_enabled` | false |
 
-⚠ **The dev machine still points at the old `wispr-local` conda env, not the in-repo
-`server/`.** The in-repo server has never been exercised on either machine. See §9.1.
+⚠ **The dev machine's `settings_store.json` still points at the old `wispr-local` conda env**
+(re-read 2026-09-01, unchanged). That is now only a stale *live setting*, not a code defect: the
+in-repo server has since been set up and started from a clean checkout (§9.1), and
+`server/.venv/` exists at the repo root. Selecting the code-switch model on a fresh profile now
+uses the in-repo defaults.
 
 ### Hardware
 
@@ -705,65 +716,101 @@ fall over in a dictation app.
 
 ---
 
-## 9. Known defects — verified 2026-08-30
+## 9. Known defects — verified 2026-08-30, re-verified 2026-09-01
 
-### 9.1 🔴 The in-repo ASR server cannot start with its own default config
+Status line, so you can skip the dead ones: §9.1 ✅ fixed · §9.2 ✅ fixed, **but read the
+`origin/rishi` warning** · §9.3 ✅ fixed · §9.4 🟡 live · §9.5 ✅ fixed · §9.6 ✅ fixed ·
+§9.7 ⚪ live (design) · §9.8 ⚪ live (external notes) · §9.9 🟠 **new**.
 
-Two verified, independent problems that compound:
+### 9.1 ✅ FIXED (`ffc8998`) — the in-repo ASR server could not start with its own default config
 
-**(a) The default autostart command points at a module path that does not resolve.**
+The original defect: the default autostart command resolved its interpreter
+(`./server/.venv/bin/python`) against the repo root but its module (`asr.serve_http`) against
+`server/`, so one half was always wrong; the default cwd was `""`, and `Command::current_dir("")`
+is a chdir to the empty path, not "leave it alone", so every spawn died with ENOENT before the
+command was even parsed; and there was no UI to fix either, because `http_asr_autostart_cwd` had
+no specta setter. Selecting the code-switch model therefore failed with a message about a Python
+path, which reads as a broken app.
+
+**Verified fixed 2026-09-01 at `4281903`** — each of these was checked by running it:
+
+- `settings.rs:564` now defaults to `./server/.venv/bin/python -m uvicorn
+  server.asr.serve_http:app --host 127.0.0.1 --port 8766`. Ran
+  `find_spec('server.asr.serve_http')` under `server/.venv/bin/python` from the repo root: it
+  returns a `ModuleSpec` pointing at `server/asr/serve_http.py`. Both halves now resolve against
+  the same root.
+- The empty cwd no longer chdirs. `current_dir` is only called when there is a directory, and an
+  empty setting means "walk up looking for `server/asr/serve_http.py`" — so a fresh clone and
+  `tauri dev` work unconfigured.
+- The missing control now exists: `src/components/settings/models/HttpAsrServerSettings.tsx`, one
+  editor per configured backend with a folder picker, backed by a real specta command
+  (`update_http_asr_backend`, `src/bindings.ts:465`). The README's instruction now names a
+  control that is actually there.
+
+**`server/setup.sh` has now been run end to end, exit 0.** The old text's claim that it "has
+never actually been run end to end, on either machine" is dead — do not repeat it. Running it is
+what turned up §9.9, and two adjacent fixes landed alongside: `82365ee` pins the server deps and
+stops misreading a slow first model download as a crash, and `6d332b8` names the real failure
+when another server already holds port 8766 instead of blaming Python.
+
+*Not re-verified:* nothing here says the server produces good transcripts — only that it starts.
+
+### 9.2 ✅ FIXED — `bindings.ts` is current; ⚠ and `origin/rishi` must NOT be merged for it
+
+The original defect (bindings.ts missing `HttpAsrBackend` / `http_asr_backends`) is gone.
+Verified 2026-09-01 by grep at `4281903`: `src/bindings.ts` has `updateHttpAsrBackend` (:465),
+`http_asr_backends?: HttpAsrBackend[]` (:1133) and `export type HttpAsrBackend` (:1212).
+
+**The old remedy has inverted, and this is the part to read.** The old text said `origin/rishi`
+"contains all of `origin/astro`" and that its regeneration "should be merged back rather than
+redone". That was true on 2026-08-30 and is false now:
+
+- `git merge-base astro origin/rishi` = `0bc6061`. `astro` has moved **9 commits** past that
+  point; `git merge-base --is-ancestor origin/rishi astro` returns non-zero. Neither branch
+  contains the other.
+- `origin/rishi`'s `bindings.ts` (`616a1aa`, 2026-08-30) has `HttpAsrBackend` and
+  `http_asr_backends` but **no `updateHttpAsrBackend`** — it predates `ffc8998`, which added that
+  command. Taking rishi's copy of the file, or re-running the regeneration from rishi's Rust,
+  deletes the setter and with it the settings pane §9.1 just added.
+- A plain three-way merge does *not* silently delete it: `git merge-tree --write-tree astro
+  origin/rishi` auto-merges `bindings.ts` with `updateHttpAsrBackend` intact and conflicts in
+  exactly **one** file, `src/components/settings/models/ModelsSettings.tsx`. So the hazard is the
+  *conflict resolution*, not the merge algorithm — never resolve `bindings.ts` with `--theirs`,
+  and never regenerate bindings from a checkout older than `ffc8998`.
+
+**Also: use the three-dot / merge-base diff when you look at `origin/rishi`.** `git diff astro
+origin/rishi` is symmetric and shows astro's own additions as if rishi had deleted them; that
+already misled one reader into thinking rishi rewrites files it never touches. Use
+`git diff $(git merge-base astro origin/rishi) origin/rishi`.
+
+**What `origin/rishi` actually is** (verified 2026-09-01): `astro` @ `0bc6061` plus 33 commits of
+**upstream Handy up to `v0.9.5`** (15 upstream authors, none of them ours) plus exactly one
+commit of the teammate's own work — `616a1aa`, the now-superseded bindings regeneration. Its
+much-cited `settings.rs` +14 is upstream too (input-channel selection #1254 and filler-word
+removal #1738), not Astro work, and its `ModelsSettings.tsx` churn is upstream's streaming and
+translation filter buttons (#1815). **Nothing on `origin/rishi` is worth cherry-picking.** The only real question it poses
+is whether Astro wants to take upstream `v0.9.5` at all, which is a separate and much larger
+call than this file should make.
+
+### 9.3 ✅ FIXED — the app now installs and runs as `Astro`
+
+`mainBinaryName: "Astro"` was committed in `0bc6061` but nothing had been rebuilt, so both
+bundles still shipped a `handy` executable and macOS listed the Accessibility entry under that
+name. Both have been rebuilt since.
+
+**Verified 2026-09-01** by listing the bundles and reading their `Info.plist`:
 
 ```
-default command : ./server/.venv/bin/python -m uvicorn asr.serve_http:app ...
-default cwd     : ""   (settings.rs:564)
-setup.sh prints : the repo root
+/Applications/Astro.app/Contents/MacOS/Astro                     CFBundleExecutable = Astro
+…/astro_dict_ally/src-tauri/target/release/bundle/macos/
+        Astro.app/Contents/MacOS/Astro                           CFBundleExecutable = Astro
 ```
 
-The `python` path is relative to the **repo root**, but `asr.serve_http` only imports when cwd
-is **`server/`**. Verified:
+Bundle id is `com.anand.astro`, team `G8U744K8LN` (`codesign -dv`).
 
-```
-$ python3 -c "import asr"                    # from repo root
-ModuleNotFoundError: No module named 'asr'
-$ (cd server && python3 -c "import asr")     # from server/
-ok .../server/asr/__init__.py
-```
-
-`server/__init__.py` exists, so the fix that keeps cwd at the repo root is to change the module
-path to `server.asr.serve_http:app` — verified resolvable (`find_spec` returns a spec).
-
-**(b) The default cwd is `""`, and there is no UI to set it.** `Command::current_dir("")` will
-fail to spawn. `grep -rn "ASR" src` finds no settings component; there is a specta setter for
-`clicky_autostart_cwd` (`shortcut/mod.rs:1382`) but **none for `http_asr_autostart_cwd`**. So
-the README's instruction — *"in Astro → Settings, set the ASR server working directory"* — refers
-to a control that does not exist. The only way to set it today is hand-editing
-`settings_store.json`.
-
-This is why `server/setup.sh` has never actually been run end to end, on either machine. The
-dev machine still uses the old `wispr-local` conda path and therefore never exercises this code.
-
-**Suggested fix:** change the default to `server.asr.serve_http:app`, default the cwd to the
-resolved repo root (or make an empty cwd mean "inherit"), and add a Models-settings row that
-edits `http_asr_backends` — command, cwd, base URL — per backend.
-
-### 9.2 🟠 `src/bindings.ts` on `astro` is stale; the teammate's branch has the fix
-
-`bindings.ts` (2026-08-21) predates `settings.rs` (2026-08-30) and is missing `HttpAsrBackend`
-and `http_asr_backends`. The teammate regenerated it on `origin/rishi` (commit `616a1aa`, +29
-lines). `origin/rishi` **contains all of `origin/astro`** (verified with `merge-base
---is-ancestor`), so that regeneration should be merged back rather than redone.
-
-### 9.3 🟠 The installed and locally-built app still identify as `handy`
-
-```
-/Applications/Astro.app/Contents/MacOS/handy                  ← installed, running
-src-tauri/target/release/bundle/macos/Astro.app/.../handy     ← last local build
-CFBundleExecutable = handy  in both Info.plist files
-```
-
-`mainBinaryName: "Astro"` is committed (`0bc6061`) but **nothing has been rebuilt since.** macOS
-lists Accessibility and Screen Recording entries by *executable* name, which is why the entry
-reads "handy" instead of "Astro". Fixed at source; needs a rebuild + reinstall to take effect.
+*Not verified:* the System Settings → Privacy panes are a GUI surface this agent cannot read, so
+"Accessibility now lists **Astro** and not **handy**" is still a claim, not a fact. A stale
+`handy` row may also linger from the old bundle and need removing by hand.
 
 ### 9.4 🟡 GitHub's default branch is `main`, which is upstream Handy
 
@@ -771,31 +818,47 @@ reads "handy" instead of "Astro". Fixed at source; needs a rebuild + reinstall t
 clone of upstream. Anyone who clones without `-b astro` gets Handy, not Astro. Either change
 the default branch on GitHub or keep telling every new clone to pass `-b astro`.
 
-### 9.5 🟡 Ad-hoc signing silently drops TCC grants on every rebuild
+**Still live.** Re-verified 2026-09-01: `gh repo view astroanand-6e/astro-dict-ally --json
+defaultBranchRef` → `main`. Unchanged — and no agent should change it unilaterally. The base
+branch for all work is `astro`, never `main`.
 
-`signingIdentity` was removed from `tauri.conf.json` in `0bc6061` — it had pinned one
-developer's certificate, so the teammate's `codesign` failed and the error *looked* like a
-missing-Xcode problem. (It was not: `build.rs:428` detects a CLT-only toolchain and falls back
-to stubs for Apple Intelligence. **Full Xcode is not required.**)
+### 9.5 ✅ FIXED (`a3f571c`) — build with `bun run build:macos`, never bare `tauri build`
 
-The consequence: with no `APPLE_SIGNING_IDENTITY` exported, Tauri now signs **ad-hoc**, and an
-ad-hoc signature changes on every build — so macOS drops Accessibility and Microphone grants
-each rebuild and the hotkey stops working until they are re-granted. The installed app is
-currently signed with the real cert, so this regression has **not yet been felt on the dev
-machine**. Whoever rebuilds should export:
+The problem: `signingIdentity` was removed from `tauri.conf.json` in `0bc6061` (it had pinned one
+developer's certificate, breaking the teammate's build), and Tauri's fallback is **ad-hoc**
+signing, whose cdhash changes every build — so macOS treats each rebuild as a different app and
+silently drops Accessibility and Microphone, and the global hotkey stops working.
+
+The fix is not a pinned certificate but a build script. **On macOS the build command is now:**
 
 ```bash
-export APPLE_SIGNING_IDENTITY="Apple Development: … (TEAMID)"
+bun run build:macos          # → scripts/build-macos.sh; extra args pass through to tauri
 ```
 
-### 9.6 🟡 Two prunable worktrees point at the old directory name
+`scripts/build-macos.sh` resolves *this machine's* codesigning identity from the keychain at
+build time and exports `APPLE_SIGNING_IDENTITY`, so no certificate lives in the repo and the
+signature is stable per developer. If the keychain holds no identity it **refuses to build**
+rather than quietly signing ad-hoc, and prints how to get one — or how to opt into ad-hoc
+deliberately with `APPLE_SIGNING_IDENTITY="-"`. If you hold more than one identity, export
+`APPLE_SIGNING_IDENTITY` yourself.
 
-```
-~/Github_project_portfolio/handy-gemma/.claude/worktrees/activity-types  [prunable]
-~/Github_project_portfolio/handy-gemma/.claude/worktrees/astro-ui-test   [prunable]
-```
+**Never run bare `bun run tauri build` on macOS.** It still signs ad-hoc and still revokes the
+grants; the script exists precisely because the bare command's failure is silent.
 
-`git worktree prune` clears them. Related: after the `handy-gemma` → `astro_dict_ally` rename,
+Unchanged and still true: full Xcode is **not** required — `build.rs:428` detects a CLT-only
+toolchain and falls back to stubs for Apple Intelligence.
+
+*Verified 2026-09-01* by reading `package.json` (`"build:macos": "./scripts/build-macos.sh"`) and
+`scripts/build-macos.sh`. *Not verified:* no build was run in this session, so "grants survive a
+rebuild" remains the script's design intent rather than something re-measured here.
+
+### 9.6 ✅ FIXED — the stale worktrees are gone
+
+`git worktree list` on 2026-09-01 shows only live entries — the repo itself plus the current
+agent worktrees under `~/Desktop/Mick Schumakcer/worktrees/`. The two `[prunable]`
+`handy-gemma/.claude/worktrees/` paths no longer appear.
+
+Still worth knowing, because a rename can do it again: after `handy-gemma` → `astro_dict_ally`,
 `bun run tauri build` failed twice on **cached absolute paths** in
 `target/{debug,release}/build/*/output`; 18 stale build dirs had to be removed. A fresh clone
 never hits this.
@@ -817,17 +880,49 @@ closing first returns only the thighs, because the black keylines split the figu
 
 ### 9.8 ⚪ Stale claims in the Obsidian notes
 
-The notes were written 2026-08-22 → 28 and predate the rename and the server import:
+**Still live.** The notes are outside the repo (`~/Desktop/Organized Vault/02 - Projects/`) and
+none of them has been touched since 2026-08-30, so every item below was re-confirmed by reading
+them on 2026-09-01. They were written 2026-08-22 → 28 and predate the rename and the server
+import:
 
 - `Astro — Full Storyline.md` says the working dir is `handy-gemma/` on branch `handy-gemma`.
   It is `astro_dict_ally/` on branch `astro`.
-- It records **441** history rows; there are now **593**.
+- It records **441** history rows; there are now **621** (counted 2026-09-01).
 - `Astro MVP — One App, Two Hotkeys.md` §"The decision: OpenClicky is the base, not a merge" is
   **reversed**. The storyline note's §"Why the OpenClicky base was abandoned" supersedes it.
   The MVP note's "long vision" section (written 2026-08-30) is current; the plan above it is not.
 - `Jarvis Goal R&D.md` "locked decisions" name Parakeet as primary ASR and `mlx-lm.server` as
   the serving path. Both have since been overtaken: Parakeet cannot do Hindi/Gujarati, and
   `mlx_lm.server` cannot serve agents (§7).
+
+### 9.9 🟠 NEW — a `server/.venv` built before `a9f0565` is missing `jinja2`, and fails late
+
+Found by running `server/setup.sh` end to end for the first time. `transformers` treats `jinja2`
+as optional so nothing in `requirements.txt` pulled it in, but `mlx-vlm`'s `apply_chat_template`
+imports it, and that sits on the model-load path that runs during FastAPI startup.
+
+This is the worst shape a missing dependency can take: `setup.sh` succeeds, pip reports nothing
+wrong, the server binds its port, the weights download **in full** — and only then does startup
+abort, minutes after the install that caused it, naming a package nobody asked for:
+
+```
+ImportError: apply_chat_template requires jinja2 to be installed.
+ERROR:    Application startup failed. Exiting.
+```
+
+`a9f0565` adds `jinja2==3.1.6` to `server/requirements.txt`, so a **new** venv is fine.
+
+**The open part:** an existing venv is not retroactively fixed, and the dev machine has one.
+Verified 2026-09-01 — `~/Github_project_portfolio/astro_dict_ally/server/.venv/bin/python -m pip
+show jinja2` reports *Package(s) not found*. That venv predates the fix and will still fail this
+way. Re-run `./server/setup.sh`, or:
+
+```bash
+./server/.venv/bin/python -m pip install -r server/requirements.txt
+```
+
+If you see any startup abort *after* a full weights download, check the installed deps against
+`requirements.txt` before suspecting the model.
 
 ---
 
@@ -885,27 +980,36 @@ bun run format        # prettier + cargo fmt
 bun run check:translations
 ```
 
-macOS cmake workaround if the build errors: `CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run tauri build`.
+On macOS build with **`bun run build:macos`**, never bare `bun run tauri build` — see §9.5.
+cmake workaround if the build errors: `CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run build:macos`.
 
 ---
 
 ## 12. Next steps, in order
 
-1. **Fix §9.1** — the module path, the cwd default, and a settings row for
-   `http_asr_backends`. Nothing else about the "one clone, it works" story is true until this is
-   done. Then actually run `./server/setup.sh` end to end, which has never happened.
-2. **Merge `origin/rishi`'s `bindings.ts` regeneration** back into `astro` (§9.2), or run a dev
-   build to regenerate.
-3. **Rebuild and reinstall** with `APPLE_SIGNING_IDENTITY` exported, then confirm Accessibility
-   lists **"Astro"** and not "handy" (§9.3, §9.5).
-4. **Decide the default branch** on GitHub (§9.4).
-5. **Run the elicitation recording** with `record_corpus.py` — this unblocks every
-   model-quality question in §10.1.
-6. Then pick from §10. The two with the best ratio of value to effort are **local TTS via
-   `AVSpeechSynthesizer`** (closes the last cloud hop in the core loop, costs ~0 memory) and
-   the **control pane** (§7b), which is what turns §9.1's one-off fix into an actual feature.
+*Rewritten 2026-09-01. Steps 1–3 of the 2026-08-30 list are done; this is what is left.*
 
-Non-blocking, whenever: the tray icon (§9.7) and `git worktree prune` (§9.6).
+1. **Re-sync the dev machine's `server/.venv`** (§9.9) — one `pip install -r
+   server/requirements.txt`. Until that is done the in-repo server still dies at startup on the
+   machine where it matters, minutes after a full weights download.
+2. **Point the dev machine's live settings at the in-repo server.** `settings_store.json` still
+   names the `wispr-local` conda path (§2). The code defaults are correct now; the *profile* is
+   stale, so the dev machine is the one place that never exercises the shipped path.
+3. **Decide the default branch** on GitHub (§9.4) — the only original 🟡 still open.
+4. **Decide whether Astro takes upstream Handy `v0.9.5`.** That is what `origin/rishi` actually
+   holds (§9.2). It is a merge-or-not question about 33 upstream commits, not a cherry-pick; do
+   not merge that branch to get bindings, which are already current and newer.
+5. **Run the elicitation recording** with `record_corpus.py` — still unblocks every
+   model-quality question in §10.1.
+6. Then pick from §10. Best value-to-effort remain **local TTS via `AVSpeechSynthesizer`**
+   (closes the last cloud hop in the core loop, ~0 memory) and the **control pane** (§7b), which
+   generalises §9.1's one-off fix into a feature.
+
+Non-blocking, whenever: the tray icon (§9.7) and correcting the Obsidian notes (§9.8).
+
+Done since 2026-08-30 — do not redo: the ASR autostart defaults and the settings pane (§9.1,
+`ffc8998`), the `Astro` binary name (§9.3), stable macOS signing via `bun run build:macos`
+(§9.5, `a3f571c`), the worktree prune (§9.6).
 
 **Repo conventions to respect while doing any of it** (from `AGENTS.md`): conventional commit
 prefixes (`feat:` `fix:` `docs:` `refactor:` `chore:`), messages about *why* not *what*, and
