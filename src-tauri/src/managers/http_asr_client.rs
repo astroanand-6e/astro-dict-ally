@@ -77,6 +77,54 @@ struct TranscribeResponse {
     text: String,
 }
 
+/// `/config`'s body. Only used to confirm the responder is shaped like Astro's
+/// server; the values themselves are the server's own business.
+#[derive(Deserialize)]
+struct ConfigResponse {
+    backend: String,
+}
+
+/// What is listening on the configured ASR port, as far as `probe` can tell.
+///
+/// The middle case is the whole point: "something is answering" and "our server
+/// is answering" are different facts, and treating the first as the second is
+/// how Astro used to adopt a stranger's server.
+#[derive(Debug)]
+enum ServerProbe {
+    /// Answered an authenticated `/config` the way Astro's server does.
+    Ours,
+    /// Something is listening, but it did not prove it is ours. The payload is
+    /// how it failed, for the error message.
+    Foreign(String),
+    /// Nothing answered at all — the transport error is in the payload.
+    Unreachable(String),
+}
+
+/// The refusal. Deliberately loud and specific: the failure it replaces was a
+/// bare 401 at transcription time, one recording and several seconds of model
+/// load later, which reads as a broken model rather than an occupied port.
+fn foreign_server_error(base_url: &str, reason: &str) -> anyhow::Error {
+    anyhow!(
+        "Refusing to use the server already listening at {}: {}. That is not \
+         Astro's ASR server, and Astro will not send microphone audio to a \
+         server it cannot authenticate. Stop whatever is holding that port, or \
+         point Settings → Models at a different port.",
+        base_url,
+        reason
+    )
+}
+
+fn unreachable_error(base_url: &str, transport_error: &str) -> anyhow::Error {
+    anyhow!(
+        "ASR server not reachable at {} ({}). Run ./server/setup.sh once; \
+         Astro starts the server itself after that. To run it by hand, \
+         from the repo root:\n  ./server/.venv/bin/python -m uvicorn \
+         server.asr.serve_http:app --host 127.0.0.1 --port 8766",
+        base_url,
+        transport_error
+    )
+}
+
 /// Header the ASR server authenticates on. Must match `TOKEN_HEADER` in
 /// `wispr/asr/serve_http.py`.
 const ASR_TOKEN_HEADER: &str = "x-wispr-token";
@@ -132,35 +180,85 @@ impl HttpAsrClient {
         Ok(token)
     }
 
-    /// Confirms the server is reachable before it's selected as the active
-    /// engine, so a forgotten `uvicorn` process fails fast with a clear error
-    /// instead of surfacing as a mysterious transcription failure later.
-    pub fn health_check(&self) -> Result<()> {
+    /// Asks the server on `base_url` who it is, using `/config` — the cheapest
+    /// endpoint our own server authenticates.
+    ///
+    /// `/health` deliberately answers without a token (it exists so a client can
+    /// probe liveness before it has one), which makes it useless as an identity
+    /// check: *anything* listening on the port passes it. `/config` requires the
+    /// token, so it separates "our server" from "someone else's server that
+    /// happens to hold this port" — which is the distinction `ensure_running`
+    /// needs and, until now, did not make.
+    fn probe(&self) -> ServerProbe {
+        if self.token.is_empty() {
+            return ServerProbe::Foreign(format!(
+                "Astro has no ASR token to authenticate with (could not read or \
+                 create {}), so it cannot tell its own server apart from another one",
+                Self::token_file_path()
+                    .map(|p| p.display().to_string())
+                    .unwrap_or_else(|_| "the token file".to_string())
+            ));
+        }
+
         let base_url = self.base_url.clone();
         let token = self.token.clone();
-        run_off_tokio(move || {
-            let url = format!("{}/health", base_url);
+        let result = run_off_tokio(move || {
+            let url = format!("{}/config", base_url);
             let client = reqwest::blocking::Client::builder()
                 .timeout(std::time::Duration::from_secs(3))
                 .build()?;
-            client
+            let response = client
                 .get(&url)
                 .header(ASR_TOKEN_HEADER, &token)
                 .send()
-                .map_err(|e| {
-                    anyhow!(
-                        "ASR server not reachable at {} ({}). Run ./server/setup.sh once; \
-                         Astro starts the server itself after that. To run it by hand, \
-                         from the repo root:\n  ./server/.venv/bin/python -m uvicorn \
-                         server.asr.serve_http:app --host 127.0.0.1 --port 8766",
-                        base_url,
-                        e
-                    )
-                })?
-                .error_for_status()
-                .map_err(|e| anyhow!("ASR server health check failed: {}", e))?;
-            Ok(())
-        })
+                .map_err(|e| anyhow!("{}", e))?;
+
+            let status = response.status();
+            if status == reqwest::StatusCode::UNAUTHORIZED
+                || status == reqwest::StatusCode::FORBIDDEN
+            {
+                return Ok(ServerProbe::Foreign(
+                    "it rejected Astro's token, so it never read Astro's token file".to_string(),
+                ));
+            }
+            if !status.is_success() {
+                return Ok(ServerProbe::Foreign(format!(
+                    "it answered /config with HTTP {} instead of Astro's server \
+                     configuration",
+                    status.as_u16()
+                )));
+            }
+            // A blanket-200 server (a static file server, a stub, a different
+            // app's API) would pass a status-only check. Astro's server answers
+            // this endpoint with its backend and mode; require that shape.
+            match response.json::<ConfigResponse>() {
+                Ok(config) if !config.backend.trim().is_empty() => Ok(ServerProbe::Ours),
+                _ => Ok(ServerProbe::Foreign(
+                    "it answered /config with something that is not an Astro server \
+                     configuration"
+                        .to_string(),
+                )),
+            }
+        });
+
+        match result {
+            Ok(probe) => probe,
+            // Only a transport failure lands here — every HTTP status above is
+            // an `Ok`. Nothing (of ours or anyone's) is answering.
+            Err(e) => ServerProbe::Unreachable(e.to_string()),
+        }
+    }
+
+    /// Confirms the server is reachable *and is Astro's own* before it's
+    /// selected as the active engine, so a forgotten `uvicorn` process fails
+    /// fast with a clear error instead of surfacing as a mysterious
+    /// transcription failure later.
+    pub fn health_check(&self) -> Result<()> {
+        match self.probe() {
+            ServerProbe::Ours => Ok(()),
+            ServerProbe::Foreign(reason) => Err(foreign_server_error(&self.base_url, &reason)),
+            ServerProbe::Unreachable(e) => Err(unreachable_error(&self.base_url, &e)),
+        }
     }
 
     /// Makes sure the server is reachable, spawning it if it isn't.
@@ -175,8 +273,17 @@ impl HttpAsrClient {
     /// up to 90s normally, or up to 30 minutes if the log shows a download
     /// still running, rather than failing fast like `health_check` does.
     pub fn ensure_running(&self, spawn_command: &str, spawn_cwd: &str) -> Result<()> {
-        if self.health_check().is_ok() {
-            return Ok(());
+        // The adopt-or-spawn decision, and the reason this is an identity check
+        // rather than a liveness one: if *anything* answering the port counted
+        // as "already up", Astro would attach to a stranger's server, hand it
+        // microphone audio, and fail every /transcribe with a bare 401. Refuse
+        // to adopt what we cannot authenticate.
+        match self.probe() {
+            ServerProbe::Ours => return Ok(()),
+            ServerProbe::Foreign(reason) => {
+                return Err(foreign_server_error(&self.base_url, &reason))
+            }
+            ServerProbe::Unreachable(_) => {}
         }
         if spawn_command.trim().is_empty() {
             return self.health_check(); // surfaces the normal "not reachable" error
@@ -240,8 +347,14 @@ impl HttpAsrClient {
         loop {
             std::thread::sleep(Duration::from_secs(1));
             elapsed += 1;
-            if self.health_check().is_ok() {
-                return Ok(());
+            match self.probe() {
+                ServerProbe::Ours => return Ok(()),
+                // Ours can't have won the port if someone else holds it, and no
+                // amount of further waiting changes that. Say so now.
+                ServerProbe::Foreign(reason) => {
+                    return Err(foreign_server_error(&self.base_url, &reason))
+                }
+                ServerProbe::Unreachable(_) => {}
             }
 
             let downloading = log_shows_active_download(&read_log_tail(4096));
@@ -295,18 +408,18 @@ impl HttpAsrClient {
                 .map_err(|e| anyhow!("ASR server request failed: {}", e))?;
 
             // A 401 is not a transcription failure, it is an identity one: the
-            // server answering this port is not the one Astro started, so it
-            // never read our token file. That happens whenever something else
-            // already holds the port — an ASR server left over from another
-            // checkout, say — because `ensure_running` treats a healthy
-            // `/health` as "already up" and never spawns ours. Reported as a
+            // server answering this port never read Astro's token file, so it
+            // is not Astro's server. `ensure_running` now refuses to adopt such
+            // a server, so reaching here means the responder changed *after*
+            // that check — ours died and something else took the port, or the
+            // token file was rewritten under a running server. Reported as a
             // bare HTTP 401 it reads as a broken model; say what it is.
             if response.status() == reqwest::StatusCode::UNAUTHORIZED {
                 return Err(anyhow!(
-                    "The ASR server at {} rejected Astro's token. Another server is \
-                     already listening on that port, so Astro attached to it instead \
-                     of starting its own. Stop it, or point Settings → Models at a \
-                     different port.",
+                    "The ASR server at {} rejected Astro's token, so it is no longer \
+                     Astro's own server — either it was replaced by another process \
+                     holding that port, or the token file changed under it. Restart \
+                     Astro, or point Settings → Models at a different port.",
                     base_url
                 ));
             }
@@ -488,6 +601,142 @@ mod tests {
         let message = err.to_string();
         assert!(message.contains("/definitely/not/a/real/astro/checkout"));
         assert!(message.contains("Settings"));
+    }
+
+    /// A one-connection-at-a-time stub HTTP server, standing in for whatever
+    /// else might already hold the ASR port. `config_status` is how it answers
+    /// `/config`; `/health` always succeeds, because that is exactly the shape
+    /// of the bug — a foreign server passing liveness while failing identity.
+    fn spawn_stub_server(config_status: &'static str, config_body: &'static str) -> String {
+        use std::net::TcpListener;
+
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind an ephemeral port");
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for stream in listener.incoming().take(16) {
+                let Ok(mut stream) = stream else { continue };
+                let mut buf = [0u8; 2048];
+                let n = stream.read(&mut buf).unwrap_or(0);
+                let request = String::from_utf8_lossy(&buf[..n]).to_string();
+                let (status, body) = if request.starts_with("GET /config") {
+                    (config_status, config_body)
+                } else if request.starts_with("GET /health") {
+                    ("200 OK", r#"{"status":"ok"}"#)
+                } else {
+                    ("404 Not Found", "")
+                };
+                let response = format!(
+                    "HTTP/1.1 {}\r\ncontent-type: application/json\r\n\
+                     content-length: {}\r\nconnection: close\r\n\r\n{}",
+                    status,
+                    body.len(),
+                    body
+                );
+                let _ = stream.write_all(response.as_bytes());
+                let _ = stream.flush();
+            }
+        });
+        format!("http://127.0.0.1:{}", port)
+    }
+
+    /// A spawn command that leaves a trace, so a test can assert whether
+    /// `ensure_running` spawned anything at all.
+    fn marker_spawn_command(tag: &str) -> (String, PathBuf) {
+        let path = std::env::temp_dir().join(format!(
+            "astro-asr-spawn-marker-{}-{}",
+            tag,
+            uuid::Uuid::new_v4().simple()
+        ));
+        let _ = std::fs::remove_file(&path);
+        (format!("touch '{}'", path.display()), path)
+    }
+
+    /// The bug this card exists for: something else holds the port, answers
+    /// `/health`, and cannot authenticate. Astro must refuse it — not adopt it,
+    /// and not try to spawn over it either.
+    #[test]
+    fn a_foreign_server_holding_the_port_is_refused_not_adopted() {
+        let base_url = spawn_stub_server("401 Unauthorized", r#"{"detail":"unauthorized"}"#);
+        let (spawn_command, marker) = marker_spawn_command("foreign");
+
+        let client = HttpAsrClient::new(&base_url);
+        let err = client
+            .ensure_running(&spawn_command, "")
+            .expect_err("a server that fails the token challenge must not be adopted");
+
+        let message = err.to_string();
+        assert!(
+            message.contains(&base_url),
+            "the error must name the port that is occupied: {}",
+            message
+        );
+        assert!(
+            message.contains("Refusing") && message.contains("rejected Astro's token"),
+            "the error must say why it refused: {}",
+            message
+        );
+        assert!(
+            !marker.exists(),
+            "refusing must happen before spawning; spawning over an occupied port \
+             would only produce a second, misleading failure"
+        );
+    }
+
+    /// A blanket-200 responder (a static file server, another app's API) would
+    /// pass a status-only check. Identity means answering `/config` the way
+    /// Astro's server does.
+    #[test]
+    fn a_server_that_answers_everything_with_200_is_still_foreign() {
+        let base_url = spawn_stub_server("200 OK", r#"{"hello":"world"}"#);
+        let client = HttpAsrClient::new(&base_url);
+
+        let err = client
+            .health_check()
+            .expect_err("a 200 that is not an Astro config must not count as ours");
+        assert!(
+            err.to_string()
+                .contains("not an Astro server configuration"),
+            "unexpected message: {}",
+            err
+        );
+    }
+
+    /// The other half of the contract: a server that *does* hold Astro's token
+    /// is still adopted without spawning a second one.
+    #[test]
+    fn our_own_server_is_still_adopted_without_spawning_a_second_one() {
+        let base_url = spawn_stub_server("200 OK", r#"{"backend":"gemma-e4b-4bit","mode":"off"}"#);
+        let (spawn_command, marker) = marker_spawn_command("ours");
+
+        let client = HttpAsrClient::new(&base_url);
+        client
+            .ensure_running(&spawn_command, "")
+            .expect("a server that authenticates is Astro's own");
+        assert!(
+            !marker.exists(),
+            "adopting our own running server must not spawn a duplicate"
+        );
+    }
+
+    /// Nothing listening is not a foreign server — it is the spawn path, and
+    /// must stay distinguishable from a refusal.
+    #[test]
+    fn an_empty_port_reads_as_unreachable_not_foreign() {
+        // Bind then drop, so the port is known-free rather than guessed at.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        drop(listener);
+
+        let client = HttpAsrClient::new(format!("http://127.0.0.1:{}", port));
+        assert!(matches!(client.probe(), ServerProbe::Unreachable(_)));
+        // With no spawn command there is nothing to start, so this surfaces the
+        // "not reachable" instruction rather than the refusal.
+        let err = client.ensure_running("", "").unwrap_err();
+        assert!(
+            err.to_string().contains("not reachable"),
+            "unexpected message: {}",
+            err
+        );
     }
 
     #[test]
