@@ -149,8 +149,10 @@ impl HttpAsrClient {
                 .send()
                 .map_err(|e| {
                     anyhow!(
-                        "ASR server not reachable at {} ({}). Start it first with:\n  \
-                         conda run -n wispr uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8766",
+                        "ASR server not reachable at {} ({}). Run ./server/setup.sh once; \
+                         Astro starts the server itself after that. To run it by hand, \
+                         from the repo root:\n  ./server/.venv/bin/python -m uvicorn \
+                         server.asr.serve_http:app --host 127.0.0.1 --port 8766",
                         base_url,
                         e
                     )
@@ -163,9 +165,9 @@ impl HttpAsrClient {
 
     /// Makes sure the server is reachable, spawning it if it isn't.
     ///
-    /// `spawn_command` is run via `sh -c` in `spawn_cwd` (e.g. `python -m
-    /// uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8766` in the
-    /// wispr-local repo, using the wispr conda env's python). stdout/stderr
+    /// `spawn_command` is run via `sh -c` in `spawn_cwd` — by default
+    /// `./server/.venv/bin/python -m uvicorn server.asr.serve_http:app` in this
+    /// repo, using the venv `server/setup.sh` creates. stdout/stderr
     /// are redirected to `ASR_SERVER_LOG_PATH` so a failed cold start is
     /// diagnosable instead of silently swallowed. Cold start includes
     /// loading the MLX model into memory (and, on first activation,
@@ -290,7 +292,26 @@ impl HttpAsrClient {
                 .header(ASR_TOKEN_HEADER, &token)
                 .multipart(form)
                 .send()
-                .map_err(|e| anyhow!("ASR server request failed: {}", e))?
+                .map_err(|e| anyhow!("ASR server request failed: {}", e))?;
+
+            // A 401 is not a transcription failure, it is an identity one: the
+            // server answering this port is not the one Astro started, so it
+            // never read our token file. That happens whenever something else
+            // already holds the port — an ASR server left over from another
+            // checkout, say — because `ensure_running` treats a healthy
+            // `/health` as "already up" and never spawns ours. Reported as a
+            // bare HTTP 401 it reads as a broken model; say what it is.
+            if response.status() == reqwest::StatusCode::UNAUTHORIZED {
+                return Err(anyhow!(
+                    "The ASR server at {} rejected Astro's token. Another server is \
+                     already listening on that port, so Astro attached to it instead \
+                     of starting its own. Stop it, or point Settings → Models at a \
+                     different port.",
+                    base_url
+                ));
+            }
+
+            let response = response
                 .error_for_status()
                 .map_err(|e| anyhow!("ASR server returned an error: {}", e))?;
 
