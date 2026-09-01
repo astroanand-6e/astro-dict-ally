@@ -62,6 +62,22 @@ const AccessibilityPermissions: React.FC = () => {
     initialSetup();
   }, [isMacOS]);
 
+  // Once the user has been sent to System Settings, re-check the moment they
+  // come back to the app instead of waiting for a second click on "Open
+  // Settings". Toggling the switch happens in a different window, so there is
+  // no event for it here other than the app itself regaining focus — without
+  // this, granting the permission looks like it did nothing until the user
+  // notices they have to click again.
+  useEffect(() => {
+    if (!isMacOS || permissionState !== "verify") return;
+
+    const recheck = () => {
+      void checkPermissions();
+    };
+    window.addEventListener("focus", recheck);
+    return () => window.removeEventListener("focus", recheck);
+  }, [isMacOS, permissionState]);
+
   // Skip rendering on non-macOS platforms or if permission is already granted
   if (!isMacOS || hasAccessibility) {
     return null;
