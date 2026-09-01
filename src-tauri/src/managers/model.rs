@@ -37,7 +37,7 @@ pub enum EngineType {
     Canary,
     Cohere,
     /// A model served by a locally-run HTTP process outside Handy's own
-    /// binary (e.g. `wispr.asr.serve_http` wrapping a Python/MLX model).
+    /// binary (this repo's `server.asr.serve_http`, wrapping a Python/MLX model).
     /// Always "downloaded" — there's nothing for Handy to fetch, the user
     /// starts the server themselves.
     HttpAsr,

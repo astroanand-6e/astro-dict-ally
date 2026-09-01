@@ -396,7 +396,8 @@ pub struct AppSettings {
     pub whats_new_last_seen_version: String,
     #[serde(default = "default_model")]
     pub selected_model: String,
-    /// Base URL of the locally-run ASR HTTP server (e.g. `wispr.asr.serve_http`),
+    /// Base URL of the locally-run ASR HTTP server (this repo's
+    /// `server.asr.serve_http`),
     /// used only when the selected model's `engine_type` is `HttpAsr`.
     #[serde(default = "default_http_asr_base_url")]
     pub http_asr_base_url: String,
@@ -407,9 +408,9 @@ pub struct AppSettings {
     /// across machines, just to skip the manual `uvicorn` step on this one.
     #[serde(default = "default_http_asr_autostart_command")]
     pub http_asr_autostart_command: String,
-    /// Working directory `http_asr_autostart_command` runs in (the wispr-local
-    /// repo root — `serve_http.py` is invoked as a module so cwd mostly just
-    /// matters for relative log/model paths).
+    /// Working directory `http_asr_autostart_command` runs in (the Astro repo
+    /// root — `serve_http.py` is invoked as the module `server.asr.serve_http`,
+    /// so cwd has to be the root the `server/` package sits in).
     #[serde(default = "default_http_asr_autostart_cwd")]
     pub http_asr_autostart_cwd: String,
     /// Additional pluggable ASR servers, each surfaced as its own selectable

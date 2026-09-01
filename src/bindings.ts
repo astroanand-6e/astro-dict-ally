@@ -462,6 +462,20 @@ async changeClickyEnabledSetting(enabled: boolean) : Promise<Result<null, string
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Edits one entry of `settings.http_asr_backends` in place, by id.
+ * 
+ * Per-backend rather than a setter for the whole list: the list is the model
+ * catalog's source of truth for every `HttpAsr` entry, and a settings pane
+ * that writes it wholesale would silently drop any backend added since it
+ * last read. The id is the key the rest of the app selects models on, so it
+ * is matched, never written.
+ * 
+ * The legacy scalar `http_asr_*` fields are deliberately left alone. They are
+ * only ever consulted when a selected model id is *absent* from this list
+ * (see `transcription.rs`), which by construction cannot be true of a backend
+ * being edited here.
+ */
 async updateHttpAsrBackend(id: string, baseUrl: string, autostartCommand: string, autostartCwd: string) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_http_asr_backend", { id, baseUrl, autostartCommand, autostartCwd }) };
@@ -1107,7 +1121,8 @@ bindings?: Partial<{ [key in string]: ShortcutBinding }>; push_to_talk?: boolean
  */
 whats_new_last_seen_version?: string; selected_model?: string; 
 /**
- * Base URL of the locally-run ASR HTTP server (e.g. `wispr.asr.serve_http`),
+ * Base URL of the locally-run ASR HTTP server (this repo's
+ * `server.asr.serve_http`),
  * used only when the selected model's `engine_type` is `HttpAsr`.
  */
 http_asr_base_url?: string; 
@@ -1120,9 +1135,9 @@ http_asr_base_url?: string;
  */
 http_asr_autostart_command?: string; 
 /**
- * Working directory `http_asr_autostart_command` runs in (the wispr-local
- * repo root — `serve_http.py` is invoked as a module so cwd mostly just
- * matters for relative log/model paths).
+ * Working directory `http_asr_autostart_command` runs in (the Astro repo
+ * root — `serve_http.py` is invoked as the module `server.asr.serve_http`,
+ * so cwd has to be the root the `server/` package sits in).
  */
 http_asr_autostart_cwd?: string; 
 /**
@@ -1201,7 +1216,7 @@ export type EngineType =
 "TranscribeCpp" | "Parakeet" | "Moonshine" | "MoonshineStreaming" | "SenseVoice" | "GigaAM" | "Canary" | "Cohere" | 
 /**
  * A model served by a locally-run HTTP process outside Handy's own
- * binary (e.g. `wispr.asr.serve_http` wrapping a Python/MLX model).
+ * binary (this repo's `server.asr.serve_http`, wrapping a Python/MLX model).
  * Always "downloaded" — there's nothing for Handy to fetch, the user
  * starts the server themselves.
  */
@@ -1209,6 +1224,14 @@ export type EngineType =
 export type GpuDeviceOption = { id: number; name: string; total_vram_mb: number }
 export type HistoryEntry = { id: number; file_name: string; timestamp: number; saved: boolean; title: string; transcription_text: string; post_processed_text: string | null; post_process_prompt: string | null; post_process_requested: boolean }
 export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number }
+/**
+ * One pluggable ASR backend reachable over HTTP.
+ * 
+ * The engine that actually runs the weights is deliberately out of scope: any
+ * server answering `GET /health` and `POST /transcribe` with a WAV works —
+ * `mlx_vlm`, a llama.cpp server, a remote box, or something not written yet.
+ * That is the point; swapping the model must not require rebuilding the app.
+ */
 export type HttpAsrBackend = { 
 /**
  * Stable identifier, and the model id the rest of the app selects on —
