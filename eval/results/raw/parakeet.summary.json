@@ -1,0 +1,9 @@
+{
+  "adapter": "parakeet",
+  "provider": "parakeet-tdt-0.6b-v3",
+  "load_s": 0.9148057080019498,
+  "peak_rss_mb": 1106.00192,
+  "n": 76,
+  "n_ok": 76,
+  "raw_path": "eval/results/raw/parakeet.jsonl"
+}
