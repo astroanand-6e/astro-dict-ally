@@ -1,5 +1,11 @@
 # Reference-free code-switching comparison — 4 local ASR models, Tier A
 
+> **See also (T-023, added later, does not change anything below):**
+> `eval/results/codeswitch_bench_incumbent.md` adds a 5th model —
+> `gemma-e4b-4bit`, the backend actually shipping in Astro — over these same 76
+> clips, and reports whether a fresh run reproduces the stored `history.db`
+> hypotheses. **No conclusion, number or caveat in this document was edited.**
+
 **n = 76 clips, 398.1 s (6.6 min) of audio, ONE speaker, ONE microphone, ONE room.**
 Every number below is that n and that speaker. Nothing here generalises to another
 voice, another mic, or another acoustic environment, and no number here is an

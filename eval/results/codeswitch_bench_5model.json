@@ -1,0 +1,1952 @@
+{
+  "n_clips": 76,
+  "total_audio_s": 398.1,
+  "tier": "A (ranks 1-76 of eval/candidates.csv)",
+  "models": [
+    {
+      "adapter": "gemma-e4b-4bit",
+      "provider": "gemma-4-e4b-dec4bit",
+      "n": 76,
+      "n_ok": 76,
+      "n_empty": 0,
+      "load_s": 4.7,
+      "peak_rss_mb": 6482,
+      "latency_p50_ms": 333,
+      "latency_p95_ms": 751,
+      "rtfx_median": 12.2,
+      "script_consistency_rate": 1.0,
+      "n_mixed_script_words": 0,
+      "offending_words": [],
+      "lexeme_stability_rate": 0.906832298136646,
+      "n_lexemes_scored": 161,
+      "unstable_lexemes": {
+        "to": [
+          "to",
+          "तो"
+        ],
+        "ke": [
+          "ke",
+          "के"
+        ],
+        "mein": [
+          "mai",
+          "me",
+          "mein"
+        ],
+        "1": [
+          "ek",
+          "एक"
+        ],
+        "raha": [
+          "raha",
+          "रहा"
+        ],
+        "hun": [
+          "hu",
+          "हूं"
+        ],
+        "is": [
+          "is",
+          "इस"
+        ],
+        "aisa": [
+          "aisa",
+          "ऐसा"
+        ],
+        "main": [
+          "main",
+          "मैं"
+        ],
+        "vo": [
+          "vo",
+          "वो"
+        ],
+        "kar": [
+          "kar",
+          "कर"
+        ],
+        "ne": [
+          "ne",
+          "ने"
+        ],
+        "tha": [
+          "tha",
+          "था"
+        ],
+        "ye": [
+          "ye",
+          "ये"
+        ],
+        "accha": [
+          "acha",
+          "achcha"
+        ]
+      },
+      "unstable_breakdown": {
+        "cross_script": {
+          "to": [
+            "to",
+            "तो"
+          ],
+          "ke": [
+            "ke",
+            "के"
+          ],
+          "1": [
+            "ek",
+            "एक"
+          ],
+          "raha": [
+            "raha",
+            "रहा"
+          ],
+          "hun": [
+            "hu",
+            "हूं"
+          ],
+          "is": [
+            "is",
+            "इस"
+          ],
+          "aisa": [
+            "aisa",
+            "ऐसा"
+          ],
+          "main": [
+            "main",
+            "मैं"
+          ],
+          "vo": [
+            "vo",
+            "वो"
+          ],
+          "kar": [
+            "kar",
+            "कर"
+          ],
+          "ne": [
+            "ne",
+            "ने"
+          ],
+          "tha": [
+            "tha",
+            "था"
+          ],
+          "ye": [
+            "ye",
+            "ये"
+          ]
+        },
+        "same_script": {
+          "mein": [
+            "mai",
+            "me",
+            "mein"
+          ],
+          "accha": [
+            "acha",
+            "achcha"
+          ]
+        }
+      },
+      "n_cross_script_unstable": 13,
+      "n_same_script_unstable": 2,
+      "corpus_script_split": {
+        "counts": {
+          "latin_only": 74,
+          "indic_only": 2
+        },
+        "n_policy_scored": 76,
+        "native_policy_utts": 2,
+        "roman_policy_utts": 74,
+        "policy_purity": 0.9736842105263158,
+        "off_script_rate": 0.0,
+        "no_output_rate": 0.0
+      },
+      "off_script_rate": 0.0,
+      "detected_languages": {}
+    },
+    {
+      "adapter": "mlx-whisper",
+      "provider": "mlx-whisper-large-v3-turbo",
+      "n": 76,
+      "n_ok": 76,
+      "n_empty": 0,
+      "load_s": 1.3,
+      "peak_rss_mb": 1930,
+      "latency_p50_ms": 419,
+      "latency_p95_ms": 1805,
+      "rtfx_median": 8.9,
+      "script_consistency_rate": 1.0,
+      "n_mixed_script_words": 0,
+      "offending_words": [],
+      "lexeme_stability_rate": 0.8928571428571429,
+      "n_lexemes_scored": 140,
+      "unstable_lexemes": {
+        "to": [
+          "to",
+          "तो"
+        ],
+        "vad": [
+          "vad",
+          "वाद"
+        ],
+        "are": [
+          "are",
+          "अरे"
+        ],
+        "mein": [
+          "me",
+          "में"
+        ],
+        "e": [
+          "ए",
+          "એ"
+        ],
+        "ki": [
+          "कि",
+          "की"
+        ],
+        "do": [
+          "do",
+          "दो"
+        ],
+        "file": [
+          "file",
+          "फाइल"
+        ],
+        "set": [
+          "set",
+          "सेट"
+        ],
+        "han": [
+          "हाँ",
+          "हां"
+        ],
+        "bat": [
+          "बट",
+          "बात"
+        ],
+        "push": [
+          "push",
+          "पुश"
+        ],
+        "end": [
+          "end",
+          "एंड"
+        ],
+        "cho": [
+          "cho",
+          "छो"
+        ],
+        "hi": [
+          "hi",
+          "ही"
+        ]
+      },
+      "unstable_breakdown": {
+        "cross_script": {
+          "to": [
+            "to",
+            "तो"
+          ],
+          "vad": [
+            "vad",
+            "वाद"
+          ],
+          "are": [
+            "are",
+            "अरे"
+          ],
+          "mein": [
+            "me",
+            "में"
+          ],
+          "e": [
+            "ए",
+            "એ"
+          ],
+          "do": [
+            "do",
+            "दो"
+          ],
+          "file": [
+            "file",
+            "फाइल"
+          ],
+          "set": [
+            "set",
+            "सेट"
+          ],
+          "push": [
+            "push",
+            "पुश"
+          ],
+          "end": [
+            "end",
+            "एंड"
+          ],
+          "cho": [
+            "cho",
+            "छो"
+          ],
+          "hi": [
+            "hi",
+            "ही"
+          ]
+        },
+        "same_script": {
+          "ki": [
+            "कि",
+            "की"
+          ],
+          "han": [
+            "हाँ",
+            "हां"
+          ],
+          "bat": [
+            "बट",
+            "बात"
+          ]
+        }
+      },
+      "n_cross_script_unstable": 12,
+      "n_same_script_unstable": 3,
+      "corpus_script_split": {
+        "counts": {
+          "latin_only": 32,
+          "indic_only": 24,
+          "mixed_deva_latn": 12,
+          "other_script": 8
+        },
+        "n_policy_scored": 68,
+        "native_policy_utts": 36,
+        "roman_policy_utts": 32,
+        "policy_purity": 0.5294117647058824,
+        "off_script_rate": 0.10526315789473684,
+        "no_output_rate": 0.0
+      },
+      "off_script_rate": 0.105,
+      "detected_languages": {}
+    },
+    {
+      "adapter": "parakeet",
+      "provider": "parakeet-tdt-0.6b-v3",
+      "n": 76,
+      "n_ok": 76,
+      "n_empty": 7,
+      "load_s": 0.9,
+      "peak_rss_mb": 1106,
+      "latency_p50_ms": 106,
+      "latency_p95_ms": 188,
+      "rtfx_median": 38.3,
+      "script_consistency_rate": 1.0,
+      "n_mixed_script_words": 0,
+      "offending_words": [],
+      "lexeme_stability_rate": 1.0,
+      "n_lexemes_scored": 92,
+      "unstable_lexemes": {},
+      "unstable_breakdown": {
+        "cross_script": {},
+        "same_script": {}
+      },
+      "n_cross_script_unstable": 0,
+      "n_same_script_unstable": 0,
+      "corpus_script_split": {
+        "counts": {
+          "latin_only": 69,
+          "no_output": 7
+        },
+        "n_policy_scored": 69,
+        "native_policy_utts": 0,
+        "roman_policy_utts": 69,
+        "policy_purity": 1.0,
+        "off_script_rate": 0.0,
+        "no_output_rate": 0.09210526315789473
+      },
+      "off_script_rate": 0.0,
+      "detected_languages": {}
+    },
+    {
+      "adapter": "qwen3-asr",
+      "provider": "qwen3-asr-1.7b",
+      "n": 76,
+      "n_ok": 76,
+      "n_empty": 0,
+      "load_s": 2.5,
+      "peak_rss_mb": 3117,
+      "latency_p50_ms": 434,
+      "latency_p95_ms": 1220,
+      "rtfx_median": 9.2,
+      "script_consistency_rate": 1.0,
+      "n_mixed_script_words": 0,
+      "offending_words": [],
+      "lexeme_stability_rate": 0.9133333333333333,
+      "n_lexemes_scored": 150,
+      "unstable_lexemes": {
+        "to": [
+          "to",
+          "तो"
+        ],
+        "tu": [
+          "टू",
+          "तू"
+        ],
+        "hun": [
+          "हूँ",
+          "हूं"
+        ],
+        "is": [
+          "is",
+          "इस"
+        ],
+        "ऑf": [
+          "ऑफ",
+          "ऑफ़"
+        ],
+        "ki": [
+          "कि",
+          "की"
+        ],
+        "chal": [
+          "चल",
+          "चाल"
+        ],
+        "file": [
+          "file",
+          "फाइल"
+        ],
+        "doonga": [
+          "दूँगा",
+          "दूंगा"
+        ],
+        "bat": [
+          "बट",
+          "बात"
+        ],
+        "kam": [
+          "कम",
+          "काम"
+        ],
+        "a": [
+          "a",
+          "आ"
+        ],
+        "karoon": [
+          "करूँ",
+          "करूं"
+        ]
+      },
+      "unstable_breakdown": {
+        "cross_script": {
+          "to": [
+            "to",
+            "तो"
+          ],
+          "is": [
+            "is",
+            "इस"
+          ],
+          "file": [
+            "file",
+            "फाइल"
+          ],
+          "a": [
+            "a",
+            "आ"
+          ]
+        },
+        "same_script": {
+          "tu": [
+            "टू",
+            "तू"
+          ],
+          "hun": [
+            "हूँ",
+            "हूं"
+          ],
+          "ऑf": [
+            "ऑफ",
+            "ऑफ़"
+          ],
+          "ki": [
+            "कि",
+            "की"
+          ],
+          "chal": [
+            "चल",
+            "चाल"
+          ],
+          "doonga": [
+            "दूँगा",
+            "दूंगा"
+          ],
+          "bat": [
+            "बट",
+            "बात"
+          ],
+          "kam": [
+            "कम",
+            "काम"
+          ],
+          "karoon": [
+            "करूँ",
+            "करूं"
+          ]
+        }
+      },
+      "n_cross_script_unstable": 4,
+      "n_same_script_unstable": 9,
+      "corpus_script_split": {
+        "counts": {
+          "mixed_deva_latn": 9,
+          "indic_only": 60,
+          "latin_only": 6,
+          "other_script": 1
+        },
+        "n_policy_scored": 75,
+        "native_policy_utts": 69,
+        "roman_policy_utts": 6,
+        "policy_purity": 0.92,
+        "off_script_rate": 0.013157894736842105,
+        "no_output_rate": 0.0
+      },
+      "off_script_rate": 0.013,
+      "detected_languages": {}
+    },
+    {
+      "adapter": "qwen3-asr-0.6b",
+      "provider": "qwen3-asr-0.6b",
+      "n": 76,
+      "n_ok": 76,
+      "n_empty": 0,
+      "load_s": 2.5,
+      "peak_rss_mb": 1652,
+      "latency_p50_ms": 241,
+      "latency_p95_ms": 518,
+      "rtfx_median": 17.9,
+      "script_consistency_rate": 1.0,
+      "n_mixed_script_words": 0,
+      "offending_words": [],
+      "lexeme_stability_rate": 0.918918918918919,
+      "n_lexemes_scored": 148,
+      "unstable_lexemes": {
+        "to": [
+          "to",
+          "तो"
+        ],
+        "a": [
+          "a",
+          "आ"
+        ],
+        "na": [
+          "न",
+          "ना"
+        ],
+        "mein": [
+          "me",
+          "में"
+        ],
+        "are": [
+          "are",
+          "अरे"
+        ],
+        "hi": [
+          "hi",
+          "ही"
+        ],
+        "is": [
+          "is",
+          "इस"
+        ],
+        "ki": [
+          "कि",
+          "की"
+        ],
+        "do": [
+          "do",
+          "दो"
+        ],
+        "branch": [
+          "branch",
+          "ब्रांच"
+        ],
+        "so": [
+          "so",
+          "सो"
+        ],
+        "kam": [
+          "कम",
+          "काम"
+        ]
+      },
+      "unstable_breakdown": {
+        "cross_script": {
+          "to": [
+            "to",
+            "तो"
+          ],
+          "a": [
+            "a",
+            "आ"
+          ],
+          "mein": [
+            "me",
+            "में"
+          ],
+          "are": [
+            "are",
+            "अरे"
+          ],
+          "hi": [
+            "hi",
+            "ही"
+          ],
+          "is": [
+            "is",
+            "इस"
+          ],
+          "do": [
+            "do",
+            "दो"
+          ],
+          "branch": [
+            "branch",
+            "ब्रांच"
+          ],
+          "so": [
+            "so",
+            "सो"
+          ]
+        },
+        "same_script": {
+          "na": [
+            "न",
+            "ना"
+          ],
+          "ki": [
+            "कि",
+            "की"
+          ],
+          "kam": [
+            "कम",
+            "काम"
+          ]
+        }
+      },
+      "n_cross_script_unstable": 9,
+      "n_same_script_unstable": 3,
+      "corpus_script_split": {
+        "counts": {
+          "mixed_deva_latn": 36,
+          "indic_only": 27,
+          "latin_only": 9,
+          "other_script": 4
+        },
+        "n_policy_scored": 72,
+        "native_policy_utts": 63,
+        "roman_policy_utts": 9,
+        "policy_purity": 0.875,
+        "off_script_rate": 0.05263157894736842,
+        "no_output_rate": 0.0
+      },
+      "off_script_rate": 0.053,
+      "detected_languages": {}
+    }
+  ],
+  "skipped": [],
+  "disagreement": [
+    {
+      "utt_id": "U0677",
+      "rank": 75,
+      "duration_s": 1.8,
+      "tags": "SHORT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 1.0,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "matra jo tak bhi",
+        "mlx-whisper": "それではまた",
+        "parakeet": "I think we'll double check the bottom.",
+        "qwen3-asr": "有个著名的。",
+        "qwen3-asr-0.6b": "你搞不懂，你咋不理解？"
+      }
+    },
+    {
+      "utt_id": "U0239",
+      "rank": 9,
+      "duration_s": 1.25,
+      "tags": "ARTIFACT|GUJARATI|SHORT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.967,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Kem chho chho",
+        "mlx-whisper": "Game chosen",
+        "parakeet": "Kim Choson",
+        "qwen3-asr": "game chơi xong.",
+        "qwen3-asr-0.6b": "game结束。"
+      }
+    },
+    {
+      "utt_id": "U0241",
+      "rank": 70,
+      "duration_s": 1.56,
+      "tags": "SHORT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.967,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "So jai maa",
+        "mlx-whisper": "Sujai Ma",
+        "parakeet": "Sud jej ma.",
+        "qwen3-asr": "Sudaya mah.",
+        "qwen3-asr-0.6b": "สุจริตมั้ย"
+      }
+    },
+    {
+      "utt_id": "U0260",
+      "rank": 72,
+      "duration_s": 1.71,
+      "tags": "SHORT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.967,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Jai samnarayan",
+        "mlx-whisper": "Jai Sam Narain",
+        "parakeet": "J some rein",
+        "qwen3-asr": "जय सामना राय",
+        "qwen3-asr-0.6b": "ใจสมนาลัย"
+      }
+    },
+    {
+      "utt_id": "U0680",
+      "rank": 52,
+      "duration_s": 4.38,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.957,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "iska trending good screen hai isko english ka",
+        "mlx-whisper": "И так, что не укрепление, не укрепление, не укрепление.",
+        "parakeet": "It definitely can be good for any of the engagement.",
+        "qwen3-asr": "That's really good for you.",
+        "qwen3-asr-0.6b": "你家的冰箱里有冰箱。"
+      }
+    },
+    {
+      "utt_id": "U0261",
+      "rank": 28,
+      "duration_s": 3.84,
+      "tags": "GUJARATI|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.944,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Saaru kevay aanu paratha jammano ajhe",
+        "mlx-whisper": "What are most of most of most of most of most of most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most",
+        "parakeet": "Sarukai. Alupura tajamano ajay.",
+        "qwen3-asr": "सारू क्या है वही, आलू पोराट था जमानो आजे.",
+        "qwen3-asr-0.6b": "सारू क्या है भाई आलू पुरात्या जमाना आजे"
+      }
+    },
+    {
+      "utt_id": "U0682",
+      "rank": 53,
+      "duration_s": 2.31,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.929,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Status dikhunga na rahega toh saath mein",
+        "mlx-whisper": "Let's get this flowing and I don't know what it's on the street.",
+        "parakeet": "So that's going on.",
+        "qwen3-asr": "सेटेस करेंगे ना रे",
+        "qwen3-asr-0.6b": "सेटस कोई ना रहेगा वैसे"
+      }
+    },
+    {
+      "utt_id": "U0258",
+      "rank": 38,
+      "duration_s": 2.4,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.905,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Tu meri baatein toh samajh sakta hai",
+        "mlx-whisper": "تو میری باتیں تو سمجھ سکتا ہے",
+        "parakeet": "Pumerybate lo sommel solitari.",
+        "qwen3-asr": "तू मेरी बातें तो समझ सकता है।",
+        "qwen3-asr-0.6b": "तो मेरी बात है तो समक्ष सुनता ले"
+      }
+    },
+    {
+      "utt_id": "U0642",
+      "rank": 29,
+      "duration_s": 3.39,
+      "tags": "GUJARATI|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.896,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Hai kaka shukro cho kem cho majama",
+        "mlx-whisper": "Hi kaka, shukaro cho, game cho mo jama.",
+        "parakeet": "Haikaga sugaros or chems or majama",
+        "qwen3-asr": "हाय काका शुक्रोचो कैम छो मजा म।",
+        "qwen3-asr-0.6b": "hi ค่ะ คุณพ่อช่วยกรอกช่องเกมช่องมัจฉามา"
+      }
+    },
+    {
+      "utt_id": "U0450",
+      "rank": 66,
+      "duration_s": 2.4,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.86,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "main janta hoonge matlab",
+        "mlx-whisper": "I know most of the most",
+        "parakeet": "Mag John Tong.",
+        "qwen3-asr": "मैं जानता हूं कि मतलब",
+        "qwen3-asr-0.6b": "मैं जानता हूँ कि मतलब"
+      }
+    },
+    {
+      "utt_id": "U0753",
+      "rank": 76,
+      "duration_s": 1.95,
+      "tags": "SHORT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.833,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "MLXVLM se chal raha hai",
+        "mlx-whisper": "MLXVLM سے چل رہا ہے",
+        "parakeet": "Mlx VLM Sachildra.",
+        "qwen3-asr": "एमएलएक्स वीएलएम से चल रहा है।",
+        "qwen3-asr-0.6b": "M L X V L M से चल रहा है"
+      }
+    },
+    {
+      "utt_id": "U0554",
+      "rank": 44,
+      "duration_s": 3.06,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.825,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "RTF work hai toh open click kiya aap",
+        "mlx-whisper": "Aren't we working in the open click here?",
+        "parakeet": "Aren't we working in the open clicky app?",
+        "qwen3-asr": "I don't remember getting the open clicky app.",
+        "qwen3-asr-0.6b": "आरएनवी वर्गीय दो ओपन क्लिकी आप"
+      }
+    },
+    {
+      "utt_id": "U0242",
+      "rank": 10,
+      "duration_s": 4.47,
+      "tags": "GUJARATI|PROPNOUN|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.812,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Eh bhai tane Gujarati samaj pada ja to Gujarati mein respond kar no thodu.",
+        "mlx-whisper": "એ બાયે તને ગુજ્રાતી હમજ પળાદેન્તો ગુજરાતીમ રીસ્પંડ કરનાથ્રોલું",
+        "parakeet": "Eh by tana Gujarati Hamaj Paradin to Gujarati respond karnatul.",
+        "qwen3-asr": "ए बाय तो ना गुजराती हमें ज़्यादा ना तो गुजराती में रिस्पांड करना थोड़ा",
+        "qwen3-asr-0.6b": "ए भाई तन है गुजराती हमारे पड़ा जान तो गुजराती में response करना थोड़ों"
+      }
+    },
+    {
+      "utt_id": "U0238",
+      "rank": 31,
+      "duration_s": 1.86,
+      "tags": "GUJARATI|SHORT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.8,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Hello, kem cho?",
+        "mlx-whisper": "اللہ کے مچو",
+        "parakeet": "Hello Kemcho",
+        "qwen3-asr": "हेलो केम चौ",
+        "qwen3-asr-0.6b": "hello kemcho"
+      }
+    },
+    {
+      "utt_id": "U0394",
+      "rank": 39,
+      "duration_s": 9.39,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.795,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "bol kuch kya bolu kuch bhi bolta ja acha tune woh daala hai are tu bol na bhai daai hi bolega",
+        "mlx-whisper": "What are you saying for saying something for him? Go ahead and say it. Okay, I'm going to say it. You can't say it. No, no. No. No, you'll only say it.",
+        "parakeet": "Ball coach. Coach bi bolta ya. Acha tu de ballala? Ratu ball na.",
+        "qwen3-asr": "बोल कुछ क्या बोलो कुछ भी बोलता जा अच्छा तूने वो डाला अरे तू बोल ना दहाई दहाई ही बोलेगा",
+        "qwen3-asr-0.6b": "बोल कुछ क्या बोलूँ कुछ भी बोलता जा अच्छा तूने होड़ आ गया है अरे तू बोलना हाय हाय ही बोलेगा"
+      }
+    },
+    {
+      "utt_id": "U0761",
+      "rank": 61,
+      "duration_s": 5.52,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.793,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Hato vispar local se ha matlab ye strodrig tailai main leke aa jaao",
+        "mlx-whisper": "हाँ तो विस्पर लोकल से बनाब यह ए श्टो टेक्ट एलाई में लेकर आजाओ",
+        "parakeet": "How the whisper local say uh.",
+        "qwen3-asr": "हाँ तो विस्पर लोकल से आ मतलब ये शोटेक्ट एलाइन में लेके आ जाओ।",
+        "qwen3-asr-0.6b": "हाँ तो विस्पर लोकल से मतलब ये astro deck telli में लेके आ जाओ"
+      }
+    },
+    {
+      "utt_id": "U0240",
+      "rank": 27,
+      "duration_s": 3.75,
+      "tags": "GUJARATI|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.789,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 1,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Kem cho su chale divas kevo gyo",
+        "mlx-whisper": "केम छो सू चाले दिवस के वो ग्यों सुन दिवस के वो ग्यों",
+        "parakeet": "",
+        "qwen3-asr": "क्यों छोटू चले दिवस के वो गियो",
+        "qwen3-asr-0.6b": "केम छों सो चाले दिवस के वो गियो सो"
+      }
+    },
+    {
+      "utt_id": "U0690",
+      "rank": 21,
+      "duration_s": 3.84,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.776,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Maine public bana di repository ko hugging face pe.",
+        "mlx-whisper": "I created a public repository in the green face",
+        "parakeet": "Public banadi repository face pay.",
+        "qwen3-asr": "मैंने पब्लिक बना दिया है रेपोजिटरी को हगिंग फेस पे।",
+        "qwen3-asr-0.6b": "मैंने public बना दिया repository को अगली phase पे"
+      }
+    },
+    {
+      "utt_id": "U0455",
+      "rank": 35,
+      "duration_s": 4.68,
+      "tags": "PROPNOUN|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.774,
+      "max_pairwise_divergence": 0.889,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Haarya Moklavida jan ma vat kari raki chato",
+        "mlx-whisper": "हां अर्या मुकलावी देजन मैं वाद करी राखी चाथ",
+        "parakeet": "Ha rea muklavi dajna mevat kari rakent.",
+        "qwen3-asr": "हाँ यार मुकलाबी दजना मैं बात करी रखी चल",
+        "qwen3-asr-0.6b": "हाँ यामुक्लावी दर्जन मैं बात करी राखी जा"
+      }
+    },
+    {
+      "utt_id": "U0445",
+      "rank": 5,
+      "duration_s": 13.29,
+      "tags": "LONG|NUMBER|SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.767,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "to uske jagah pe aisa custom design karwa sakte hai models aur 3d model jaisa aisa 3d blender mein banaya hua type mesh ke sath controllable jo thoda hile bhi",
+        "mlx-whisper": "This machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst machst",
+        "parakeet": "So we have custom design models or 3D model. This is a 3D vendor types and mesh control levels.",
+        "qwen3-asr": "तो उसके जगह पे ऐसा कस्टम डिजाइन करवा सकते हैं मॉडल्स और 3डी मॉडल जैसा वैसा 3डी वेंडर में बनाया हुआ टाइप्स मैश के साथ कंट्रोलेबल जो थोड़ा हिले भी",
+        "qwen3-asr-0.6b": "तो उसके जगह पे ऐसा custom design करवा सकते हैं models और 3d model जैसा जैसा 3d vendor में बनाया हुआ types mesh के साथ controllable जो थोड़ा हिले भी"
+      }
+    },
+    {
+      "utt_id": "U0576",
+      "rank": 30,
+      "duration_s": 2.46,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.767,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Hum build chalta gaya hai.",
+        "mlx-whisper": "Yes, the build is going on.",
+        "parakeet": "Uh build chalto gai.",
+        "qwen3-asr": "हाँ बिल्ड चल तो गया है।",
+        "qwen3-asr-0.6b": "हाँ build चलतो गया है"
+      }
+    },
+    {
+      "utt_id": "U0736",
+      "rank": 55,
+      "duration_s": 5.79,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.767,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "So loge hai rakha titliyon ki laaj bada di",
+        "mlx-whisper": "सूलों के है रहा है तितलियों की लाज बढ़ा दी",
+        "parakeet": "Solo getraje baladin.",
+        "qwen3-asr": "उन लोगे हर तितलियों की लाज बढ़ा दी",
+        "qwen3-asr-0.6b": "सोलोंगे हैं रगल दूंगे हैं तितलियों की लाज बढ़ा दी"
+      }
+    },
+    {
+      "utt_id": "U0766",
+      "rank": 12,
+      "duration_s": 3.3,
+      "tags": "DEVANAGARI|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.765,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "तो वो ये यूज करके उसको वापस रिट्रेन करूंगा",
+        "mlx-whisper": "Þú vahíu júz kirkja úrko ápas re-trein keregunga.",
+        "parakeet": "So Vahi used Kyrgyzko retrain Karunga.",
+        "qwen3-asr": "तो वही यूज़ करके उसको वापस रीट्रेन करूँगा।",
+        "qwen3-asr-0.6b": "तो वही यूज करके उसको वापस रीट्रेन करूंगा"
+      }
+    },
+    {
+      "utt_id": "U0799",
+      "rank": 64,
+      "duration_s": 2.73,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.761,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 1,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Mai ise check dot dmg bana dena",
+        "mlx-whisper": "इसे चेक .dmg बना देना",
+        "parakeet": "",
+        "qwen3-asr": "बाय इससे अच्छा एक .tmg बना देना।",
+        "qwen3-asr-0.6b": "भाई इसे अच्छा एक डॉट टीएमजी बना देना"
+      }
+    },
+    {
+      "utt_id": "U0749",
+      "rank": 67,
+      "duration_s": 2.13,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.76,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "ki main upload kaise karu",
+        "mlx-whisper": "کی میں اپلوڈ کیسے کروں",
+        "parakeet": "Keep upload.",
+        "qwen3-asr": "कि मैं अपलोड कैसे करूं?",
+        "qwen3-asr-0.6b": "कि मैं अपलोड कैसे करू"
+      }
+    },
+    {
+      "utt_id": "U0654",
+      "rank": 47,
+      "duration_s": 2.46,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.75,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "aur woh bahut achcha kaam kar raha hai",
+        "mlx-whisper": "اور وہ بہت اچھا کام کر رہا ہے",
+        "parakeet": "Or woop a chakan verra",
+        "qwen3-asr": "और वो बहुत अच्छा काम कर रहा है।",
+        "qwen3-asr-0.6b": "और वो बहुत अच्छा काम कर रहा है"
+      }
+    },
+    {
+      "utt_id": "U0737",
+      "rank": 56,
+      "duration_s": 2.88,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.75,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 1,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Toh kya abhi proper upstream mein hai kya?",
+        "mlx-whisper": "So what is the proper upstream?",
+        "parakeet": "",
+        "qwen3-asr": "तो क्या अभी प्रॉपर अपस्ट्रीम में है क्या?",
+        "qwen3-asr-0.6b": "तो क्या अभी proper upstream में है क्या"
+      }
+    },
+    {
+      "utt_id": "U0641",
+      "rank": 68,
+      "duration_s": 1.83,
+      "tags": "SHORT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.743,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 1,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Teesra ke. Aa khali ek aur",
+        "mlx-whisper": "खाली एक और होट",
+        "parakeet": "",
+        "qwen3-asr": "वहीं सकती है खाली एक और हॉट",
+        "qwen3-asr-0.6b": "बही सच ठीक है खाली एक और हॉट"
+      }
+    },
+    {
+      "utt_id": "U0675",
+      "rank": 36,
+      "duration_s": 4.65,
+      "tags": "PROPNOUN|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.741,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Kuch bhi. Sasrigal ji, ki haal chaal ne tade?",
+        "mlx-whisper": "पूछ भी सासरीकाल जी की हाल चालने तो अड़े",
+        "parakeet": "What should we? Sasri kalji kihal chalnet or day.",
+        "qwen3-asr": "कुछ भी सासरी काल जी की हाल चाल नहीं तो अड्डे",
+        "qwen3-asr-0.6b": "कुछ भी सशरीराल जी की हालचाल नहीं तो अट्ठे"
+      }
+    },
+    {
+      "utt_id": "U0673",
+      "rank": 33,
+      "duration_s": 9.78,
+      "tags": "ARTIFACT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.74,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "So abhi tak mere ko summarize karke kya kya push kiya like main dekh raha hu do do alag branches mein do alag pushes hain dono ko explain karo",
+        "mlx-whisper": "So for most of the most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most most",
+        "parakeet": "So we summarized push like branches explained.",
+        "qwen3-asr": "तो अभी तक मेरको समराइज करके क्या-क्या पुश किया, लाइक मैं देख रहा हूँ दो दो अलग ब्रांचेस में दो अलग पुशेज हैं, दोनों को एक्सप्लेन करो।",
+        "qwen3-asr-0.6b": "so अभी तक मेरे को summarize करके क्या क्या push किया like मैं देख रहा हूँ दो दो अलग ब्रांच्स में दो अलग push हैं दोनों को explain करो"
+      }
+    },
+    {
+      "utt_id": "U0666",
+      "rank": 17,
+      "duration_s": 9.87,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.726,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "I done manually kar dunga just tell me the path and have the astro app repository setup for github upload as well",
+        "mlx-whisper": "I will manually do this. Just tell me the path and have the Astro app repository set up for GitHub upload as well.",
+        "parakeet": "I don't manually just tell me the path and uh have the astro app repository set up for GitHub upload as well.",
+        "qwen3-asr": "हाँ तो मैं मैन्युअली कर दूँगा जस्ट टेल मी द पथ एंड हैव द एस्ट्रो एप रेपोजिटरी सेटअप फॉर कित्तब अपलोड अस वे",
+        "qwen3-asr-0.6b": "I'll do manually. I'll do manually. I'll do manually. I'll do manually. I'll do manually. I'll do manually. I'll do manually. I'll do manually. I'll do manually. I'll do manually. I'll do manually. I'll do manually. I'll do manually. I'll do manually."
+      }
+    },
+    {
+      "utt_id": "U0752",
+      "rank": 22,
+      "duration_s": 6.42,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.716,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "aur woh jo hai ki astro model cp lama cp se chal raha hai ya kuch toh",
+        "mlx-whisper": "اور یہ جو ہے کہ استرو موڈل لامہ سی پی پی سے چل رہا ہے کچھ تو",
+        "parakeet": "Or Astro Model CP Lama CPP se chal draya kuchto.",
+        "qwen3-asr": "और वो ये जो है कि एस्ट्रो मॉडल सीपी लामा सीपीपी से चल रहा है या कुछ तो",
+        "qwen3-asr-0.6b": "और ये जो है कि astro model lama cpp से चल रहा है कुछ तो"
+      }
+    },
+    {
+      "utt_id": "U0257",
+      "rank": 71,
+      "duration_s": 1.89,
+      "tags": "SHORT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.715,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Aur bhai kya haal hai",
+        "mlx-whisper": "Or bayi gəl halın.",
+        "parakeet": "Or by Kahalan.",
+        "qwen3-asr": "और भाई क्या हाल है?",
+        "qwen3-asr-0.6b": "और भाई क्या हाल है"
+      }
+    },
+    {
+      "utt_id": "U0658",
+      "rank": 50,
+      "duration_s": 3.48,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.705,
+      "max_pairwise_divergence": 0.875,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Uski toh details daal markdown file mein.",
+        "mlx-whisper": "उसकी तो रिटेल्स डाल मार्कडान फाइल में",
+        "parakeet": "Uskito details dal marked on file may.",
+        "qwen3-asr": "उसकी तो डिटेल्स डाल मार डॉन फ़ाइल में",
+        "qwen3-asr-0.6b": "उसकी तो details डाल मार्गण फ़ाइल में"
+      }
+    },
+    {
+      "utt_id": "U0443",
+      "rank": 1,
+      "duration_s": 8.28,
+      "tags": "ARTIFACT|GUJARATI|SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.701,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "to mirgo sab cheez ke alag alag components che hai llm ka alag tts ka alag s matlab asr ka alag",
+        "mlx-whisper": "So I have different components of everything. LLM, TTS, ASR.",
+        "parakeet": "So, we have a component. LLM ka lag TTS ka lag ASR ka lag.",
+        "qwen3-asr": "तो मेरको सब चीज के अलग-अलग कंपोनेंट्स चाहिए LLM का अलग TTS का अलग S मतलब ASR का अलग",
+        "qwen3-asr-0.6b": "तो मेरे को सब चीज़ के अलग अलग कंपोनेंट्स चाहिए L L M का अलग T T S का अलग S मतलब A S R का अलग"
+      }
+    },
+    {
+      "utt_id": "U0573",
+      "rank": 74,
+      "duration_s": 1.68,
+      "tags": "SHORT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.7,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "kar raha hai",
+        "mlx-whisper": "Karra hafenn.",
+        "parakeet": "Karaha",
+        "qwen3-asr": "कर रहा है।",
+        "qwen3-asr-0.6b": "कर रहा है"
+      }
+    },
+    {
+      "utt_id": "U0745",
+      "rank": 57,
+      "duration_s": 4.41,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.658,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 1,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Haan toh mereko batao kya karu toh usko aisa push karne ke liye radio",
+        "mlx-whisper": "हां तो मिरको बताओ क्या करूं तो उसको ऐसा पुश करने के लिए रेडियो",
+        "parakeet": "",
+        "qwen3-asr": "हाँ तो मेरे को बताओ क्या करूँ तो उसको ऐसा पुश करने के लिए रेडी हो",
+        "qwen3-asr-0.6b": "हाँ तो मेरे को बताओ क्या करूँ तो उसको ऐसा push करने के लिए ready हो"
+      }
+    },
+    {
+      "utt_id": "U0447",
+      "rank": 6,
+      "duration_s": 18.03,
+      "tags": "DEVANAGARI|LONG|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.638,
+      "max_pairwise_divergence": 0.923,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "तो लो इस विजन के लिए मैं वो माइक्रोसॉफ्ट कोपायलट वाला प्रेजेंटेशन याद कर रहा हूं जिसमें सत्य नडेला ने दिखाया था एक ऐसा एजेंट व्हिच इज चेंजिंग इनटू डिफरेंट एअवतार्स इन बिटवीन इन द मिडिल ऑफ द कन्वर्सेशन",
+        "mlx-whisper": "I am remembering a presentation of Microsoft Copilot in which Satya Nadella showed an agent which is changing into different avatars in between, in the middle of the conversation.",
+        "parakeet": "Microsoft co-pilot presentation. Just Satya Nadela, agent which is changing into different avatars in between in the middle of the conversation.",
+        "qwen3-asr": "मतलब इस विजन के लिए मैं वो माइक्रोसॉफ्ट कोपाइलेट वाला प्रेजेंटेशन याद कर रहा हूँ जिसमें सत्यनारायण ने दिखाया था एक ऐसा एजेंट विच इस चेंजिंग इनटू डिफरेंट टावटाइट्स इन बिटवीन इन द मिडल ऑफ़ द कंवर्सेशन",
+        "qwen3-asr-0.6b": "मतलब इस विजन के लिए मैं वो Microsoft Copilot वाला presentation याद कर रहा हूँ जिसमें सत्यनदेला ने दिखाया था एक ऐसा agent which is changing into different habitats in between in the middle of the conversation"
+      }
+    },
+    {
+      "utt_id": "U0776",
+      "rank": 26,
+      "duration_s": 2.58,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.636,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "aur kaun se branch se fetch karni hai woh bhi bata",
+        "mlx-whisper": "اور کونسے برانچ سے فیچ کرنی ہے وہ بھی بتا",
+        "parakeet": "Or concept branch se fetch karniya vo vi bata.",
+        "qwen3-asr": "और कौन से ब्रांच से फेच करनी है वो भी बता",
+        "qwen3-asr-0.6b": "और कौन से ब्रांच से fetch करनी है वो भी बता"
+      }
+    },
+    {
+      "utt_id": "U0667",
+      "rank": 18,
+      "duration_s": 3.99,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.632,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Apna readme likh do aur matlab repo bhi rename kar do.",
+        "mlx-whisper": "अपना रीड मी लिख दो और मनले ब्रेपो भी रीनों एम कर दो",
+        "parakeet": "Abna read me like.",
+        "qwen3-asr": "अपना रीड मी लिख दो और मतलब रैपो भी रीनो एम कर दो।",
+        "qwen3-asr-0.6b": "अपना read me लिख दो और मतलब repo भी rename कर दो"
+      }
+    },
+    {
+      "utt_id": "U0735",
+      "rank": 54,
+      "duration_s": 5.88,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.627,
+      "max_pairwise_divergence": 0.909,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Baat hai yeh meri umeedon ki khwahishon ki thandi hai barkhi",
+        "mlx-whisper": "बात है ये मेरी अंत्वा की, खवाहिशों की धंडी है वाकी",
+        "parakeet": "Bhatthahaya Meri Havaki, Kwahishoki Tandihavaki.",
+        "qwen3-asr": "बात है ये मेरी हवा की, ग्वाहिशों की ठंडी हवा की",
+        "qwen3-asr-0.6b": "बात है ये मेरी हवा की, कवाहिशों की ठंडी हवा की."
+      }
+    },
+    {
+      "utt_id": "U0779",
+      "rank": 63,
+      "duration_s": 7.47,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.623,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "to combined dmg bana de saath mein mila ke jahan pe mlx vlm bhi setup ho jae",
+        "mlx-whisper": "तो एक combined DMG बना दे, साथ में मिला के जहाँ पे MLX VLM भी setup हो जाए",
+        "parakeet": "So, the combined DMG MLX VLMB setup.",
+        "qwen3-asr": "तो एक कंबाइंड डीएमजी बना दे साथ में मिलाके जहाँ पे एमएलएक्स वीएलएम भी सेटअप हो जाए",
+        "qwen3-asr-0.6b": "तो एक combined D M G बना दे साथ में मिला के जहां पे M L X V L M B set up हो जाए"
+      }
+    },
+    {
+      "utt_id": "U0446",
+      "rank": 41,
+      "duration_s": 3.42,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.618,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Taisa interact karne mein bhi sahi lage kabse ka",
+        "mlx-whisper": "तो ऐसा इंटरेट करने में भी सही लगे कम से कम",
+        "parakeet": "So it's an internet karma maybe come.",
+        "qwen3-asr": "तो ऐसा इंटरेक्ट करने में भी सही लगे कम से कम",
+        "qwen3-asr-0.6b": "तो ऐसा इंटरनेट करने में भी सही लगे कम से कम"
+      }
+    },
+    {
+      "utt_id": "U0671",
+      "rank": 20,
+      "duration_s": 5.16,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.612,
+      "max_pairwise_divergence": 0.929,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Mujhe abhi dikh raha hai ki cloud code ke through maine git hub pe push kiya tha.",
+        "mlx-whisper": "मुझे अभी देख रहेगी cloud code के तुरू मैंने github पे push किया था",
+        "parakeet": "Muja bi the cragi claude code k through mana uh get up.",
+        "qwen3-asr": "मुझे अभी देख रहेगी क्लॉड कोड के थ्रू मैंने गिटहब पे पुश किया था",
+        "qwen3-asr-0.6b": "मुझे अभी देख रहा है कि Claude code के तरू मैंने गिटाब पर push किया था"
+      }
+    },
+    {
+      "utt_id": "U0754",
+      "rank": 11,
+      "duration_s": 10.68,
+      "tags": "LONG|SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.61,
+      "max_pairwise_divergence": 0.9,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "So vo already app mein daal diya na ki vo khud se resolve kar lega model fetch karne ke baad check karega what kind of uh binary eaters",
+        "mlx-whisper": "So, we already have to put it in the app so that we can resolve it. After the model fetching it, we will check what kind of binary it is.",
+        "parakeet": "So already appeal the resolve karlega model fetch check karega what kind of uh binary it is.",
+        "qwen3-asr": "तो वो already एप में डाल दिया ना कि वो खुद से रिज़ोल्व कर लेगा मॉडल फेच करने के बाद चेक करेगा व्हाट काइंड ऑफ बाइनरी इट इस",
+        "qwen3-asr-0.6b": "तो वो already app में डाल दिया ना कि वो खुद से resolve कर लेगा, model fetch करने के बाद check करेगा what kind of binary it is"
+      }
+    },
+    {
+      "utt_id": "U0817",
+      "rank": 65,
+      "duration_s": 3.51,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.61,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 1,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Achcha matlab automatically save toh ho hi jaata hai na",
+        "mlx-whisper": "अच्छा मतलब automatically save तो हो जाता है ना",
+        "parakeet": "",
+        "qwen3-asr": "अच्छा मतलब ऑटोमेटिकली सेव तो हो ही जाता है ना",
+        "qwen3-asr-0.6b": "अच्छा मतलब ऑटोमेटेकली सेव तो हो ही जाता है ना"
+      }
+    },
+    {
+      "utt_id": "U0650",
+      "rank": 46,
+      "duration_s": 7.95,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.603,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Aur haan open matlab yeh open click hi quiet karne ke liye properly woh settings wala page bhi khol le mere liye",
+        "mlx-whisper": "और हाँ open मलब यह open clicky quit करने के लिए properly वो settings वाला page भी खोल दे मेरे लिए",
+        "parakeet": "And open open click properly settings page.",
+        "qwen3-asr": "और हाँ ओपन मतलब ये ओपन क्लिक ही क्विट करने के लिए प्रॉपरली वो सेटिंग्स वाला पेज भी खोल दे मेरे लिए",
+        "qwen3-asr-0.6b": "और हाँ open मतलब ये open clicki quit करने के लिए properly वो settings वाला page भी खोल दे मेरे लिए"
+      }
+    },
+    {
+      "utt_id": "U0449",
+      "rank": 42,
+      "duration_s": 2.22,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.588,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "aur woh kaafi acha laga tha mere ko",
+        "mlx-whisper": "और वो काफी अच्छा लगाता में को",
+        "parakeet": "Or woke off your chalogatomico.",
+        "qwen3-asr": "और वो काफी अच्छा लगा था मेरे को।",
+        "qwen3-asr-0.6b": "और वो काफी अच्छा लगा था मेरे को"
+      }
+    },
+    {
+      "utt_id": "U0444",
+      "rank": 14,
+      "duration_s": 9.75,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.587,
+      "max_pairwise_divergence": 0.815,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "uske baad diffusion models se bhi kuch try karne wala ho jaise isme pets already installed aate hain ya designed aate hain from open pack i guess",
+        "mlx-whisper": "After that, we will try some of the Diffusion models like this, pets already installed or designed from open pets.",
+        "parakeet": "Usk diffusion models, pets already installed designed from open pets, I guess.",
+        "qwen3-asr": "उसके बाद diffusion models से भी कुछ try करने वाला हूँ जैसे इसमें packs already installed आते हैं या designed आते हैं from open packs I guess",
+        "qwen3-asr-0.6b": "उसके बाद diffusion models से भी कुछ try करने वालों जैसे इसमें pets already installed आते हैं या designed आते हैं from open pet choice"
+      }
+    },
+    {
+      "utt_id": "U0759",
+      "rank": 25,
+      "duration_s": 6.45,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.583,
+      "max_pairwise_divergence": 0.909,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "to kya woh carry over nahi hoga jab mera friend download karega from git hub and build karega kuch sa",
+        "mlx-whisper": "तो क्या वो केरियोवर नहीं होगा जब मेरा फ्रेंट डाउनलोग करेगा राम गिटब एंड बिल्ड करेगा कुछ से",
+        "parakeet": "So kyao carry over the friend download karega from GitHub and build karega quiz.",
+        "qwen3-asr": "तो क्या वो कह रही हो और नहीं होगा जब मेरा फ्रेंड डाउनलोड करेगा आह फ्रॉम गूगल टूब एंड बिल्ड करेगा कुछ",
+        "qwen3-asr-0.6b": "तो क्या वो carry over नहीं होगा जब मेरा friend download करेगा आर from github and build करेगा कुछ"
+      }
+    },
+    {
+      "utt_id": "U0764",
+      "rank": 62,
+      "duration_s": 4.38,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.58,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "aur uske baad transcript son my recordings are getting saved i guess",
+        "mlx-whisper": "और उसके बाद transcripts and my recordings are getting saved I guess",
+        "parakeet": "Oruskepa transcripts and my recordings are getting saved, I guess.",
+        "qwen3-asr": "और उसके बाद ट्रांसक्रिप्ट्स एंड माय रिकॉर्डिंग्स आर गेटिंग सेव्ड आई गेस",
+        "qwen3-asr-0.6b": "And after transcription, my recordings are getting saved I guess."
+      }
+    },
+    {
+      "utt_id": "U0781",
+      "rank": 13,
+      "duration_s": 11.01,
+      "tags": "LONG|SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.577,
+      "max_pairwise_divergence": 0.974,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "To itne time se mujhko kya keh raha hu sabse pehla wahi to bola ki tu fix kar dusre repo se fetch karke isme daal de ya isme server ka code daal de ye wali repository mein",
+        "mlx-whisper": "तो इतने टाइम से में जोगो क्या कह रहा हूँ सबसे पहला वही तो बोला कि तू fix कर दूसरे रेपो से fetch करके इसमें डाल दे या इसमें server का code डाल दे यह वाली repository में",
+        "parakeet": "So, this time we will go to the fixed repository fetching the floor.",
+        "qwen3-asr": "तो इतने टाइम से मैं जो को क्या कह रहा हूँ सबसे पहला वही तो बोला कि तू फिक्स कर दूसरे रेपो से फेच करके इसमें डाल दे या इसमें सर्वर का कोड डाल दे ये वाली रेपोसिटरी में",
+        "qwen3-asr-0.6b": "तो इतने टाइम से मैं जो को क्या कह रहा हूँ सबसे पहला वही तो बोला कि तू fix कर दूसरे repository fetch करके इसमें डाल दे या इसमें server का code डाल दे ये वाली repository में"
+      }
+    },
+    {
+      "utt_id": "U0758",
+      "rank": 24,
+      "duration_s": 6.48,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.577,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "aur maine agar same code hi likha hai mere like specifically for the astro model",
+        "mlx-whisper": "and I have written the same code specifically for the astro model",
+        "parakeet": "Or many other same code like specifically for the astro model.",
+        "qwen3-asr": "और मैंने अगर सेम कोड ही लिखा है मेरे लाइक स्पेसिफिकली फॉर द एस्ट्रो मॉडल",
+        "qwen3-asr-0.6b": "और मैंने अगर same code ही लिखा है मेरे like specifically for the astro model"
+      }
+    },
+    {
+      "utt_id": "U0440",
+      "rank": 2,
+      "duration_s": 13.92,
+      "tags": "ARTIFACT|LONG|SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.57,
+      "max_pairwise_divergence": 0.939,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "be able to try different models different architectures jaise alag alag TTS models alag alag kuch na kuch add karna hai beech mein jaise ek VAD custom VAD module dalna hai mereko",
+        "mlx-whisper": "be able to try different models, different architecture like TTS models, other things add in the background like a custom VAD module",
+        "parakeet": "Be able to try different models, different architectures. I say TTS models, add karna, just say VAD custom VAD module.",
+        "qwen3-asr": "बी एबल तू ट्राई डिफरेंट मॉडल्स, डिफरेंट आर्किटेक्चर, जैसे अलग-अलग TTS मॉडल, जल्लग-जल्लग कुछ ना कुछ ऐड करना है बीच में, जैसे एक VAD, कस्टम VAD मॉड्यूल डालना है मेरे को",
+        "qwen3-asr-0.6b": "be able to try different models different architectures जैसे अलग अलग TTS models अलग अलग कुछ ना कुछ add करना है बीच में जैसे एक VAD custom VAD module डालना है मेरे को"
+      }
+    },
+    {
+      "utt_id": "U0797",
+      "rank": 8,
+      "duration_s": 8.22,
+      "tags": "PROPNOUN|SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.565,
+      "max_pairwise_divergence": 0.952,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Abbe Xcord banana zaruri hai kya Xcord install kyun karna hai Tory se install ho raha hai na Rust backend",
+        "mlx-whisper": "अबे Xcode बनाना जरूरी है क्या Xcode इंस्टॉल क्यों करना है टॉरी से इंस्टॉल हो रहा है ना Rust backend",
+        "parakeet": "Okay, Xcode banana zaruri install install install Xcode install Quran install install Rust backend.",
+        "qwen3-asr": "अबे एक्सकोड बनाना जरूरी है क्या? एक्सकोड इंस्टॉल क्यों करना है? टॉरी से ही इंस्टॉल हो रहा है ना रस्ट बैकएंड",
+        "qwen3-asr-0.6b": "अबे Xcode बनाना ज़रूरी है क्या Xcode install क्यों करना? Tauri से install हो रहा है Rust backend"
+      }
+    },
+    {
+      "utt_id": "U0442",
+      "rank": 32,
+      "duration_s": 3.9,
+      "tags": "ARTIFACT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.564,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Toh ye abhi main redesign, redesign kar raha hu na open clicking",
+        "mlx-whisper": "यूगि अभी मैं रीडिसाइन कर रहा हूँ ना, open clicking",
+        "parakeet": "You can redesign redesign open clicking.",
+        "qwen3-asr": "क्योंकि अभी मैं रीडिजाइन रीडिजाइन कर रहा हूँ ना ओपन क्लिक ही",
+        "qwen3-asr-0.6b": "क्योंकि अभी मैं redesign redesign कर रहा हूँ ना open clicky"
+      }
+    },
+    {
+      "utt_id": "U0756",
+      "rank": 23,
+      "duration_s": 4.26,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.563,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "to normally astro kaun sa like dusre models ke liye kya karta",
+        "mlx-whisper": "तो normally astro कॉन सा दूसरे models के लिए क्या करते है",
+        "parakeet": "So normally Astro Consa like two models.",
+        "qwen3-asr": "तो नॉर्मली एस्ट्रो कौन सा लाइक दूसरे मॉडल्स के लिए क्या करता है?",
+        "qwen3-asr-0.6b": "तो normally astro कौन सा like दूसरे models के लिए क्या करता"
+      }
+    },
+    {
+      "utt_id": "U0657",
+      "rank": 16,
+      "duration_s": 7.53,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.56,
+      "max_pairwise_divergence": 0.963,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "by markdown file mein yeh toh mention kar ki abhi ka astro cli kaun sa backend se work kar raha hai aur properly work kar raha hai",
+        "mlx-whisper": "बाई मार्कडाउन फाइल में ये तो मेंचन कर कि अभी का एस्ट्रो क्लिकी कॉन से बैकेंड से वर्क कर रहा है और प्रॉपरली वर्क कर रहा है",
+        "parakeet": "By markdown file, this mention astroclick backends work or properly work.",
+        "qwen3-asr": "भाई मार्कडाउन फाइल में ये तो मेंशन कर कि अभी का एस्ट्रो क्लिकी कौन से बैकएंड से वर्क कर रहा है और प्रॉपरली वर्क कर रहा है।",
+        "qwen3-asr-0.6b": "पहले markdown file में ये तो mention कर कि अभी का astro क्लिक ही कौन से back end से work कर रहा है और properly work कर रहा है"
+      }
+    },
+    {
+      "utt_id": "U0454",
+      "rank": 43,
+      "duration_s": 4.41,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.536,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "So uske liye bhi aisa thoda abhi se decide kar loon wahi better rahega",
+        "mlx-whisper": "तो उसके लिए भी ऐसा थोड़ा अभी से डिसाइड कर लूँ वही बेटर रहेगा",
+        "parakeet": "So skills are decided, but I'm going to go to the same",
+        "qwen3-asr": "तो उसके लिए भी ऐसा थोड़ा अभी से डिसाइड कर लूँ वही बेटर रहेगा।",
+        "qwen3-asr-0.6b": "तो उसके लिए भी ऐसा थोड़ा अभी से decide कर लूँ वही better रहेगा"
+      }
+    },
+    {
+      "utt_id": "U0750",
+      "rank": 59,
+      "duration_s": 4.56,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.536,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Like maine already hugging face ka jo link hai woh public bana diya hai.",
+        "mlx-whisper": "लाइक मैंने अल्रेडी हगिंग फेस का जो लिंक है वो पब्लिक बना दिया है",
+        "parakeet": "Like my already hugging face.",
+        "qwen3-asr": "लाइक मैंने ऑलरेडी हगिंग फेस का जो लिंक है वो पब्लिक बना दिया है।",
+        "qwen3-asr-0.6b": "like मैंने already hugging face का जो link है वो public बना दिया है"
+      }
+    },
+    {
+      "utt_id": "U0786",
+      "rank": 7,
+      "duration_s": 4.11,
+      "tags": "PROPNOUN|SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.527,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Aur mere obsidian ke Astro MVP mein ek node add karo.",
+        "mlx-whisper": "और मेरे Obsidian के Astro MVP में एक Node आट करो",
+        "parakeet": "Or Obsidian Astro MVP make node ad kar.",
+        "qwen3-asr": "और मेरे ऑब्सिडियन के एस्ट्रो एमवीपी में एक नोड ऐड करो।",
+        "qwen3-asr-0.6b": "और मेरे 올्सीडियन के एस्ट्रो एमवीपी में एक नोड आट करो"
+      }
+    },
+    {
+      "utt_id": "U0757",
+      "rank": 60,
+      "duration_s": 3.66,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.527,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "aur maine mere on device mein kaise tackle kar liya woh",
+        "mlx-whisper": "और मैंने मेरे on device में कैसे tackle कर लिया हूँ",
+        "parakeet": "Or many on device tackle curly.",
+        "qwen3-asr": "और मैंने मेरे ऑन डिवाइस में कैसे टैकल कर लिया वो",
+        "qwen3-asr-0.6b": "और मैंने मेरे ऑन डिवाइस में कैसे टैकल कर लिया वो"
+      }
+    },
+    {
+      "utt_id": "U0778",
+      "rank": 3,
+      "duration_s": 6.0,
+      "tags": "ARTIFACT|SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.524,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 1,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Arre bhai to terko bol raha hu mere laptop mein to hai hi woh woh repo",
+        "mlx-whisper": "अरे भाई तो तेरे को बोल रहा हूँ मेरे लैपटॉप में तो है यह वो वो रेपो",
+        "parakeet": "",
+        "qwen3-asr": "अरे भाई तो तेरे को बोल रहा हूँ मेरे लैपटॉप में तो है ही वो वो रेपो",
+        "qwen3-asr-0.6b": "अरे भाई तो तेरे को बोल रहा हूँ मेरे लैपटॉप में तो है ही वो वो रैपो"
+      }
+    },
+    {
+      "utt_id": "U0655",
+      "rank": 48,
+      "duration_s": 4.2,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.52,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "like abhi bhi main uh dictate karke type kar raha hu",
+        "mlx-whisper": "लाइक अभी भी मैं डिक्टेट करके टाइप कर रहा हूँ",
+        "parakeet": "Like a BB ma uh dictate carriage type car wrong.",
+        "qwen3-asr": "लाइक अभी भी मैं डिकेट करके टाइप कर रहा हूँ",
+        "qwen3-asr-0.6b": "like अभी भी मैं डिक्टेड करके टाइप कर रहा हूँ"
+      }
+    },
+    {
+      "utt_id": "U0668",
+      "rank": 19,
+      "duration_s": 9.84,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.519,
+      "max_pairwise_divergence": 0.92,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Haan matlab mere ko pata hai already set up hai but okay to dusra branch create kar do baad mein port kar dunga to new repo",
+        "mlx-whisper": "हां मतलब मेरे को पता है अल्रेडी सेट अप है बट ओके तो दुसरा ब्रांच क्रियेट कर दो बाद मैं पोर्ट कर दूँगा तो न्यू रेपो",
+        "parakeet": "We have Mirko already set up, but Dusra branch create port to a new repo.",
+        "qwen3-asr": "हाँ मतलब मेरे को पता है ऑलरेडी सेटअप है बट ओके तो दूसरा ब्रांच क्रिएट कर दो बाद में पोर्ट कर दूंगा टू न्यू रिपोर्ट",
+        "qwen3-asr-0.6b": "हाँ मतलब मेरे को पता है already set up है but okay तो दूसरा branch create कर दो बाद में port कर दूँगा तो new repo"
+      }
+    },
+    {
+      "utt_id": "U0665",
+      "rank": 51,
+      "duration_s": 2.58,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.512,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Abhi kuch upload to nahi kiye hain na",
+        "mlx-whisper": "अभी कुछ अपलोड तो नहीं किया है ना",
+        "parakeet": "A big coach applied on a higiano.",
+        "qwen3-asr": "अभी कुछ अपलोड तो नहीं किया है ना?",
+        "qwen3-asr-0.6b": "अभी कुछ अपलोड तो नहीं किया है न?"
+      }
+    },
+    {
+      "utt_id": "U0574",
+      "rank": 15,
+      "duration_s": 3.69,
+      "tags": "SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.511,
+      "max_pairwise_divergence": 0.889,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "Dictation chal raha hai ASR pe auth laga do",
+        "mlx-whisper": "डिक्टेशन चल रहा है एसर पे ओध लगा दो",
+        "parakeet": "Dictation Chal Rae A. S.R. P. Ot Lagalo.",
+        "qwen3-asr": "डिक्टेशन चल रहा है एएसआर पे ऑथ लगा दो।",
+        "qwen3-asr-0.6b": "डिटेशन चल रहा है एएसआर पे ऑथ लगा दो"
+      }
+    },
+    {
+      "utt_id": "U0439",
+      "rank": 40,
+      "duration_s": 8.91,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.503,
+      "max_pairwise_divergence": 0.75,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "I went through the back end diagrams kyunki mainly mera task tha matlab mainly mera task hai for the test bed too",
+        "mlx-whisper": "I want both the back end diagrams because mainly my task was mainly my task for the test bed too",
+        "parakeet": "I want both the back-end diagrams. QG mainly mirror task tackles mainly mirror task for the test bit too.",
+        "qwen3-asr": "I won't both the backend diagrams क्योंकि मेनली मेरा टास्क था मतलब मेनली मेरा टास्क है फॉर द टेस्टबेड तू",
+        "qwen3-asr-0.6b": "I won't boot the backend diagrams क्योंकि mainly मेरा task था मतलब mainly मेरा task है for the testbed too"
+      }
+    },
+    {
+      "utt_id": "U0744",
+      "rank": 34,
+      "duration_s": 9.51,
+      "tags": "ARTIFACT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.502,
+      "max_pairwise_divergence": 0.972,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "So bhi kitna ho rak hai aur kitna mere is device pe hai I guess there are some findings files that I had copied from there to here can you figure out where do we stand",
+        "mlx-whisper": "So now how much is happening and how much is on this device? I guess there are some findings files that I had copied from there to here. Can you figure out where do we stand?",
+        "parakeet": "Tobi kitana hora ka or kitana mere is device pay. I guess there are some findings files that I had copied from there to here. Can you figure out where do we stand?",
+        "qwen3-asr": "तो अभी कितना हो रखा है और कितना मेरे इस डिवाइस पे आई गैस दे आर सम फाइंडिंग्स फाइल दैट आई हैड कॉपीड फ्रॉम देयर टू हियर कैन यू फिगर आउट वेर डू वी स्टैंड",
+        "qwen3-asr-0.6b": "तो अभी कितना हो रखा है और कितना मेरे इस डिवाइस पे I guess there are some findings files that I had copied from there to here can you figure out where do we stand"
+      }
+    },
+    {
+      "utt_id": "U0751",
+      "rank": 37,
+      "duration_s": 11.58,
+      "tags": "LONG|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.443,
+      "max_pairwise_divergence": 0.862,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "to bige tab pe push kar do and then i'll ask my friend to download it and see if it works on his macbook as well or not",
+        "mlx-whisper": "So push it on Github and then I'll ask my friend to download it and see if it works on his MacBook as well or not.",
+        "parakeet": "So be GitHub push perdo and then I'll ask my friend to download it and see if it works on his uh MacBook as well or not.",
+        "qwen3-asr": "तो अभी गिटहब पे पुश कर दो और देन आई आई एस मेरे फ्रेंड को डाउनलोड इट और सी इफ इट वर्क्स ऑन इस मैकबुक एस वेल और नॉट",
+        "qwen3-asr-0.6b": "So, I'll be GitHub, push it though, and then I'll ask my friend to download it and see if it works on his MacBook as well or not."
+      }
+    },
+    {
+      "utt_id": "U0219",
+      "rank": 69,
+      "duration_s": 1.95,
+      "tags": "SHORT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.42,
+      "max_pairwise_divergence": 0.6,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "aur the hugging face cash",
+        "mlx-whisper": "Or the hugging face cache.",
+        "parakeet": "Or the hugging face cache.",
+        "qwen3-asr": "और the hugging face case",
+        "qwen3-asr-0.6b": "Orda hugging face kesh."
+      }
+    },
+    {
+      "utt_id": "U0556",
+      "rank": 73,
+      "duration_s": 1.77,
+      "tags": "SHORT|SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.4,
+      "max_pairwise_divergence": 1.0,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "kar raha hu",
+        "mlx-whisper": "कर रहा हूँ",
+        "parakeet": "Karahu.",
+        "qwen3-asr": "कर रहा हूँ",
+        "qwen3-asr-0.6b": "कर रहा हूँ"
+      }
+    },
+    {
+      "utt_id": "U0656",
+      "rank": 49,
+      "duration_s": 3.84,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.31,
+      "max_pairwise_divergence": 0.7,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "aur ye properly english mein toh kar hi raha hai",
+        "mlx-whisper": "और ये प्रॉपरले इंग्लिश में तो कर ही रहा है",
+        "parakeet": "Or ye properly English method karhira hai.",
+        "qwen3-asr": "और ये properly English में तो कर ही रहा है।",
+        "qwen3-asr-0.6b": "और ये properly English में तो कर ही रहा है"
+      }
+    },
+    {
+      "utt_id": "U0748",
+      "rank": 58,
+      "duration_s": 3.75,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.25,
+      "max_pairwise_divergence": 0.625,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "will though aap bhi updated on it zone",
+        "mlx-whisper": "Will the app be updated on its own?",
+        "parakeet": "Will the app be updated on its own?",
+        "qwen3-asr": "Will the app be updated on its own?",
+        "qwen3-asr-0.6b": "Will the app be updated on its own?"
+      }
+    },
+    {
+      "utt_id": "U0791",
+      "rank": 4,
+      "duration_s": 9.36,
+      "tags": "ARTIFACT|SWITCH|TECH|TECH_IN_HI_FRAME",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.167,
+      "max_pairwise_divergence": 0.261,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "and then the model is asked to you know uh locate the buttons and each of the like matlab aisa ui render karta hai",
+        "mlx-whisper": "and then the model is asked to you know locate the buttons and each of the like I mean it's a UI render",
+        "parakeet": "And then the model is asked to, you know, uh locate the buttons and each of the like UI render karta.",
+        "qwen3-asr": "And then the model is asked to you know locate the buttons and each of the like मतलब वैसा UI render करता.",
+        "qwen3-asr-0.6b": "and then the model is asked to you know uh locate the buttons and each of the like मतलब ऐसा UI render करता"
+      }
+    },
+    {
+      "utt_id": "U0582",
+      "rank": 45,
+      "duration_s": 6.69,
+      "tags": "SWITCH",
+      "n_models": 5,
+      "mean_pairwise_divergence": 0.167,
+      "max_pairwise_divergence": 0.417,
+      "n_empty_outputs": 0,
+      "hypotheses": {
+        "gemma-e4b-4bit": "aur kaantaai just download clean better steam dot emulator",
+        "mlx-whisper": "or can't i just download a clean better steam dot emulator file",
+        "parakeet": "Or can't I just download a clean better steam dot emulator file?",
+        "qwen3-asr": "Or can't I just download a clean, better Steam dot emulator file?",
+        "qwen3-asr-0.6b": "Or can't I just download a clean better Steam dot emulator file."
+      }
+    }
+  ]
+}

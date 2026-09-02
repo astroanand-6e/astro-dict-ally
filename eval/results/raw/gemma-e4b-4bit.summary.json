@@ -1,0 +1,9 @@
+{
+  "adapter": "gemma-e4b-4bit",
+  "provider": "gemma-4-e4b-dec4bit",
+  "load_s": 4.650301125002443,
+  "peak_rss_mb": 6482.08384,
+  "n": 76,
+  "n_ok": 76,
+  "raw_path": "eval/results/raw/gemma-e4b-4bit.jsonl"
+}
