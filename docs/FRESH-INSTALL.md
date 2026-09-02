@@ -7,6 +7,13 @@ Written 2026-09-01 against `astro` at `9134f0d`, on macOS 26.6.2 (Darwin
 25.6.0). Everything marked **verified** was executed; everything else is read
 from source and named with a file and line so it can be re-checked.
 
+**Re-executed 2026-09-01 against `astro` at `d0fac4b` (T-030).** The code-switch
+path in §4 was run end to end from a throwaway clone, a fresh venv, an empty
+settings profile and an empty Hugging Face cache, and it transcribed
+code-switched audio correctly. The timings in §4 are measured from that run
+rather than estimated, and Step 3, Step 10 and the Appendix are corrected
+where the run disagreed with the audit.
+
 ---
 
 ## The two answers up front
@@ -108,7 +115,7 @@ clone — it only adds a Gatekeeper fight on top of it.
 |---|---|---|
 | App only, English dictation (Parakeet V3) | ~500 MB | ~500 MB |
 | Prebuilt `.app` + code-switch server | 40 MB app + 731 MB venv + 5.18 GB weights ≈ **5.95 GB** | ~6 GB + a repo checkout |
-| **Build from source + code-switch server (recommended)** | + CLT ~3 GB, Rust ~1.5 GB, node_modules 230 MB | **~19 GB peak**, of which 8 GB is `src-tauri/target` and can be deleted after |
+| **Build from source + code-switch server (recommended)** | + CLT ~3 GB, Rust ~1.5 GB, node_modules 230 MB | **~14 GB peak** (measured, T-030), of which 2.5 GB is `src-tauri/target` and can be deleted after. An earlier estimate here said 19 GB / 8 GB of target; the release-only build is smaller than that. |
 
 ---
 
@@ -396,6 +403,16 @@ export APPLE_SIGNING_IDENTITY="Apple Development: you@example.com (TEAMID)"
 
 ### Step 3 — clone
 
+> **Precondition, and it is currently unmet.** Verified by executing this
+> runbook (T-030): `origin/astro` on GitHub is **27 commits behind** local
+> `astro`. A clone taken today lands on `82365ee`, which does not contain
+> `scripts/build-macos.sh` or the `build:macos` package script (Step 5 has
+> nothing to run), the `jinja2` pin (Step 7 hits the §9.9 late-death
+> failure), `/config`'s `model` field (Step 10's provenance check comes back
+> without it), or `docs/` and `HANDOFF.md` at all. **Push `astro` before
+> sending anyone this document.** Until then the only working route is a clone
+> from a machine that already has the branch.
+
 ```bash
 git clone -b astro https://github.com/astroanand-6e/astro-dict-ally.git
 cd astro-dict-ally
@@ -409,6 +426,17 @@ git rev-parse --abbrev-ref HEAD && ls server/asr/serve_http.py
 
 Expected: `astro`, and the path echoed back. If HEAD says `main`, you have
 upstream Handy (1 commit), not Astro — re-clone with `-b astro`.
+
+Then check you got a clone recent enough to follow the rest of this document.
+Branch name alone does not tell you that:
+
+```bash
+ls scripts/build-macos.sh && grep -c jinja2 server/requirements.txt
+```
+
+Expected: the path echoed back, and `1`. A missing `build-macos.sh` or a `0`
+means you have a stale `astro` — see the note above. The clone itself is quick
+(measured: **~3 s**, 14 MB of history); it is not where the time goes.
 
 ### Step 4 — frontend deps and the VAD blob
 
@@ -437,9 +465,21 @@ bun run build:macos
 (If cmake complains: `CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run build:macos`.)
 
 Expected: `Signing identity: Apple Development: …` early on, then a long Rust
-build (first build is 15–40 min and lands ~8 GB in `src-tauri/target`), ending
-with a bundle path. A warning about `FoundationModels` / Apple Intelligence
-stubs is expected with CLT-only and is fine.
+build, ending with a bundle path. A warning about `FoundationModels` / Apple
+Intelligence stubs is expected with CLT-only and is fine, and so is
+`Warn skipping app notarization, no APPLE_ID & APPLE_PASSWORD …` — this route
+deliberately does not notarize (§2).
+
+**Measured (T-030): 4 minutes, and 2.5 GB in `src-tauri/target`.** An earlier
+draft said 15–40 min and ~8 GB. Read the measured figure as a floor: the machine
+it was taken on already had `~/.cargo/registry` populated, so it excludes crate
+downloads, and a machine that has never built a Rust project pays those on top.
+Budget the higher number, and be pleasantly surprised rather than the reverse.
+
+You get two bundles, not one: `bundle/macos/Astro.app` and a signed
+`bundle/dmg/Astro_0.0.1_aarch64.dmg`. Install from the `.app` — see §2 for why
+the `.dmg` is the worse choice on a second machine (a downloaded or AirDropped
+`.dmg` arrives quarantined; a locally built `.app` never is).
 
 **Verify:**
 
@@ -453,6 +493,20 @@ codesign -dv --verbose=2 \
 Expected: `Astro`; `Identifier=com.anand.astro`; and an `Authority=Apple
 Development: …` line. If you see `Signature=adhoc`, Step 2 did not take —
 go back, do not install this bundle.
+
+Verified (T-030) — the actual output of that second command:
+
+```
+Identifier=com.anand.astro
+Authority=Apple Development: … (…)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+```
+
+Three `Authority` lines, a real leaf certificate, and no `adhoc` anywhere —
+from a clone where nothing exported `APPLE_SIGNING_IDENTITY` by hand.
+`build-macos.sh` found the identity in the keychain itself, which is the whole
+point of using it over `bun run tauri build`.
 
 ### Step 6 — install, grant permissions, get English dictation working
 
@@ -561,11 +615,24 @@ curl -s -H "x-wispr-token: $(cat ~/Library/Application\ Support/com.anand.astro/
   http://127.0.0.1:8766/config
 ```
 
-Expected, from the in-repo server:
+Expected, from the in-repo server — this is the measured response, byte for
+byte (T-030):
 
 ```json
-{"backend":"gemma-e4b-4bit","mode":"off","model":"/Users/…/.cache/huggingface/…/astro-code-switch-0.5_7.9B/snapshots/…"}
+{"backend":"gemma-e4b-4bit","mode":"off","model":"astroanand/astro-code-switch-0.5_7.9B"}
 ```
+
+`model` is the **Hugging Face repo id**, not a path into your cache. An earlier
+draft of this document showed a `~/.cache/huggingface/…/snapshots/…` path and
+that was wrong: `serve_http.py` captures `MODEL_ID` *before* calling
+`adapter.load()`, precisely because `load()` rewrites `model_repo` to a
+snapshot directory, and a cache directory identifies a checkout on one machine
+rather than a model. So a repo id here is the check passing, not failing.
+
+A **path** in this field means the server was pointed at unpublished local
+weights — `ASTRO_CODESWITCH_LOCAL_DIR` is set. Unset it; the path names the dev
+machine's own quantization and exists on no other Mac (`docs/PROVENANCE.md`
+§2).
 
 `/health` succeeding proves only that *something* holds port 8766 — any
 webserver passes it. `/config` succeeding proves it is **Astro's** server,
@@ -587,6 +654,45 @@ sqlite3 ~/Library/Application\ Support/com.anand.astro/history.db \
 Expected: `backend` = `http-asr/gemma-e4b-4bit`, `model` = a real model id (the
 in-repo server reports one; see `docs/PROVENANCE.md`). Both `NULL` means you are
 talking to an older server, not this repo's.
+
+### Measured wall-clock — what this actually costs
+
+Executed end to end on 2026-09-01 (M-series Mac, ~50 Mbit effective to Hugging
+Face, warm pip cache). These are measured, not estimated:
+
+| Step | Wall clock | Notes |
+|---|---|---|
+| 3 — clone | **3 s** | 14 MB of history. Negligible. |
+| 4 — `bun install` + VAD blob | **<5 s** | Bun's global cache was already warm, so this is a floor, not a typical number. Expect a minute or two on a machine that has never run `bun install`. The blob is 1.8 MB. |
+| 5 — `bun run build:macos` | **238 s (4 min)** | Release bundle, and it produced the `.app` *and* a signed `.dmg`. `src-tauri/target` came out **2.5 GB**, not the 8 GB estimated above. Caveat, and it matters: `~/.cargo/registry` was already populated (640 MB) on this machine, so crate *downloads* are not in this number. No `sccache` or shared `CARGO_TARGET_DIR` was in play — the object code really was compiled into this clone's empty `target`. |
+| 7 — `server/setup.sh` | **39 s** | Warm pip cache. Cold, budget a few minutes: it pulls ~732 MB of wheels (mlx, transformers, torch-free but still large). Resulting `server/.venv` measured **732 MB**. |
+| 9 — first server start, including the weights download | **866 s (14 min 26 s)** | 9 small files in the first ~20 s, then a single 5.1 GB safetensors blob at ~6 MB/s. Startup then completes in seconds. |
+| 10–11 — first transcription | **0.9 s** | 13.9 s clip. A second clip (8.3 s) took 0.6 s. Model is already warm; nothing reloads per request. |
+
+**Clone → working code-switch transcription: about 16 minutes**, and ~15 of
+those are one 5.1 GB download you cannot avoid or parallelise.
+
+**Clone → installed, signed `.app` with English dictation: about 10 minutes**
+(4 min build + the 456 MB Parakeet V3 download + granting permissions).
+
+**Clone → everything, both paths, start to finish: about 25 minutes** on a fast
+link. Worth knowing: Steps 4–5 and Step 9 are independent, so if you are in a
+hurry you can start the build and then kick off the weights download in a second
+terminal rather than waiting for one before the other.
+
+Two things that are *not* on the critical path, despite looking like they are:
+
+- The venv. 39 s warm, minutes cold — either way it is noise next to the
+  download, so there is no value in trying to skip it.
+- The 9 small config/tokenizer files. They finish before you have finished
+  reading the log line that announced them.
+
+Two honest caveats on the number above:
+
+- A slower link scales the 14 minutes linearly and nothing else. On a 10 Mbit
+  connection this is an hour and a half, all of it Step 9.
+- Second and subsequent machines on the same account do **not** get to reuse
+  anything: the Hugging Face cache is per-machine. There is no warm path.
 
 ---
 
@@ -612,14 +718,16 @@ talking to an older server, not this repo's.
 | **Build fails at codesign** | `APPLE_SIGNING_IDENTITY` names a certificate this keychain does not hold. | `unset APPLE_SIGNING_IDENTITY` and re-run `bun run build:macos` so it auto-detects; or export the exact string from `security find-identity -v -p codesigning`. |
 | **Build fails in cmake** | Known upstream policy-version issue. | `CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run build:macos`. |
 | **Build fails linking ONNX Runtime on an Intel Mac** | No prebuilt ORT for x86_64 macOS. | `brew install onnxruntime`; `build-macos.sh` picks it up automatically (`:78-85`), or set `ORT_LIB_LOCATION` / `ORT_PREFER_DYNAMIC_LINK=1` by hand. |
+| **Port 8766 is already held by `…/miniconda3/envs/wispr/bin/python -m uvicorn wispr.asr.serve_http:app`** | Not a mistake and not a stale process — that is `wispr-local`, the separate project whose server the *shipped* app currently talks to (`docs/PROVENANCE.md`). On a machine that has both, this repo's server and that one want the same port. | Nothing to fix on a fresh machine, which has no `wispr-local`. On a machine that does: leave it alone and give this repo's server another port rather than killing a running service. Astro will not adopt it anyway — its token differs, so `/config` returns 401 and `ensure_running` refuses (`:311`), which is the check working. |
+| **`curl` to the server fails with "Immediate connect fail … Operation not permitted"** | Not the server. Something is denying the *client* a loopback connection — a sandbox, a network-extension content filter, or a corporate endpoint agent. Distinguishable from a dead server: a dead server gives "connection refused", this gives "operation not permitted" and reports 000 rather than an HTTP status. | Check with `lsof -nP -iTCP:8766 -sTCP:LISTEN` — if something is listening, the port is fine and the restriction is on the caller. |
 | **First code-switch load appears to hang for many minutes** | Not a hang — the 5.18 GB download runs inside the Python process before the server can answer `/health` at all. `ensure_running` detects `huggingface_hub`'s progress output and extends its patience to 30 min (`:370-395`). | `tail -f /tmp/wispr_asr_server.log`. If you see progress bars, wait. |
 
 ---
 
 ## Appendix — documentation defects found while writing this
 
-Reported, not fixed (this card is documentation-only, and two of these touch
-files other cards own).
+Defects 1–3 were reported by the T-026 audit and **fixed in T-031** (README.md).
+They are kept here as the record of what was wrong, not as open items.
 
 1. **`README.md:83` tells you to build with `bun run tauri build`** — the exact
    command BUILD.md §5 and HANDOFF §9.5 say to never run on macOS, because it
@@ -636,7 +744,26 @@ files other cards own).
    the **ASR server** only; every in-process engine is ONNX/GGML and BUILD.md
    documents a working Intel build path. The accurate statement is "Apple
    Silicon required for the code-switch model".
-4. **No code defect found in the fresh-install defaults.** The relative
+4. **Fixed in T-031.** All three of the above now read correctly in README.md:
+   the build command is `bun run build:macos`, the Gatekeeper flow is System
+   Settings → Privacy & Security → Open Anyway, and Apple Silicon is scoped to
+   the code-switch model. README's troubleshooting table carried stale copies of
+   the first two; those were corrected in the same pass.
+
+5. **Found while executing this runbook (T-030), and still open: `origin/astro`
+   is 27 commits behind local `astro`.** This is the one defect that stops a
+   collaborator cold, because every other instruction here assumes a clone that
+   has `scripts/build-macos.sh`, the `jinja2` pin and `/config`'s `model`
+   field, and today's clone has none of them. Only the integrator can fix it.
+   See the note on Step 3.
+
+6. **Step 10's expected `/config` output was wrong** — it showed a local
+   snapshot path where the server actually returns the Hugging Face repo id.
+   Corrected in place. A reader following the old text would have read a healthy
+   server as a misconfigured one, and gone looking for a variable that was never
+   set.
+
+7. **No code defect found in the fresh-install defaults.** The relative
    autostart command (`settings.rs:565`) and the empty cwd (`:583`) are both
    correct and correctly documented; the §9.1 `current_dir("")` bug is really
    fixed. The residual sharp edge is a UX one — 90 seconds of spinner before an
