@@ -10,6 +10,8 @@ touches the microphone.
 | [`test_score.py`](test_score.py) | fixture tests with hand-counted error totals |
 | [`requirements.txt`](requirements.txt) | one optional pin; the core is stdlib-only |
 | [`fixtures/`](fixtures/) | format examples and test inputs — **not** the eval set |
+| [`RECORDING.md`](RECORDING.md) | how to record the READ-ALOUD eval set (T-028) — the one command, and how to redo a single utterance |
+| [`readaloud/`](readaloud/) | the read-aloud recording harness + parser + tag derivation + `manifest.jsonl` → eval-set converter |
 
 ```bash
 python3 -m unittest discover -s eval          # 30 tests, no dependencies
@@ -40,8 +42,15 @@ against all produce a plausible-looking number rather than an error:
 
 ## Not done yet
 
-There is **no eval set** — §4 of `Hinglish Dictation MVP.md` calls for ~80–120
-hand-recorded, twice-hand-transcribed utterances and they have not been
-recorded. And the E1 self-agreement gate has not been run. This harness makes
-both *measurable*; it does not make either of them done. No WER number should
-be published from here until they are.
+There is still **no recorded eval set** — the harness that makes one
+measurable exists on two paths now:
+
+- **Read-aloud** (`RECORDING.md`, `readaloud/`) — reference text already
+  exists, exempt from Gate E1, just needs a human to sit down and record 71
+  utterances. Not yet recorded.
+- **Dictation** (`e1/`) — needs the paraphrased corpus recorded *and* the E1
+  self-agreement gate (twice-hand-transcribed, ≥6h apart) passed. Blocked on
+  the human.
+
+This harness makes both *measurable*; it does not make either of them done.
+No WER number should be published from here until at least one is.
