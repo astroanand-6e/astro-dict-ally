@@ -212,8 +212,46 @@ finding: **`gh auth refresh -h github.com` is now itself a blocking interactive
 step** (Phase 0), separate from the original `gh auth login` bullet — the token
 that was once valid has since expired/invalidated.
 
+## T-043 — Route reconciliation: `clicky_client.rs` vs. `CompanionHTTPServer.swift`
+
+Read against the Swift source directly this pass (not just this doc's Phase 1.3
+summary): `~/Github_project_portfolio/clicky-astro/leanring-buddy/CompanionHTTPServer.swift`
+(587 lines, `NWListener`, `.loopback`-only, port from `CompanionHTTPServerPort`
+Info.plist key, default `5555`) against
+`src-tauri/src/managers/clicky_client.rs` (208 lines) and the `clicky_*` fields
+in `src-tauri/src/settings.rs`.
+
+**Verdict: the two sides already agree on every route the Rust side actually calls.** No auth on either side (loopback-only, `127.0.0.1`, no token/header checked by the Swift router). No Rust fix was needed; this section is docs-only.
+
+| Route | Method | Swift handler | Request body | Response body | Rust caller | Agreement |
+|---|---|---|---|---|---|---|
+| `/health` | GET | `route():224` → literal 200 | none | `{"status":"ok"}` | `ClickyClient::health_check` (`clicky_client.rs:60`) — GETs, only checks `error_for_status()`, ignores body | **AGREE** — Rust doesn't need the body shape since it only checks the status code |
+| `/state` | GET | `handleStateRequest` (`:260`) | none | `{"voiceState","hasAccessibilityPermission","hasScreenRecordingPermission","hasMicrophonePermission","hasScreenContentPermission"}` (all top-level, no nesting) | `ClickyClient::fetch_state` (`clicky_client.rs:85`) → deserializes into `ClickyState` with `#[serde(rename_all = "camelCase")]` and matching field names | **AGREE** — every JSON key the Swift side sends has a matching Rust field; serde matches by name, so the two sides' differing field *order* (Swift: voice/access/recording/mic/content; Rust struct: voice/access/recording/content/mic) is irrelevant |
+| `/permissions/request` | POST | `handlePermissionRequest` (`:371`) | none | `{"requested":true,"hasScreenContentPermission":…,"hint":"…"}` | `ClickyClient::request_permissions` (`clicky_client.rs:107`) — POSTs, only checks `error_for_status()`, ignores body | **AGREE** |
+| `/capture` | GET (`?cursorOnly=true` optional) | `handleCaptureRequest` (`:285`) | none | `{"captures":[{"label","isCursorScreen","screenshotWidthInPixels","screenshotHeightInPixels","imageBase64Jpeg"}]}` | **not called from Rust** | **N/A — not a mismatch.** No Rust method targets `/capture` at all; nothing to reconcile because nothing exists to disagree. Wiring this is the pre-existing open item ("wire the loop") already tracked in Phase 2 item 5 above, not a route-name/shape bug. |
+| `/ask` | POST | `handleAskRequest` (`:320`), body `{"prompt":"..."}` | `{"prompt":"..."}` | `{"text":"...","durationSeconds":…}` | **not called from Rust** | **N/A — not a mismatch**, same reasoning as `/capture` |
+| `/point` | POST | `handlePointRequest` (`:390`), body `{"x","y","label","screen"}` | `{"x":n,"y":n,"label":"...","screen":n}` | `{"status":"ok"}` | **not called from Rust** | **N/A — not a mismatch**, same reasoning |
+| `/config` | GET / POST | `handleGetConfigRequest`/`handlePostConfigRequest` (`:425`, `:445`) | POST: `{"provider"?,"localPresetId"?,"apiKey"?}` | `{"provider","localPresetId","availablePresets","hasStoredApiKey"}` | **not called from Rust** — `clicky_orchestrator` setting is local-only/descriptive (per settings.rs comment, `settings.rs:455-458`) | **N/A — not a mismatch**, intentional per existing code comment, not a gap this card addresses |
+| Port | — | `CompanionHTTPServer.swift:62` — Info.plist `CompanionHTTPServerPort`, default `5555` | — | — | `settings.rs:622-624` — `default_clicky_base_url() = "http://127.0.0.1:5555"` | **AGREE** — already `5555` on both sides, not `5757` as the original plan assumed |
+
+**Why no Rust changes were made:** every route `clicky_client.rs` actually
+calls (`/health`, `/state`, `/permissions/request`) already matches the Swift
+server's method, path, request shape, and response shape exactly, including
+the port. The three routes Rust doesn't call yet (`/ask`, `/capture`,
+`/point`) aren't disagreements to fix — they're unimplemented callers, which
+is the pre-existing "wire the loop" gap this doc's Phase 2 item 5 and the
+"Open questions" section already flag as open, separate work. Adding new
+Rust methods to call them would be new functionality, not a reconciliation
+fix, and is out of this card's scope.
+
+`cargo check` (from `src-tauri/`, with the repo's existing
+`HANDY_FORCE_AI_STUB=1` escape hatch — this machine's Xcode/SDK Swift version
+mismatch makes the real `apple_intelligence.swift` bridge fail to compile
+regardless of this card's changes, unrelated to Clicky) passes clean, 5
+pre-existing warnings only, no errors.
+
 ## Open questions for god (not decided by this worker)
 
 1. **Fork choice**: is `openclicky` meant to eventually replace `clicky-astro` as the Swift codebase this integration builds from, or are they intentionally separate lineages? This changes which ~2,000+ lines of dead input-stack code are worth deleting and where.
-2. **Route-name drift**: should Astro's `clicky_client.rs` (already written) be reconciled against Clicky's actual routes (`/ask`, `/capture`, `/point`, port `5555`) — worth a quick check that the two sides already agree, since both were apparently built independently of this plan's exact route names.
+2. **Route-name drift**: ~~should Astro's `clicky_client.rs` (already written) be reconciled against Clicky's actual routes~~ — **RESOLVED by T-043** (see the "Route reconciliation" section above): the two sides already agree on every route Rust actually calls (`/health`, `/state`, `/permissions/request`, port `5555`); no Rust fix was needed. `/ask`, `/capture`, `/point` remain unwired from the Rust side — that's the "wire the loop" gap in Phase 2 item 5, not a route mismatch.
 3. **SSE `/events` + `ClickyStateEvent`**: genuinely unbuilt on both sides; confirm this is still wanted before someone starts it, since the poll-based `GET /state` path may already be sufficient in practice.
