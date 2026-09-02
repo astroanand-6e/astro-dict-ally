@@ -1,5 +1,6 @@
 use crate::audio_toolkit::{apply_custom_words, filter_transcription_output};
 use crate::managers::audio::AudioRecordingManager;
+use crate::managers::history::TranscriptionProvenance;
 use crate::managers::model::{EngineType, ModelManager};
 use crate::settings::{
     get_settings, AppSettings, ModelUnloadTimeout, OrtAcceleratorSetting,
@@ -269,6 +270,15 @@ pub struct TranscriptionManager {
     /// `is_model_loaded()` consults this so the model still reports "loaded"
     /// while the worker holds it.
     active_engine_lease: Arc<AtomicU64>,
+    /// What produced the most recent transcription, captured at the moment the
+    /// engine ran. Read by the caller that writes the history row, so the row
+    /// records the engine/model/language actually in force for *that* audio
+    /// rather than whatever is selected by the time it is saved.
+    ///
+    /// Reset to `None` at the start of every run, so a run that never reaches
+    /// an engine (empty audio, no model loaded) cannot leave the previous
+    /// run's provenance behind to be attributed to it.
+    last_provenance: Arc<Mutex<Option<TranscriptionProvenance>>>,
 }
 
 impl TranscriptionManager {
@@ -278,6 +288,7 @@ impl TranscriptionManager {
             model_manager,
             app_handle: app_handle.clone(),
             current_model_id: Arc::new(Mutex::new(None)),
+            last_provenance: Arc::new(Mutex::new(None)),
             last_activity: Arc::new(AtomicU64::new(Self::now_ms())),
             shutdown_signal: Arc::new(AtomicBool::new(false)),
             watcher_handle: Arc::new(Mutex::new(None)),
@@ -787,6 +798,96 @@ impl TranscriptionManager {
         }
     }
 
+    /// Provenance of the most recent transcription — see [`last_provenance`].
+    ///
+    /// Returns `None` when nothing has been transcribed since the last reset,
+    /// which is written to the history row as three NULLs.
+    ///
+    /// [`last_provenance`]: TranscriptionManager::last_provenance
+    pub fn last_provenance(&self) -> Option<TranscriptionProvenance> {
+        self.last_provenance.lock().ok().and_then(|p| p.clone())
+    }
+
+    fn clear_provenance(&self) {
+        if let Ok(mut slot) = self.last_provenance.lock() {
+            *slot = None;
+        }
+    }
+
+    /// Snapshots what is about to run (or has just run) into `last_provenance`.
+    ///
+    /// `active_model` is the model id the engine was actually loaded with, and
+    /// `language` the resolved language — both are already computed by the
+    /// caller for its own purposes, so this adds no extra settings reads.
+    fn record_provenance(&self, active_model: &str, language: &str) {
+        let guard = self.lock_engine();
+        let engine = guard.as_ref();
+        self.record_provenance_for(engine, active_model, language);
+    }
+
+    /// As [`Self::record_provenance`], for callers that already hold the engine
+    /// outside the mutex — the streaming worker leases it, so looking it up
+    /// again would find `None` and lose the backend.
+    fn record_provenance_for(
+        &self,
+        engine: Option<&LoadedEngine>,
+        active_model: &str,
+        language: &str,
+    ) {
+        let (backend, model) = match engine {
+            Some(LoadedEngine::TranscribeCpp(session)) => (
+                Some(format!("transcribe-cpp/{}", session.model().backend())),
+                Some(active_model.to_string()),
+            ),
+            Some(LoadedEngine::Parakeet(_)) => {
+                (Some("parakeet".to_string()), Some(active_model.to_string()))
+            }
+            Some(LoadedEngine::Moonshine(_)) => (
+                Some("moonshine".to_string()),
+                Some(active_model.to_string()),
+            ),
+            Some(LoadedEngine::MoonshineStreaming(_)) => (
+                Some("moonshine-streaming".to_string()),
+                Some(active_model.to_string()),
+            ),
+            Some(LoadedEngine::SenseVoice(_)) => (
+                Some("sensevoice".to_string()),
+                Some(active_model.to_string()),
+            ),
+            Some(LoadedEngine::GigaAM(_)) => {
+                (Some("gigaam".to_string()), Some(active_model.to_string()))
+            }
+            Some(LoadedEngine::Canary(_)) => {
+                (Some("canary".to_string()), Some(active_model.to_string()))
+            }
+            Some(LoadedEngine::Cohere(_)) => {
+                (Some("cohere".to_string()), Some(active_model.to_string()))
+            }
+            // The one engine whose model Astro does not know: the weights live
+            // in a separate local server process. Take both the adapter name
+            // and the model id from what that server reports about itself; a
+            // server that names no model leaves `model` NULL rather than
+            // inheriting `active_model`, which for this engine is the settings
+            // entry id (`astro-codeswitch-http`), not a model.
+            Some(LoadedEngine::HttpAsr(client)) => match client.server_config() {
+                Some(config) => (
+                    Some(format!("http-asr/{}", config.backend)),
+                    config.model.filter(|m| !m.trim().is_empty()),
+                ),
+                None => (Some("http-asr".to_string()), None),
+            },
+            None => (None, None),
+        };
+
+        if let Ok(mut slot) = self.last_provenance.lock() {
+            *slot = Some(TranscriptionProvenance {
+                model,
+                backend,
+                language: Some(language.to_string()),
+            });
+        }
+    }
+
     /// Whether a live streaming run is currently in flight.
     pub fn is_streaming(&self) -> bool {
         self.stream_active.load(Ordering::Acquire)
@@ -939,6 +1040,11 @@ impl TranscriptionManager {
             target_language: run_plan.target_language,
             ..Default::default()
         };
+
+        // Attribute the streaming run now, while this worker still owns the
+        // engine. `finalize_stream` runs after the lease is released, so asking
+        // then would see an empty slot and record an unknown backend.
+        self.record_provenance_for(Some(&engine), &model_id, &effective_language);
 
         // Run the stream on the held session. The Stream borrows the session
         // (and thus the engine) for its lifetime, so the feed/finalize loop
@@ -1150,6 +1256,11 @@ impl TranscriptionManager {
             ));
         }
 
+        // A new run owns its own provenance from here on: drop the previous
+        // run's so a path that returns before an engine ever runs cannot leave
+        // a stale attribution to be written against this recording.
+        self.clear_provenance();
+
         // Update last activity timestamp
         self.touch_activity();
 
@@ -1202,6 +1313,11 @@ impl TranscriptionManager {
                 settings.selected_language, validated_language, active_model
             );
         }
+
+        // Recorded before the engine is taken out of the mutex below, and from
+        // the model that is actually loaded rather than the persisted
+        // selection, so the history row describes this run.
+        self.record_provenance(&active_model, &validated_language);
 
         // Whether the loaded transcribe-cpp model advertises
         // Feature::InitialPrompt. Informational (logged below); the whisper

@@ -91,6 +91,10 @@ static AGENT_STORE_MIGRATIONS: &[M] = &[
 pub(crate) fn build_migrations() -> Migrations<'static> {
     let mut all: Vec<M> = super::history::MIGRATIONS.to_vec();
     all.extend(AGENT_STORE_MIGRATIONS.to_vec());
+    // Appended last, not merged into `history::MIGRATIONS`: existing databases
+    // have already recorded indices up to this point, so anything new has to
+    // land at the tail to run at all. See `history::LATE_MIGRATIONS`.
+    all.extend(super::history::LATE_MIGRATIONS.to_vec());
     Migrations::new(all)
 }
 
@@ -799,6 +803,57 @@ mod tests {
         build_migrations()
             .to_latest(&mut conn)
             .expect("shared list must no-op on an already-migrated database");
+    }
+
+    /// The provenance columns are appended at the tail of the combined list,
+    /// which is the only position that runs on a database that already has the
+    /// agent tables — i.e. every existing install. Folding them into
+    /// `history::MIGRATIONS` instead would renumber the agent-store entries
+    /// onto indices already recorded as applied, and the `ALTER`s would be
+    /// skipped in silence.
+    ///
+    /// Also pins the promise made to the ~631 clips recorded before this
+    /// migration: they survive it untouched, with NULL provenance rather than
+    /// a back-filled guess.
+    #[test]
+    fn provenance_columns_reach_an_already_migrated_database() {
+        // An install as it stood before this change: history + agent_store,
+        // with a transcription already recorded.
+        let mut conn = Connection::open_in_memory().expect("open in-memory db");
+        let mut pre_tail: Vec<M> = crate::managers::history::MIGRATIONS.to_vec();
+        pre_tail.extend(AGENT_STORE_MIGRATIONS.to_vec());
+        Migrations::new(pre_tail)
+            .to_latest(&mut conn)
+            .expect("pre-provenance migrations apply");
+        conn.execute(
+            "INSERT INTO transcription_history (file_name, timestamp, saved, title, transcription_text)
+             VALUES ('handy-1.wav', 1, 0, 'Recording 1', 'an old clip')",
+            [],
+        )
+        .expect("insert a pre-migration row");
+
+        // Upgrading to the current list must actually add the columns.
+        build_migrations()
+            .to_latest(&mut conn)
+            .expect("provenance migration applies to an advanced database");
+
+        let (text, model, backend, language): (
+            String,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+        ) = conn
+            .query_row(
+                "SELECT transcription_text, model, backend, language FROM transcription_history",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            )
+            .expect("the pre-migration row is still readable, with the new columns");
+
+        assert_eq!(text, "an old clip", "existing rows must not be rewritten");
+        assert_eq!(model, None, "an unattributable row must stay NULL");
+        assert_eq!(backend, None, "an unattributable row must stay NULL");
+        assert_eq!(language, None, "an unattributable row must stay NULL");
     }
 
     #[test]

@@ -99,6 +99,14 @@ app = FastAPI()
 adapter = make_adapter(BACKEND)
 normalizer = ScriptNormalizer(mode=MODE) if MODE != "off" else None
 
+# The concrete model this process will decode with, read *before* `load()`:
+# afterwards `model_repo` is rewritten to a local snapshot path, which
+# identifies a cache directory rather than a model. Captured here so
+# `/config` can report a model id the client stores against every
+# transcription — provenance has to come from the process that actually holds
+# the weights, not from a string hardcoded in the Rust client.
+MODEL_ID = getattr(adapter, "model_repo", None) or None
+
 
 @app.on_event("startup")
 def _load() -> None:
@@ -115,8 +123,13 @@ def health() -> dict:
 
 @app.get("/config")
 def config(_: None = Depends(authorize)) -> dict:
-    """Backend/mode, for a client that has already authenticated."""
-    return {"backend": BACKEND, "mode": MODE}
+    """Backend/mode/model, for a client that has already authenticated.
+
+    `model` is what Astro records as the provenance of each transcription. It
+    is `null` rather than a guess when the adapter does not name a model, and
+    older servers omit the key entirely — the client treats both as "unknown".
+    """
+    return {"backend": BACKEND, "mode": MODE, "model": MODEL_ID}
 
 
 @app.post("/transcribe")
