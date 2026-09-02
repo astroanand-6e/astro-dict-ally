@@ -1,0 +1,522 @@
+[
+  {
+    "id": "cs_hi_en_001",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_002",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_003",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_004",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_005",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_006",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_007",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_008",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_hi_en_009",
+    "lang_set": "hi-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_010",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_hi_en_011",
+    "lang_set": "hi-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_012",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_hi_en_013",
+    "lang_set": "hi-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_014",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_hi_en_015",
+    "lang_set": "hi-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_016",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_hi_en_017",
+    "lang_set": "hi-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_018",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_hi_en_019",
+    "lang_set": "hi-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_020",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_hi_en_021",
+    "lang_set": "hi-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_en_022",
+    "lang_set": "hi-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_gu_en_001",
+    "lang_set": "gu-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_en_002",
+    "lang_set": "gu-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_en_003",
+    "lang_set": "gu-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_en_004",
+    "lang_set": "gu-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_en_005",
+    "lang_set": "gu-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_en_006",
+    "lang_set": "gu-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_en_007",
+    "lang_set": "gu-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_gu_en_008",
+    "lang_set": "gu-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_en_009",
+    "lang_set": "gu-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_gu_en_010",
+    "lang_set": "gu-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_en_011",
+    "lang_set": "gu-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_gu_en_012",
+    "lang_set": "gu-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_en_013",
+    "lang_set": "gu-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_gu_en_014",
+    "lang_set": "gu-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_en_015",
+    "lang_set": "gu-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_mix_001",
+    "lang_set": "hi-gu-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_mix_002",
+    "lang_set": "hi-gu-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_mix_003",
+    "lang_set": "hi-gu-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_mix_004",
+    "lang_set": "hi-gu-en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_mix_005",
+    "lang_set": "hi-gu-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_mix_006",
+    "lang_set": "hi-gu-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_mix_007",
+    "lang_set": "hi-gu-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_mix_008",
+    "lang_set": "hi-gu-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_mix_009",
+    "lang_set": "hi-gu-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_mix_010",
+    "lang_set": "hi-gu-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_mix_011",
+    "lang_set": "hi-gu-en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_mix_012",
+    "lang_set": "hi-gu-en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_hi_001",
+    "lang_set": "hi",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_002",
+    "lang_set": "hi",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_003",
+    "lang_set": "hi",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_004",
+    "lang_set": "hi",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_hi_005",
+    "lang_set": "hi",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_hi_006",
+    "lang_set": "hi",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_gu_001",
+    "lang_set": "gu",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_002",
+    "lang_set": "gu",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_003",
+    "lang_set": "gu",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_004",
+    "lang_set": "gu",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_gu_005",
+    "lang_set": "gu",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_gu_006",
+    "lang_set": "gu",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_en_001",
+    "lang_set": "en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_en_002",
+    "lang_set": "en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_en_003",
+    "lang_set": "en",
+    "speakers": [
+      "anand",
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_en_004",
+    "lang_set": "en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_en_005",
+    "lang_set": "en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_en_006",
+    "lang_set": "en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_en_007",
+    "lang_set": "en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_en_008",
+    "lang_set": "en",
+    "speakers": [
+      "rishi"
+    ]
+  },
+  {
+    "id": "cs_en_009",
+    "lang_set": "en",
+    "speakers": [
+      "anand"
+    ]
+  },
+  {
+    "id": "cs_en_010",
+    "lang_set": "en",
+    "speakers": [
+      "rishi"
+    ]
+  }
+]
