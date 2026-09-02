@@ -183,6 +183,7 @@
     "extractingMultiple": "Extracting {{count}} models...",
     "extractingGeneric": "Extracting...",
     "downloading": "Downloading {{percentage}}%",
+    "downloadingIndeterminate": "Downloading...",
     "downloadingMultiple": "Downloading {{count}} models...",
     "modelReady": "Model Ready",
     "loading": "Loading {{modelName}}...",

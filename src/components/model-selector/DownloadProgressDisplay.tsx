@@ -6,6 +6,7 @@ interface DownloadProgress {
   downloaded: number;
   total: number;
   percentage: number;
+  indeterminate?: boolean;
 }
 
 interface DownloadStats {
@@ -37,6 +38,7 @@ const DownloadProgressDisplay: React.FC<DownloadProgressDisplayProps> = ({
       id: progress.model_id,
       percentage: progress.percentage,
       speed: stats?.speed,
+      indeterminate: progress.indeterminate,
     };
   });
 

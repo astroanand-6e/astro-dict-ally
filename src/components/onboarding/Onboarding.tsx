@@ -38,7 +38,15 @@ const Onboarding: React.FC<OnboardingProps> = ({ onModelSelected }) => {
   // Streaming (multilingual). Everything else hides behind "Show all".
   const { downloadable, topPicks, otherRecommended, rest } = useMemo(() => {
     const downloadable = models.filter(
-      (m: ModelInfo) => !m.is_downloaded && !isLegacySource(m),
+      (m: ModelInfo) =>
+        !m.is_downloaded &&
+        !isLegacySource(m) &&
+        // HTTP ASR backends (e.g. Astro Code-Switch) need a checkout path
+        // (Settings → Models → Server directory) before their autostart
+        // command can resolve on an installed .app. Onboarding has no UI for
+        // that, so it stays a Settings-only download — same as before this
+        // model's is_downloaded started reflecting real disk state (T-036).
+        m.engine_type !== "HttpAsr",
     );
     const recommended = downloadable.filter((m: ModelInfo) => m.is_recommended);
     // `models` arrives in editorial rank order (the backend sorts by rank_of,
