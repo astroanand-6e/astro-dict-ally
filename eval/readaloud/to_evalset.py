@@ -18,6 +18,15 @@ rather than guesses wherever that derivation can't be trusted:
 This script never fixes, completes, or guesses a reference or a tag; a row it
 can't validate is reported (id + reason) and left out, exactly like
 `eval/e1/to_evalset.py --allow-partial` leaves out an unfilled block.
+
+T-037 two-speaker split: a "core" utterance is recorded once per speaker
+(same prompt `id`, different `speaker`), so `id` alone is no longer unique
+in the manifest. A row's `utt_id` is `f"{id}::{speaker}"` whenever the row
+carries a `speaker` field, and plain `id` when it doesn't (older
+single-speaker manifests, and every existing test fixture here, have no
+`speaker` field — this keeps them scoring exactly as before). Duplicate
+detection follows the same rule: two rows collide only if both `id` AND
+`speaker` match.
 """
 
 from __future__ import annotations
@@ -53,10 +62,13 @@ def build(rows: list[dict]) -> tuple[list[dict], list[str]]:
         if not uid:
             problems.append("row with no id")
             continue
-        if uid in seen:
-            problems.append(f"{uid}: duplicate id")
+        speaker = r.get("speaker")
+        utt_id = f"{uid}::{speaker}" if speaker else uid
+        dedup_key = (uid, speaker)
+        if dedup_key in seen:
+            problems.append(f"{utt_id}: duplicate id")
             continue
-        seen.add(uid)
+        seen.add(dedup_key)
 
         reference = r.get("reference")
         if not reference:
@@ -74,7 +86,7 @@ def build(rows: list[dict]) -> tuple[list[dict], list[str]]:
             )
             continue
 
-        out.append({"utt_id": uid, "reference": reference, "tags": tags})
+        out.append({"utt_id": utt_id, "reference": reference, "tags": tags})
 
     return out, problems
 
