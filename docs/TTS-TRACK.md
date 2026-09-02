@@ -220,28 +220,47 @@ fails, swapping `CompanionTTSProvider.local`'s `makeClient` target to IndicF5
 
 ## The Speechify-style browser extension — what it would share
 
-The user has a separate ambition: a Speechify-style browser extension that
-reads web page text aloud. Flagging only the overlap with this track, not
-designing the extension itself:
+**Correction found while double-checking sources:** this is not a future
+ambition — it already exists and is installable, at
+`~/Github_project_portfolio/read-aloud/` ("Read Aloud (local)", MV3 Chrome
+extension). Its own README status table: system voices and **Kokoro-82M**
+are both done end-to-end, with article extraction, a registry-driven model
+picker, and seam-aware audio stitching between chunks. It runs entirely
+client-side (Transformers.js / ONNX in an offscreen document, chosen
+specifically because MV3 service workers can't hold a persistent
+`AudioContext` or WebGPU context). Flagging only the overlap with T-040, not
+re-designing the extension:
 
-- **Shares the engine choice and the segmentation wrapper.** Whatever
-  `LocalTTSClient` becomes for Clicky is the same code a browser-extension
-  companion process would call — web page text is at least as likely to be
-  code-switched (a Hindi news site with English proper nouns and headlines)
-  as anything Clicky's companion says back to the user.
+- **Shares the engine choice, if Kokoro is ever revisited for it.** It
+  currently uses Kokoro, which this doc's comparison table rules out for
+  Clicky because Kokoro has no Hindi/Gujarati and no voice cloning — and
+  `read-aloud`'s own model registry (`src/engines/registry.js`) confirms this
+  independently: its `languages` field for the Kokoro entry is English-only
+  (`en-us`/`en-gb`) today. So there is **no current code-switch overlap** —
+  read-aloud doesn't need Hindi/Gujarati/English mixing the way Clicky does,
+  since it's reading whatever a web page already is (usually single-language
+  per page). If the user later wants it to read Hindi/Gujarati pages, the
+  same engine bake-off in this doc applies, but that's a separate spike.
+- **The registry pattern is worth borrowing for `LocalTTSClient` internals.**
+  `read-aloud`'s `ModelEntry` shape — id, adapter, `bytes`, `license`,
+  `languages`, `streaming`, honest `ttfa` (time-to-first-audio) class — is a
+  clean precedent for how `LocalTTSClient.swift` should expose engine
+  metadata if Clicky ever needs to pick between more than one local engine
+  at runtime, rather than baking a single choice into `CompanionTTSProvider`.
+  Not required for T-040's scope, but worth keeping in mind if `.local`
+  grows more than one backend later.
 - **Does not share the protocol seam's Info.plist mechanism** — a browser
-  extension has no app bundle to read `CompanionTTSProvider` from; it would
-  need its own settings surface (extension options page or a native
-  messaging host's config file). The *shape* of the protocol
-  (`speakText`/`isPlaying`/`stopPlayback`) still transfers directly if the
-  extension talks to the same local sidecar process over the same IPC
-  Clicky already uses (`CompanionHTTPServer.swift`'s pattern), rather than
-  re-embedding the model a second time.
-- **Does not share** anything about voice *cloning* — a read-aloud extension
-  wants a good default reading voice per language, not the user's own cloned
-  voice, so the "keep one cloned voice consistent across a script switch"
+  extension has no app bundle to read `CompanionTTSProvider` from; it has its
+  own storage (`chrome.storage`) for its picker state already. The *shape* of
+  `speakText`/`isPlaying`/`stopPlayback` doesn't need to transfer either,
+  since the extension is JS/WASM-based, not a Swift app talking to
+  `CompanionManager` — these are two separate codebases with no shared
+  runtime today.
+- **Does not share** anything about voice *cloning* — `read-aloud` wants a
+  good default reading voice per language, not the user's own cloned voice,
+  so the "keep one cloned voice consistent across a script switch"
   requirement driving this doc's recommendation is specific to Clicky's
-  companion persona and doesn't transfer as a requirement to the extension.
+  companion persona and doesn't apply to `read-aloud`.
 
-This is a note for future scoping, not a design — no further work on the
-extension was done here, per this task's boundaries.
+No changes were made to the `read-aloud` repo — this section is a note for
+future scoping, per this task's boundaries.
