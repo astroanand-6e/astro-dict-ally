@@ -1,0 +1,30 @@
+# The scorer's CORE IS STDLIB-ONLY and this file is not needed to run it:
+#
+#     python3 eval/score.py --eval-set … --hyp … --model-id …
+#     python3 -m unittest discover -s eval
+#
+# both work on a bare python3. That is deliberate. A published WER number is
+# only reproducible if a stranger can re-run it, and every dependency is one
+# more way that fails months from now — which is exactly the failure
+# server/requirements.txt's jinja2 comment documents (installs cleanly, dies
+# later, and the error names the symptom rather than the cause). WER is a
+# Levenshtein alignment; it is not worth a dependency, so `jiwer` is
+# deliberately NOT here.
+#
+# You need the one pin below ONLY if a hypothesis file contains Devanagari or
+# Gujarati text. NORMALISATION.md D1 scores in Roman space, so such a
+# hypothesis must be folded first, and D2 requires that the fold go through the
+# SHIPPED normaliser (server/asr/script_normalizer.py) rather than a second
+# implementation — two romanisers that disagree would put the harness and the
+# product in different orthographies, which is the exact defect §4 says makes
+# WER meaningless. That module needs indic-transliteration.
+#
+# Without it, score.py RAISES on Indic input rather than scoring it unfolded.
+# Unfolded Devanagari against a Roman reference reports ~100% WER, which reads
+# as a model failure instead of a missing install.
+#
+# Pinned to the same version as server/requirements.txt on purpose: a different
+# transliteration version is a different normalisation policy, and a silent
+# policy shift is precisely what NORMALISATION_POLICY_VERSION exists to catch.
+# Bump both together, or not at all.
+indic-transliteration==2.3.82
