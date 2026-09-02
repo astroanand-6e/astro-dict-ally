@@ -1,0 +1,9 @@
+{
+  "adapter": "mlx-whisper",
+  "provider": "mlx-whisper-large-v3-turbo",
+  "load_s": 1.2740567080036271,
+  "peak_rss_mb": 1930.11712,
+  "n": 76,
+  "n_ok": 76,
+  "raw_path": "eval/results/raw/mlx-whisper.jsonl"
+}

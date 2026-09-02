@@ -1,0 +1,9 @@
+{
+  "adapter": "qwen3-asr-0.6b",
+  "provider": "qwen3-asr-0.6b",
+  "load_s": 2.4761942910117796,
+  "peak_rss_mb": 1652.359168,
+  "n": 76,
+  "n_ok": 76,
+  "raw_path": "eval/results/raw/qwen3-asr-0.6b.jsonl"
+}
