@@ -1,0 +1,632 @@
+utt_id,file_name,day,duration_s,hypothesis_text,class,tags,rank,why,n_tokens,desi_strong,desi_hits,wpm,duplicate_of_earlier
+U0443,handy-1787107862.wav,2026-08-18,8.28,to mirgo sab cheez ke alag alag components che hai llm ka alag tts ka alag s matlab asr ka alag,probable_code_switched,ARTIFACT|GUJARATI|SWITCH|TECH|TECH_IN_HI_FRAME,1,Gujlish; English tech term in Hindi frame; dictation artifact (repeat/filler/self-correction),21,2,"hai,matlab",152.2,0
+U0440,handy-1787107829.wav,2026-08-18,13.92,be able to try different models different architectures jaise alag alag TTS models alag alag kuch na kuch add karna hai beech mein jaise ek VAD custom VAD module dalna hai mereko,probable_code_switched,ARTIFACT|LONG|SWITCH|TECH|TECH_IN_HI_FRAME,2,intra-sentential code-switch; English tech term in Hindi frame; dictation artifact (repeat/filler/self-correction); long multi-clause,32,6,"hai,jaise,karna,mein",137.9,0
+U0778,handy-1788117982.wav,2026-08-30,6.0,Arre bhai to terko bol raha hu mere laptop mein to hai hi woh woh repo,probable_code_switched,ARTIFACT|SWITCH|TECH|TECH_IN_HI_FRAME,3,intra-sentential code-switch; English tech term in Hindi frame; dictation artifact (repeat/filler/self-correction),16,8,"bol,hai,hu,mein,mere,raha,woh",160.0,0
+U0791,handy-1788118524.wav,2026-08-30,9.36,and then the model is asked to you know locate the buttons and each of the like matlab aisa ui render karta hai,probable_code_switched,ARTIFACT|SWITCH|TECH|TECH_IN_HI_FRAME,4,intra-sentential code-switch; English tech term in Hindi frame; dictation artifact (repeat/filler/self-correction),23,3,"hai,karta,matlab",147.4,0
+U0445,handy-1787107902.wav,2026-08-18,13.29,to uske jagah pe aisa custom design karwa sakte hai models aur 3d model jaisa aisa 3d blender mein banaya hua type mesh ke sath controllable jo thoda hile bhi,probable_code_switched,LONG|NUMBER|SWITCH|TECH|TECH_IN_HI_FRAME,5,intra-sentential code-switch; English tech term in Hindi frame; numbers; long multi-clause,30,9,"aur,banaya,bhi,hai,jaisa,mein,sakte,thoda",135.4,0
+U0447,handy-1787107941.wav,2026-08-18,18.03,तो लो इस विजन के लिए मैं वो माइक्रोसॉफ्ट कोपायलट वाला प्रेजेंटेशन याद कर रहा हूं जिसमें सत्य नडेला ने दिखाया था एक ऐसा एजेंट व्हिच इज चेंजिंग इनटू डिफरेंट एअवतार्स इन बिटवीन इन द मिडिल ऑफ द कन्वर्सेशन,devanagari,DEVANAGARI|LONG|SWITCH,6,Devanagari output (script-convention probe); intra-sentential code-switch; long multi-clause,39,0,,129.8,0
+U0786,handy-1788118457.wav,2026-08-30,4.11,Aur mere obsidian ke Astro MVP mein ek node add karo.,probable_code_switched,PROPNOUN|SWITCH|TECH|TECH_IN_HI_FRAME,7,intra-sentential code-switch; English tech term in Hindi frame; proper nouns,11,4,"aur,karo,mein,mere",160.6,0
+U0797,handy-1788120240.wav,2026-08-30,8.22,Abbe Xcord banana zaruri hai kya Xcord install kyun karna hai Tory se install ho raha hai na Rust backend,probable_code_switched,PROPNOUN|SWITCH|TECH|TECH_IN_HI_FRAME,8,intra-sentential code-switch; English tech term in Hindi frame; proper nouns,20,8,"banana,hai,karna,kya,kyun,raha",146.0,0
+U0239,handy-1786657508.wav,2026-08-13,1.25,Kem chho chho,probable_code_switched,ARTIFACT|GUJARATI|SHORT|SWITCH,9,Gujlish; dictation artifact (repeat/filler/self-correction); short command/query register,3,3,"chho,kem",144.0,0
+U0242,handy-1786657539.wav,2026-08-13,4.47,bhai tane Gujarati samaj pada ja to Gujarati mein respond kar no thodu.,probable_code_switched,GUJARATI|PROPNOUN|SWITCH,10,Gujlish; proper nouns,13,3,"kar,mein,samaj",174.5,0
+U0754,handy-1788117249.wav,2026-08-30,10.68,So vo already app mein daal diya na ki vo khud se resolve kar lega model fetch karne ke baad check karega what kind of binary eaters,probable_code_switched,LONG|SWITCH|TECH|TECH_IN_HI_FRAME,11,intra-sentential code-switch; English tech term in Hindi frame; long multi-clause,27,5,"diya,kar,mein,vo",151.7,0
+U0766,handy-1788117555.wav,2026-08-30,3.3,तो वो ये यूज करके उसको वापस रिट्रेन करूंगा,devanagari,DEVANAGARI|SWITCH,12,Devanagari output (script-convention probe); intra-sentential code-switch,9,0,,163.6,0
+U0781,handy-1788118020.wav,2026-08-30,11.01,To itne time se mujhko kya keh raha hu sabse pehla wahi to bola ki tu fix kar dusre repo se fetch karke isme daal de ya isme server ka code daal de ye wali repository mein,probable_code_switched,LONG|SWITCH|TECH|TECH_IN_HI_FRAME,13,intra-sentential code-switch; English tech term in Hindi frame; long multi-clause,37,9,"bola,hu,kar,karke,kya,mein,raha,wali",201.6,0
+U0444,handy-1787107880.wav,2026-08-18,9.75,uske baad diffusion models se bhi kuch try karne wala ho jaise isme pets already installed aate hain ya designed aate hain from open pack i guess,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,14,intra-sentential code-switch; English tech term in Hindi frame,27,7,"bhi,hain,jaise,uske,wala,ya",166.2,0
+U0574,handy-1787579166.wav,2026-08-24,3.69,Dictation chal raha hai ASR pe auth laga do,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,15,intra-sentential code-switch; English tech term in Hindi frame,9,2,"hai,raha",146.3,0
+U0657,handy-1787927765.wav,2026-08-28,7.53,by markdown file mein yeh toh mention kar ki abhi ka astro cli kaun sa backend se work kar raha hai aur properly work kar raha hai,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,16,intra-sentential code-switch; English tech term in Hindi frame,27,13,"abhi,aur,hai,kar,kaun,mein,raha,toh",215.1,0
+U0666,handy-1787931853.wav,2026-08-28,9.87,I done manually kar dunga just tell me the path and have the astro app repository setup for github upload as well,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,17,intra-sentential code-switch; English tech term in Hindi frame,22,1,kar,133.7,0
+U0667,handy-1787932280.wav,2026-08-28,3.99,Apna readme likh do aur matlab repo bhi rename kar do.,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,18,intra-sentential code-switch; English tech term in Hindi frame,11,5,"apna,aur,bhi,kar,matlab",165.4,0
+U0668,handy-1787932298.wav,2026-08-28,9.84,Haan matlab mere ko pata hai already set up hai but okay to dusra branch create kar do baad mein port kar dunga to new repo,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,19,intra-sentential code-switch; English tech term in Hindi frame,26,9,"haan,hai,kar,ko,matlab,mein,mere",158.5,0
+U0671,handy-1787933227.wav,2026-08-28,5.16,Mujhe abhi dikh raha hai ki cloud code ke through maine git hub pe push kiya tha.,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,20,intra-sentential code-switch; English tech term in Hindi frame,17,7,"abhi,hai,kiya,maine,mujhe,raha,tha",197.7,0
+U0690,handy-1787972891.wav,2026-08-28,3.84,Maine public bana di repository ko hugging face pe.,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,21,intra-sentential code-switch; English tech term in Hindi frame,9,2,"ko,maine",140.6,0
+U0752,handy-1788117233.wav,2026-08-30,6.42,aur woh jo hai ki astro model cp lama cp se chal raha hai ya kuch toh,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,22,intra-sentential code-switch; English tech term in Hindi frame,17,7,"aur,hai,raha,toh,woh,ya",158.9,0
+U0756,handy-1788117404.wav,2026-08-30,4.26,to normally astro kaun sa like dusre models ke liye kya karta,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,23,intra-sentential code-switch; English tech term in Hindi frame,12,4,"karta,kaun,kya,liye",169.0,0
+U0758,handy-1788117417.wav,2026-08-30,6.48,aur maine agar same code hi likha hai mere like specifically for the astro model,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,24,intra-sentential code-switch; English tech term in Hindi frame,15,4,"aur,hai,maine,mere",138.9,0
+U0759,handy-1788117425.wav,2026-08-30,6.45,to kya woh carry over nahi hoga jab mera friend download karega from git hub and build karega kuch sa,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,25,intra-sentential code-switch; English tech term in Hindi frame,20,5,"hoga,kya,mera,nahi,woh",186.0,0
+U0776,handy-1788117914.wav,2026-08-30,2.58,aur kaun se branch se fetch karni hai woh bhi bata,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,26,intra-sentential code-switch; English tech term in Hindi frame,11,5,"aur,bhi,hai,kaun,woh",255.8,0
+U0240,handy-1786657515.wav,2026-08-13,3.75,Kem cho su chale divas kevo gyo,probable_code_switched,GUJARATI|SWITCH,27,Gujlish,7,5,"cho,divas,gyo,kem,su",112.0,0
+U0261,handy-1786812584.wav,2026-08-15,3.84,Saaru kevay aanu paratha jammano ajhe,probable_code_switched,GUJARATI|SWITCH,28,Gujlish,6,2,"jammano,kevay",93.8,0
+U0642,handy-1787864867.wav,2026-08-27,3.39,Hai kaka shukro cho kem cho majama,probable_code_switched,GUJARATI|SWITCH,29,Gujlish,7,5,"cho,hai,kem,majama",123.9,0
+U0576,handy-1787767344.wav,2026-08-26,2.46,Hum build chalta gaya hai.,probable_code_switched,SWITCH|TECH|TECH_IN_HI_FRAME,30,intra-sentential code-switch; English tech term in Hindi frame,5,2,"gaya,hai",122.0,0
+U0238,handy-1786657501.wav,2026-08-13,1.86,"Hello, kem cho?",probable_code_switched,GUJARATI|SHORT|SWITCH,31,Gujlish; short command/query register,3,2,"cho,kem",96.8,0
+U0442,handy-1787107844.wav,2026-08-18,3.9,"Toh ye abhi main redesign, redesign kar raha hu na open clicking",probable_code_switched,ARTIFACT|SWITCH,32,intra-sentential code-switch; dictation artifact (repeat/filler/self-correction),12,5,"abhi,hu,kar,raha,toh",184.6,0
+U0673,handy-1787933409.wav,2026-08-28,9.78,So abhi tak mere ko summarize karke kya kya push kiya like main dekh raha hu do do alag branches mein do alag pushes hain dono ko explain karo,probable_code_switched,ARTIFACT|SWITCH,33,intra-sentential code-switch; dictation artifact (repeat/filler/self-correction),29,14,"abhi,dekh,hain,hu,karke,karo,kiya,ko",177.9,0
+U0744,handy-1788110174.wav,2026-08-30,9.51,So bhi kitna ho rak hai aur kitna mere is device pe hai I guess there are some findings files that I had copied from there to here can you figure out where do we stand,probable_code_switched,ARTIFACT|SWITCH,34,intra-sentential code-switch; dictation artifact (repeat/filler/self-correction),36,7,"aur,bhi,hai,kitna,mere",227.1,0
+U0455,handy-1787133489.wav,2026-08-19,4.68,Haarya Moklavida jan ma vat kari raki chato,probable_code_switched,PROPNOUN|SWITCH,35,intra-sentential code-switch; proper nouns,8,1,kari,102.6,0
+U0675,handy-1787962604.wav,2026-08-28,4.65,"Kuch bhi. Sasrigal ji, ki haal chaal ne tade?",probable_code_switched,PROPNOUN|SWITCH,36,intra-sentential code-switch; proper nouns,9,1,bhi,116.1,0
+U0751,handy-1788117224.wav,2026-08-30,11.58,to bige tab pe push kar do and then i'll ask my friend to download it and see if it works on his macbook as well or not,probable_code_switched,LONG|SWITCH,37,intra-sentential code-switch; long multi-clause,28,1,kar,145.1,0
+U0258,handy-1786771060.wav,2026-08-15,2.4,Tu meri baatein toh samajh sakta hai,probable_code_switched,SWITCH,38,intra-sentential code-switch,7,4,"hai,meri,sakta,toh",175.0,0
+U0394,handy-1786995907.wav,2026-08-17,9.39,bol kuch kya bolo kuch bhi bolta ja acha tune woh daala hai are tu bol na bhai daai hi bolega,probable_code_switched,SWITCH,39,intra-sentential code-switch,21,7,"bhi,bol,bolo,hai,kya,woh",134.2,0
+U0439,handy-1787107811.wav,2026-08-18,8.91,I went through the back end diagrams kyunki mainly mera task tha matlab mainly mera task hai for the test bed too,probable_code_switched,SWITCH,40,intra-sentential code-switch,22,6,"hai,kyunki,matlab,mera,tha",148.1,0
+U0446,handy-1787107910.wav,2026-08-18,3.42,Taisa interact karne mein bhi sahi lage kabse ka,probable_code_switched,SWITCH,41,intra-sentential code-switch,9,3,"bhi,mein,sahi",157.9,0
+U0449,handy-1787107983.wav,2026-08-18,2.22,aur woh kaafi acha laga tha mere ko,probable_code_switched,SWITCH,42,intra-sentential code-switch,8,5,"aur,ko,mere,tha,woh",216.2,0
+U0454,handy-1787108034.wav,2026-08-18,4.41,So uske liye bhi aisa thoda abhi se decide kar loon wahi better rahega,probable_code_switched,SWITCH,43,intra-sentential code-switch,14,6,"abhi,bhi,kar,liye,thoda,uske",190.5,0
+U0554,handy-1787285053.wav,2026-08-21,3.06,RTF work hai toh open click kiya aap,probable_code_switched,SWITCH,44,intra-sentential code-switch,8,4,"aap,hai,kiya,toh",156.9,0
+U0582,handy-1787772529.wav,2026-08-26,6.69,aur kaantaai just download clean better steam dot emulator,probable_code_switched,SWITCH,45,intra-sentential code-switch,9,1,aur,80.7,0
+U0650,handy-1787926535.wav,2026-08-28,7.95,Aur haan open matlab yeh open click hi quiet karne ke liye properly woh settings wala page bhi khol le mere liye,probable_code_switched,SWITCH,46,intra-sentential code-switch,22,10,"aur,bhi,haan,liye,matlab,mere,wala,woh",166.0,0
+U0654,handy-1787927665.wav,2026-08-28,2.46,aur woh bahut achcha kaam kar raha hai,probable_code_switched,SWITCH,47,intra-sentential code-switch,8,6,"aur,bahut,hai,kar,raha,woh",195.1,0
+U0655,handy-1787927672.wav,2026-08-28,4.2,like abhi bhi main dictate karke type kar raha hu,probable_code_switched,SWITCH,48,intra-sentential code-switch,10,6,"abhi,bhi,hu,kar,karke,raha",142.9,0
+U0656,handy-1787927679.wav,2026-08-28,3.84,aur ye properly english mein toh kar hi raha hai,probable_code_switched,SWITCH,49,intra-sentential code-switch,10,6,"aur,hai,kar,mein,raha,toh",156.2,0
+U0658,handy-1787927772.wav,2026-08-28,3.48,Uski toh details daal markdown file mein.,probable_code_switched,SWITCH,50,intra-sentential code-switch,7,3,"mein,toh,uski",120.7,0
+U0665,handy-1787931814.wav,2026-08-28,2.58,Abhi kuch upload to nahi kiye hain na,probable_code_switched,SWITCH,51,intra-sentential code-switch,8,4,"abhi,hain,kiye,nahi",186.0,0
+U0680,handy-1787963349.wav,2026-08-28,4.38,iska trending good screen hai isko english ka,probable_code_switched,SWITCH,52,intra-sentential code-switch,8,3,"hai,iska,isko",109.6,0
+U0682,handy-1787963517.wav,2026-08-28,2.31,Status dikhunga na rahega toh saath mein,probable_code_switched,SWITCH,53,intra-sentential code-switch,7,2,"mein,toh",181.8,0
+U0735,handy-1788073464.wav,2026-08-30,5.88,Baat hai yeh meri umeedon ki khwahishon ki thandi hai barkhi,probable_code_switched,SWITCH,54,intra-sentential code-switch,11,4,"hai,meri,yeh",112.2,0
+U0736,handy-1788073472.wav,2026-08-30,5.79,So loge hai rakha titliyon ki laaj bada di,probable_code_switched,SWITCH,55,intra-sentential code-switch,9,1,hai,93.3,0
+U0737,handy-1788110083.wav,2026-08-30,2.88,Toh kya abhi proper upstream mein hai kya?,probable_code_switched,SWITCH,56,intra-sentential code-switch,8,6,"abhi,hai,kya,mein,toh",166.7,0
+U0745,handy-1788110516.wav,2026-08-30,4.41,Haan toh mereko batao kya karu toh usko aisa push karne ke liye radio,probable_code_switched,SWITCH,57,intra-sentential code-switch,14,6,"haan,kya,liye,toh,usko",190.5,0
+U0748,handy-1788116447.wav,2026-08-30,3.75,will though aap bhi updated on it zone,probable_code_switched,SWITCH,58,intra-sentential code-switch,8,2,"aap,bhi",128.0,0
+U0750,handy-1788117211.wav,2026-08-30,4.56,Like maine already hugging face ka jo link hai woh public bana diya hai.,probable_code_switched,SWITCH,59,intra-sentential code-switch,14,5,"diya,hai,maine,woh",184.2,0
+U0757,handy-1788117409.wav,2026-08-30,3.66,aur maine mere on device mein kaise tackle kar liya woh,probable_code_switched,SWITCH,60,intra-sentential code-switch,11,8,"aur,kaise,kar,liya,maine,mein,mere,woh",180.3,0
+U0761,handy-1788117498.wav,2026-08-30,5.52,Hato vispar local se matlab ye strodrig tailai main leke aa jaao,probable_code_switched,SWITCH,61,intra-sentential code-switch,12,1,matlab,130.4,0
+U0764,handy-1788117547.wav,2026-08-30,4.38,aur uske baad transcript son my recordings are getting saved i guess,probable_code_switched,SWITCH,62,intra-sentential code-switch,12,2,"aur,uske",164.4,0
+U0779,handy-1788117992.wav,2026-08-30,7.47,to combined dmg bana de saath mein mila ke jahan pe mlx vlm bhi setup ho jae,probable_code_switched,SWITCH,63,intra-sentential code-switch,17,2,"bhi,mein",136.5,0
+U0799,handy-1788121482.wav,2026-08-30,2.73,Mai ise check dot dmg bana dena,probable_code_switched,SWITCH,64,intra-sentential code-switch,7,2,"dena,mai",153.8,0
+U0817,handy-1788217375.wav,2026-08-31,3.51,Achcha matlab automatically save toh ho hi jaata hai na,probable_code_switched,SWITCH,65,intra-sentential code-switch,10,3,"hai,matlab,toh",170.9,0
+U0450,handy-1787107987.wav,2026-08-18,2.4,main janta hoonge matlab,probable_code_switched,SWITCH,66,intra-sentential code-switch,4,1,matlab,100.0,0
+U0749,handy-1788117200.wav,2026-08-30,2.13,ki main upload kaise karu,probable_code_switched,SWITCH,67,intra-sentential code-switch,5,1,kaise,140.8,0
+U0641,handy-1787864839.wav,2026-08-27,1.83,Teesra ke. Aa khali ek aur,probable_code_switched,SHORT|SWITCH,68,intra-sentential code-switch; short command/query register,6,1,aur,196.7,0
+U0219,handy-1786498954.wav,2026-08-11,1.95,aur the hugging face cash,probable_code_switched,SHORT|SWITCH,69,intra-sentential code-switch; short command/query register,5,1,aur,153.8,0
+U0241,handy-1786657520.wav,2026-08-13,1.56,So jai maa,probable_code_switched,SHORT|SWITCH,70,intra-sentential code-switch; short command/query register,3,1,jai,115.4,0
+U0257,handy-1786771052.wav,2026-08-15,1.89,Aur bhai kya haal hai,probable_code_switched,SHORT|SWITCH,71,intra-sentential code-switch; short command/query register,5,3,"aur,hai,kya",158.7,0
+U0260,handy-1786812576.wav,2026-08-15,1.71,Jai samnarayan,probable_code_switched,SHORT|SWITCH,72,intra-sentential code-switch; short command/query register,2,1,jai,70.2,0
+U0556,handy-1787404633.wav,2026-08-22,1.77,kar raha hu,probable_code_switched,SHORT|SWITCH,73,intra-sentential code-switch; short command/query register,3,3,"hu,kar,raha",101.7,0
+U0573,handy-1787468580.wav,2026-08-23,1.68,kar raha hai,probable_code_switched,SHORT|SWITCH,74,intra-sentential code-switch; short command/query register,3,3,"hai,kar,raha",107.1,0
+U0677,handy-1787963325.wav,2026-08-28,1.8,matra jo tak bhi,probable_code_switched,SHORT|SWITCH,75,intra-sentential code-switch; short command/query register,4,1,bhi,133.3,0
+U0753,handy-1788117237.wav,2026-08-30,1.95,MLXVLM se chal raha hai,probable_code_switched,SHORT|SWITCH,76,intra-sentential code-switch; short command/query register,5,2,"hai,raha",153.8,0
+U0546,handy-1787284197.wav,2026-08-20,11.25,Can you fetch and give me the latest details on the new law that Trump passed on 12th August related to curriculum practical training CPT?,near_monolingual_english,ARTIFACT|ENGLISH|LONG|NUMBER|PROPNOUN,77,dictation artifact (repeat/filler/self-correction); proper nouns; numbers; long multi-clause,25,0,,133.3,0
+U0498,handy-1787136354.wav,2026-08-19,5.31,And I like the Chatterbox S2 Pro model. Why did you suggest me to leave that out?,near_monolingual_english,ARTIFACT|ENGLISH|NUMBER|PROPNOUN|TECH,78,tech/code terms; dictation artifact (repeat/filler/self-correction); proper nouns; numbers,17,0,,192.1,0
+U0289,handy-1786859009.wav,2026-08-16,4.59,and still you get the 500 to 500 kbps speed in ab mode,near_monolingual_english,ARTIFACT|ENGLISH|NUMBER,79,dictation artifact (repeat/filler/self-correction); numbers,11,0,,143.8,0
+U0721,handy-1788033582.wav,2026-08-29,2.49,Can you open up Obsidian app for me?,near_monolingual_english,ARTIFACT|ENGLISH|PROPNOUN,80,dictation artifact (repeat/filler/self-correction); proper nouns,8,0,,192.8,0
+U0838,handy-1788304164.wav,2026-09-01,1.56,Two more agents.,near_monolingual_english,ENGLISH|NUMBER|SHORT|TECH,81,tech/code terms; numbers; short command/query register,3,0,,115.4,0
+U0229,handy-1786587800.wav,2026-08-12,11.58,integrate the pipeline that openclaw already has set up for you know running agents setting up background agents to run and do their own tasks,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,82,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,25,0,,129.5,0
+U0329,handy-1786944283.wav,2026-08-17,16.98,I mean it has speech to speech but I don't know for sure about the local integration. I'll work on that. I'll do R&D on that. Currently using OpenCliqky. Like just started. I was just exploring the app first.,near_monolingual_english,ARTIFACT|ENGLISH|LONG|NUMBER|PROPNOUN,83,dictation artifact (repeat/filler/self-correction); proper nouns; numbers; long multi-clause,40,0,,141.3,0
+U0459,handy-1787134512.wav,2026-08-19,21.57,I'm trying to prevail with the extension that such a new browser conducts through web GPT and grants a GTS module of your choice after once you download and clear governance or later in API stage it,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,84,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,37,0,,102.9,0
+U0252,handy-1786766004.wav,2026-08-14,7.32,I want to use my D-Link router. I mean it doesn't allow Wi-Fi repeating mode.,near_monolingual_english,ARTIFACT|ENGLISH,85,dictation artifact (repeat/filler/self-correction),17,0,,139.3,0
+U0842,handy-1788306830.wav,2026-09-01,31.68,yeah they are perfectly related to the asr mvp that i'm trying to build but currently i just want to focus on getting the dictation right specifically focusing on code switching and maybe later on making an architecture that solves or works for code switching in most languages i'd like to test that with a benchmark as well and,near_monolingual_english,ENGLISH|LONG|TECH,86,tech/code terms; long multi-clause,59,0,,111.7,0
+U0528,handy-1787223424.wav,2026-08-20,4.65,"No, I wanted to know like Shiva's responses once again.",near_monolingual_english,ARTIFACT|ENGLISH|PROPNOUN,87,dictation artifact (repeat/filler/self-correction); proper nouns,10,0,,129.0,0
+U0298,handy-1786896412.wav,2026-08-16,11.58,in one space so that i can maybe integrate each all of them in in a single device or,near_monolingual_english,ARTIFACT|ENGLISH|LONG|NUMBER,88,dictation artifact (repeat/filler/self-correction); numbers; long multi-clause,19,0,,98.4,0
+U0364,handy-1786948146.wav,2026-08-17,6.69,Can you check Twitter or any sources for a GitHub repo?,near_monolingual_english,ARTIFACT|ENGLISH|PROPNOUN|TECH,89,tech/code terms; dictation artifact (repeat/filler/self-correction); proper nouns,11,0,,98.7,0
+U0566,handy-1787427632.wav,2026-08-22,10.89,and i wanted you to build me infographics for how the exercise goes like the like the full transition between the exercise moves,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,90,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,23,0,,126.7,0
+U0724,handy-1788033600.wav,2026-08-29,4.11,I mean either use terminal or a shell command to do that.,near_monolingual_english,ARTIFACT|ENGLISH|TECH,91,tech/code terms; dictation artifact (repeat/filler/self-correction),12,0,,175.2,0
+U0405,handy-1787096147.wav,2026-08-18,12.36,Can you like look at my cache files like they are around 300 GB right now the system data is around 319.7 GB and still counting,near_monolingual_english,ARTIFACT|ENGLISH|LONG|NUMBER|TECH,92,tech/code terms; dictation artifact (repeat/filler/self-correction); numbers; long multi-clause,24,0,,116.5,0
+U0538,handy-1787236897.wav,2026-08-20,11.19,Can you search for the best app wherein I can use my Samsung tablet as an added monitor controlled from my macOS?,near_monolingual_english,ARTIFACT|ENGLISH|LONG|PROPNOUN,93,dictation artifact (repeat/filler/self-correction); proper nouns; long multi-clause,22,0,,118.0,0
+U0580,handy-1787772472.wav,2026-08-26,16.41,How can I manage my Steam games from heroic and how can I you know add this game into Steam even though it is not from Steam and I am running it from my hard drive,near_monolingual_english,ARTIFACT|ENGLISH|LONG|PROPNOUN,94,dictation artifact (repeat/filler/self-correction); proper nouns; long multi-clause,36,0,,131.6,0
+U0296,handy-1786896243.wav,2026-08-16,2.1,Call me back when you are free.,near_monolingual_english,ARTIFACT|ENGLISH,95,dictation artifact (repeat/filler/self-correction),7,0,,200.0,0
+U0841,handy-1788306787.wav,2026-09-01,6.06,"No, look at the markdown files that you found in my Obsidian vault.",near_monolingual_english,ARTIFACT|ENGLISH|PROPNOUN,96,dictation artifact (repeat/filler/self-correction); proper nouns,13,0,,128.7,0
+U0709,handy-1787973597.wav,2026-08-28,33.48,no i was saying though connect a part of llm like to make it properly on device like and maybe create a large language model such that it behaves as a slm when you know it's interacting and it keeps its bigger tasks and action heavy,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,97,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,46,0,,82.4,0
+U0306,handy-1786940000.wav,2026-08-17,10.74,The chord alias that I set up to open VS Code is not working properly. Can you check that for me please?,near_monolingual_english,ARTIFACT|ENGLISH|LONG|PROPNOUN,98,dictation artifact (repeat/filler/self-correction); proper nouns; long multi-clause,22,0,,122.9,0
+U0551,handy-1787284856.wav,2026-08-21,3.06,I had tried to I mean download it,near_monolingual_english,ARTIFACT|ENGLISH,99,dictation artifact (repeat/filler/self-correction),8,0,,156.9,0
+U0584,handy-1787774413.wav,2026-08-26,10.47,So can I launch Steam I mean can I launch the Spider-Man Miles Morales game from heroic using Steam?,near_monolingual_english,ARTIFACT|ENGLISH|LONG|PROPNOUN,100,dictation artifact (repeat/filler/self-correction); proper nouns; long multi-clause,20,0,,114.6,0
+U0507,handy-1787137260.wav,2026-08-19,5.4,I mean yeah I had already thought about three,near_monolingual_english,ARTIFACT|ENGLISH|NUMBER,101,dictation artifact (repeat/filler/self-correction); numbers,9,0,,100.0,0
+U0832,handy-1788285617.wav,2026-09-01,1.89,You are currently in its directory.,near_monolingual_english,ARTIFACT|ENGLISH|SHORT,102,dictation artifact (repeat/filler/self-correction); short command/query register,6,0,,190.5,0
+U0343,handy-1786945181.wav,2026-08-17,10.65,in cloud code and I don't like the model selection thing like I can download the local models but I can't use them for reasoning or I don't know what it is,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,103,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,32,0,,180.3,0
+U0221,handy-1786499410.wav,2026-08-11,6.96,said any gitumber also or attempting like that to to control some things like that,near_monolingual_english,ARTIFACT|ENGLISH,104,dictation artifact (repeat/filler/self-correction),15,0,,129.3,0
+U0719,handy-1788033222.wav,2026-08-29,2.88,Can you open a obsidian for me?,near_monolingual_english,ARTIFACT|ENGLISH,105,dictation artifact (repeat/filler/self-correction),7,0,,145.8,0
+U0535,handy-1787224758.wav,2026-08-20,4.14,You have to brush up a little bit more of the English vocabulary.,near_monolingual_english,ARTIFACT|ENGLISH|PROPNOUN,106,dictation artifact (repeat/filler/self-correction); proper nouns,13,0,,188.4,0
+U0245,handy-1786675261.wav,2026-08-13,11.97,and like read the codebase and convert their integration into rust if possible for the backend to you know give a shoot to the runtime,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,107,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,25,0,,125.3,0
+U0363,handy-1786948015.wav,2026-08-17,10.56,"Okay, then let's try connecting I mean making open click his local model feature and repairing it.",near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,108,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,17,0,,96.6,0
+U0232,handy-1786587854.wav,2026-08-12,11.19,I think I can create a MVP alpha version for my own testing and internal testing first.,near_monolingual_english,ENGLISH|LONG|NUMBER,109,numbers; long multi-clause,17,0,,91.2,0
+U0283,handy-1786856768.wav,2026-08-16,5.73,Currently I have it connected to the router I mean Xfinity gateway using,near_monolingual_english,ARTIFACT|ENGLISH|PROPNOUN,110,dictation artifact (repeat/filler/self-correction); proper nouns,13,0,,136.1,0
+U0375,handy-1786970166.wav,2026-08-17,10.71,No no I wanted to build it up again like take me from converting the graph into a straight line linear graph,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,111,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,22,0,,123.2,0
+U0588,handy-1787798461.wav,2026-08-26,4.14,There is a terminal command that you can use as well.,near_monolingual_english,ARTIFACT|ENGLISH|TECH,112,tech/code terms; dictation artifact (repeat/filler/self-correction),11,0,,159.4,0
+U0516,handy-1787137753.wav,2026-08-19,8.4,Okay so when I was using an extension I had to wait and no but no one likes to wait right,near_monolingual_english,ARTIFACT|ENGLISH|NUMBER,113,dictation artifact (repeat/filler/self-correction); numbers,21,0,,150.0,0
+U0377,handy-1786970331.wav,2026-08-17,15.27,Can you just analyze and connect why I am still seeing the Codex bundled issue like every time open clicky opens and can we just shift it from Codex bundle to a cloud code bundle,near_monolingual_english,ARTIFACT|ENGLISH|LONG|PROPNOUN,114,dictation artifact (repeat/filler/self-correction); proper nouns; long multi-clause,35,0,,137.5,0
+U0262,handy-1786812688.wav,2026-08-15,4.29,Can you fetch up the article details of Sam audio?,near_monolingual_english,ARTIFACT|ENGLISH|PROPNOUN,115,dictation artifact (repeat/filler/self-correction); proper nouns,10,0,,139.9,0
+U0816,handy-1788217307.wav,2026-08-31,19.08,and collect information from twitter regarding the current best open source model that excels at multilingual and give me details about,near_monolingual_english,ENGLISH|LONG|TECH,116,tech/code terms; long multi-clause,21,0,,66.0,0
+U0547,handy-1787284414.wav,2026-08-20,5.13,Yeah so many factor in the UI changes that I wanted you to make.,near_monolingual_english,ARTIFACT|ENGLISH|TECH,117,tech/code terms; dictation artifact (repeat/filler/self-correction),14,0,,163.7,0
+U0720,handy-1788033259.wav,2026-08-29,2.37,Can you open the obsidian for me?,near_monolingual_english,ARTIFACT|ENGLISH,118,dictation artifact (repeat/filler/self-correction),7,0,,177.2,0
+U0694,handy-1787973363.wav,2026-08-28,19.92,that can you know catch code switching not only between two languages or three languages where someone uses a word from another language like completely different language let's say sanskrit in the and english a mix of these,near_monolingual_english,ARTIFACT|ENGLISH|LONG|NUMBER,119,dictation artifact (repeat/filler/self-correction); numbers; long multi-clause,38,0,,114.5,0
+U0476,handy-1787135147.wav,2026-08-19,21.63,some kind of training or inference runtime where the model does not see the image it just sees the tokenized version of it like converted to tokens and that tokenizer image tokenizer or something,near_monolingual_english,ENGLISH|LONG|TECH,120,tech/code terms; long multi-clause,34,0,,94.3,0
+U0404,handy-1787095672.wav,2026-08-18,15.93,they are still saved up in hugging face spaces the other ai sar models can you sync the sync asch astro's model path to that,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,121,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,25,0,,94.2,0
+U0409,handy-1787096424.wav,2026-08-18,17.01,Also I have lot of models downloaded ask me and show me the list of them I'll tell you to delete those models they are scattered in my downloads and other locations as well,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,122,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,34,0,,119.9,0
+U0437,handy-1787106874.wav,2026-08-18,17.28,Firstly show me how open quickly is backend is structured so that I can figure out a way to custom inject different modules and you know how I wanted autonomy with my project,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,123,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,33,0,,114.6,0
+U0536,handy-1787224819.wav,2026-08-20,8.4,"Yes, don't waste even a little bit of time that you get in your Diwali vacations or what whenever.",near_monolingual_english,ARTIFACT|ENGLISH|PROPNOUN,124,dictation artifact (repeat/filler/self-correction); proper nouns,19,0,,135.7,0
+U0558,handy-1787405269.wav,2026-08-22,3.12,Can you create me a workout routine for,near_monolingual_english,ARTIFACT|ENGLISH,125,dictation artifact (repeat/filler/self-correction),8,0,,153.8,0
+U0402,handy-1787095586.wav,2026-08-18,10.29,"Hey Astro, can you shift the brave window browser from my monitor display to my windows display to my mac display?",near_monolingual_english,ARTIFACT|ENGLISH|LONG|PROPNOUN,126,dictation artifact (repeat/filler/self-correction); proper nouns; long multi-clause,21,0,,122.4,0
+U0705,handy-1787973501.wav,2026-08-28,16.2,i thought we to you know connect ai like asr models to lms such that whenever asr or dta or speech to speech framework is active,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,127,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,26,0,,96.3,0
+U0510,handy-1787137343.wav,2026-08-19,9.84,and i want you to make the design of the extension for me in such a way that i'll be able to test new models,near_monolingual_english,ARTIFACT|ENGLISH|TECH,128,tech/code terms; dictation artifact (repeat/filler/self-correction),25,0,,152.4,0
+U0771,handy-1788117672.wav,2026-08-30,10.05,No no I'm not going to train on the current recordings I already have create a elicitation script if you can see it in the repository,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,129,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,26,0,,155.2,0
+U0780,handy-1788118006.wav,2026-08-30,12.12,I mean he knows he is from the technical side but I am targeting the app to be you know properly built for my model around them around my own model.,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,130,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,31,0,,153.5,0
+U0783,handy-1788118083.wav,2026-08-30,11.73,and before making this push update the readme file so that it is like i want you to make the readme file of this branch,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,131,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,25,0,,127.9,0
+U0222,handy-1786499417.wav,2026-08-11,5.7,and you something like origin dot my room that was doing it,near_monolingual_english,ARTIFACT|ENGLISH,132,dictation artifact (repeat/filler/self-correction),12,0,,126.3,0
+U0807,handy-1788133079.wav,2026-08-30,10.08,and i also wanted to you know at a later time be able to use a model like liquid ai is llm or vlm,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,133,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,24,0,,142.9,0
+U0815,handy-1788137122.wav,2026-08-30,10.02,idea I don't know why the model showed an error when I clicked the download button to download my astro dictation module PSR,near_monolingual_english,ARTIFACT|ENGLISH|LONG|TECH,134,tech/code terms; dictation artifact (repeat/filler/self-correction); long multi-clause,23,0,,137.7,0
+U0726,handy-1788038736.wav,2026-08-29,2.43,Can you see them in our file?,near_monolingual_english,ARTIFACT|ENGLISH,135,dictation artifact (repeat/filler/self-correction),7,0,,172.8,0
+U0833,handy-1788285654.wav,2026-09-01,1.11,I'm going to you,near_monolingual_english,ARTIFACT|ENGLISH|SHORT,136,dictation artifact (repeat/filler/self-correction); short command/query register,4,0,,216.2,0
+U0662,handy-1787929268.wav,2026-08-28,8.91,I want to upload this app that I have created already the Astro one to my GitHub so that I can share it with my teammate.,near_monolingual_english,ENGLISH|NUMBER|PROPNOUN|TECH,137,tech/code terms; proper nouns; numbers,26,0,,175.1,0
+U0802,handy-1788122304.wav,2026-08-30,4.74,one can you download a youtube video,near_monolingual_english,ARTIFACT|ENGLISH|NUMBER,138,dictation artifact (repeat/filler/self-correction); numbers,7,0,,88.6,0
+U0570,handy-1787429119.wav,2026-08-22,3.9,Then can you fetch images from the web?,near_monolingual_english,ARTIFACT|ENGLISH,139,dictation artifact (repeat/filler/self-correction),8,0,,123.1,0
+U0398,handy-1787095380.wav,2026-08-18,5.49,I found two and three more new features or bugs or whatever you call it.,near_monolingual_english,ARTIFACT|ENGLISH|NUMBER,140,dictation artifact (repeat/filler/self-correction); numbers,15,0,,163.9,0
+U0826,handy-1788273035.wav,2026-09-01,10.38,it also throws some error i know it has like it works with mlx vlm as it is a mlx binary,near_monolingual_english,ARTIFACT|ENGLISH|LONG,141,dictation artifact (repeat/filler/self-correction); long multi-clause,21,0,,121.4,0
+U0513,handy-1787137725.wav,2026-08-19,12.15,and maybe starts streaming the first word at the very least and then keeps stitching on the other outputs from the model,near_monolingual_english,ENGLISH|LONG|NUMBER|TECH,142,tech/code terms; numbers; long multi-clause,22,0,,108.6,0
+U0596,handy-1787799379.wav,2026-08-26,2.49,Can you quote the steam helper as well?,near_monolingual_english,ARTIFACT|ENGLISH,143,dictation artifact (repeat/filler/self-correction),8,0,,192.8,0
+U0674,handy-1787934120.wav,2026-08-28,3.69,should make an effort to understand that. What do you think?,near_monolingual_english,ARTIFACT|ENGLISH|PROPNOUN,144,dictation artifact (repeat/filler/self-correction); proper nouns,11,0,,178.9,0
+U0739,handy-1788110121.wav,2026-08-30,3.9,"Like, did you cache the HF link?",near_monolingual_english,ARTIFACT|ENGLISH|TECH,145,tech/code terms; dictation artifact (repeat/filler/self-correction),7,0,,107.7,0
+U0768,handy-1788117582.wav,2026-08-30,3.96,recordings and you know retraining the model again,near_monolingual_english,ARTIFACT|ENGLISH|TECH,146,tech/code terms; dictation artifact (repeat/filler/self-correction),8,0,,121.2,0
+U0253,handy-1786766016.wav,2026-08-14,10.29,but i want to connect it to my xfinity modem to improve the signal in my home using their router,near_monolingual_english,ENGLISH|LONG,147,long multi-clause,20,0,,116.6,0
+U0773,handy-1788117689.wav,2026-08-30,6.9,So that tackles the problem of the script. I know the model won't output it all properly.,near_monolingual_english,ARTIFACT|ENGLISH|TECH,148,tech/code terms; dictation artifact (repeat/filler/self-correction),17,0,,147.8,0
+U0775,handy-1788117908.wav,2026-08-30,8.76,"Yes, oh my, I'm ready to ask my friend to, you know, fetch the latest updates from the repository.",near_monolingual_english,ARTIFACT|ENGLISH|TECH,149,tech/code terms; dictation artifact (repeat/filler/self-correction),19,0,,130.1,0
+U0317,handy-1786943523.wav,2026-08-17,15.06,now mark that as a skill like how you used right now to view my screenshots even though i have saved the default pathway to open them or save them as png it still does not work like you can't read it right,near_monolingual_english,ARTIFACT|ENGLISH|LONG,150,dictation artifact (repeat/filler/self-correction); long multi-clause,43,0,,171.3,0
+U0220,handy-1786499400.wav,2026-08-11,10.95,anyway that they don't override each other's edits once a repo goes there running into it all right,near_monolingual_english,ENGLISH|LONG|TECH,,,18,0,,98.6,0
+U0223,handy-1786499422.wav,2026-08-11,3.72,but hydro means no that benefit,near_monolingual_english,ENGLISH,,,6,0,,96.8,0
+U0224,handy-1786509023.wav,2026-08-12,6.0,No but I am asking how will it work how will I see clicky in action,near_monolingual_english,ENGLISH,,,16,0,,160.0,0
+U0225,handy-1786509577.wav,2026-08-12,6.9,I can only see the command option key working. The Astro dictation pipeline is working properly.,near_monolingual_english,ENGLISH|PROPNOUN,,,16,0,,139.1,0
+U0226,handy-1786583532.wav,2026-08-12,15.9,also from next time onwards fetchin the grand prix map an svg of that from the web and integrate into the formula win window or page,near_monolingual_english,ENGLISH|LONG,,,26,0,,98.1,0
+U0227,handy-1786583568.wav,2026-08-12,1.86,upper hugging face,near_monolingual_english,ENGLISH|SHORT,,,3,0,,96.8,0
+U0228,handy-1786583578.wav,2026-08-12,1.47,"Yes, open it.",near_monolingual_english,ENGLISH|SHORT,,,3,0,,122.4,0
+U0230,handy-1786587831.wav,2026-08-12,18.96,like the features that clickease gives have already been implemented from its merging and I have took out the computer use components and the screen recording ijs components,near_monolingual_english,ENGLISH|LONG,,,28,0,,88.6,0
+U0231,handy-1786587840.wav,2026-08-12,7.11,If I connect them with open clause pipeline that is already there and open sourced.,near_monolingual_english,ENGLISH,,,15,0,,126.6,0
+U0233,handy-1786590039.wav,2026-08-12,4.08,Search the web for what driver is that.,near_monolingual_english,ENGLISH,,,8,0,,117.6,0
+U0234,handy-1786590273.wav,2026-08-12,8.07,use the mcb tools and web search tools to find what we driver is this,near_monolingual_english,ENGLISH,,,15,0,,111.5,0
+U0235,handy-1786631427.wav,2026-08-13,15.51,drafted a mail to her and i wanted to select the date 18th august that is tuesday 9 am or 9:30 am like any time before 2 pm,near_monolingual_english,ENGLISH|LONG|NUMBER,,,25,0,,96.7,0
+U0236,handy-1786631433.wav,2026-08-13,2.07,for the interview,near_monolingual_english,ENGLISH,,,3,0,,87.0,0
+U0237,handy-1786657476.wav,2026-08-13,1.95,"Hey, how are you doing?",near_monolingual_english,ARTIFACT|ENGLISH|SHORT,,,5,0,,153.8,0
+U0243,handy-1786675177.wav,2026-08-13,7.17,I replace every thing like see the cobwebs which are all upen.,near_monolingual_english,ENGLISH,,,12,0,,100.4,0
+U0244,handy-1786675242.wav,2026-08-13,2.28,Everything in rush.,near_monolingual_english,ENGLISH,,,3,0,,78.9,0
+U0246,handy-1786675280.wav,2026-08-13,17.01,and maybe later connecting this harness with a graph engineering thing and also working out some way to compress all the tokens like having a token engine running in between,near_monolingual_english,ENGLISH|LONG|TECH,,,30,0,,105.8,0
+U0247,handy-1786675291.wav,2026-08-13,6.12,and something to compress those tokens to reduce the API usage,near_monolingual_english,ENGLISH|TECH,,,11,0,,107.8,0
+U0248,handy-1786675299.wav,2026-08-13,1.65,if possible,near_monolingual_english,ENGLISH|SHORT,,,2,0,,72.7,0
+U0249,handy-1786765512.wav,2026-08-14,1.62,How can I,near_monolingual_english,ENGLISH|SHORT,,,3,0,,111.1,0
+U0250,handy-1786765518.wav,2026-08-14,2.85,change my default screenshot saving from,near_monolingual_english,ENGLISH,,,6,0,,126.3,0
+U0251,handy-1786765522.wav,2026-08-14,2.07,dot a g i c,near_monolingual_english,ENGLISH,,,5,0,,144.9,0
+U0254,handy-1786766456.wav,2026-08-15,5.22,I would have used it to connect it to my exfinity model.,near_monolingual_english,ENGLISH|TECH,,,12,0,,137.9,0
+U0255,handy-1786766470.wav,2026-08-15,3.63,So I I need to slash,near_monolingual_english,ARTIFACT|ENGLISH,,,6,0,,99.2,0
+U0256,handy-1786769793.wav,2026-08-15,5.52,to get more information on WRT,near_monolingual_english,ENGLISH,,,6,0,,65.2,0
+U0259,handy-1786772029.wav,2026-08-15,17.37,use desktop commander to check my full storage like show me what directories are storing a lot of files and utilizing my on device storage,near_monolingual_english,ENGLISH|LONG,,,25,0,,86.4,0
+U0263,handy-1786812692.wav,2026-08-15,2.49,and the conformer model,near_monolingual_english,ENGLISH|TECH,,,4,0,,96.4,0
+U0264,handy-1786812698.wav,2026-08-15,2.64,I was thinking of maybe stitching them up.,near_monolingual_english,ENGLISH,,,8,0,,181.8,0
+U0265,handy-1786812935.wav,2026-08-15,3.69,What kind of class of DL do I need to apply?,near_monolingual_english,ENGLISH|TECH,,,11,0,,178.9,0
+U0266,handy-1786812942.wav,2026-08-15,5.37,Okay for applying for a car driving license and mass fees,near_monolingual_english,ENGLISH,,,11,0,,122.9,0
+U0267,handy-1786813531.wav,2026-08-15,1.86,okay to hum chhoin to,near_monolingual_english,ENGLISH|SHORT,,,5,0,,161.3,0
+U0268,handy-1786844043.wav,2026-08-15,6.9,I turned on the 2.5 gigahertz and 5 gigahertz radios that were turned off before.,near_monolingual_english,ENGLISH|NUMBER,,,13,0,,113.0,0
+U0269,handy-1786844053.wav,2026-08-15,7.47,now guide me on how to like set up the repeating as well,near_monolingual_english,ENGLISH,,,13,0,,104.4,0
+U0270,handy-1786848461.wav,2026-08-15,5.22,I want to connect my D-Link router which I flashed with OpenWRT.,near_monolingual_english,ENGLISH|PROPNOUN,,,13,0,,149.4,0
+U0271,handy-1786848470.wav,2026-08-15,4.68,and use it as an extender to my xfinity gateway.,near_monolingual_english,ENGLISH,,,10,0,,128.2,0
+U0272,handy-1786850690.wav,2026-08-15,5.22,"Bro, you know I don't see the process or the changes that you made.",near_monolingual_english,ARTIFACT|ENGLISH,,,14,0,,160.9,0
+U0273,handy-1786850705.wav,2026-08-15,9.51,I will come back again and check later cuz the last link which is at 192.168.1.1,near_monolingual_english,ENGLISH|NUMBER,,,15,0,,94.6,0
+U0274,handy-1786850712.wav,2026-08-15,1.95,still showing something else,near_monolingual_english,ENGLISH|SHORT,,,4,0,,123.1,0
+U0275,handy-1786853568.wav,2026-08-16,1.62,How to use,near_monolingual_english,ENGLISH|SHORT,,,3,0,,111.1,0
+U0276,handy-1786853581.wav,2026-08-16,4.23,shall to know the ip address of the router i am connected to it,near_monolingual_english,ARTIFACT|ENGLISH,,,14,0,,198.6,0
+U0277,handy-1786854024.wav,2026-08-16,4.59,Viceyla I'll have to suffer for what you did.,near_monolingual_english,ARTIFACT|ENGLISH,,,9,0,,117.6,0
+U0278,handy-1786855896.wav,2026-08-16,1.8,Wireless repeater,near_monolingual_english,ENGLISH|SHORT,,,2,0,,66.7,0
+U0279,handy-1786856190.wav,2026-08-16,6.51,I want my Mac to save screenshots default in png format.,near_monolingual_english,ENGLISH|PROPNOUN,,,11,0,,101.4,0
+U0280,handy-1786856744.wav,2026-08-16,5.7,Main goal is to set up the dealing Wi-Fi router as a repeater.,near_monolingual_english,ENGLISH,,,14,0,,147.4,0
+U0281,handy-1786856749.wav,2026-08-16,3.12,Firstly I have on a check if it connects to the gateway.,near_monolingual_english,ENGLISH,,,12,0,,230.8,0
+U0282,handy-1786856760.wav,2026-08-16,2.52,shoots the wi-fi signal,near_monolingual_english,ENGLISH,,,5,0,,119.0,0
+U0284,handy-1786856771.wav,2026-08-16,1.65,Ethernet cable,near_monolingual_english,ENGLISH|SHORT,,,2,0,,72.7,0
+U0285,handy-1786856779.wav,2026-08-16,5.94,Later I don't want to even have ethernet cable connect with the router.,near_monolingual_english,ENGLISH,,,13,0,,131.3,0
+U0286,handy-1786856792.wav,2026-08-16,10.2,so I consider it up away from the distance and we get better speeds towards my room,near_monolingual_english,ENGLISH|LONG,,,17,0,,100.0,0
+U0287,handy-1786858648.wav,2026-08-16,6.42,I'm connected to the wife the production like giving ten and big cheers.,near_monolingual_english,ENGLISH|NUMBER,,,13,0,,121.5,0
+U0288,handy-1786858991.wav,2026-08-16,6.84,How can I start with software and I heard of you?,near_monolingual_english,ARTIFACT|ENGLISH,,,11,0,,96.5,0
+U0290,handy-1786859041.wav,2026-08-16,13.56,cuz today when i was playing around a bit with settings i saw that both the radio access points were also active even the client mode adapter,near_monolingual_english,ENGLISH|LONG,,,27,0,,119.5,0
+U0291,handy-1786860596.wav,2026-08-16,4.95,Last time when I removed the discussed his client.,near_monolingual_english,ENGLISH,,,9,0,,109.1,0
+U0292,handy-1786860602.wav,2026-08-16,4.08,Like right on the ethernet is plugged in to the D-link router too.,near_monolingual_english,ENGLISH,,,14,0,,205.9,0
+U0293,handy-1786860610.wav,2026-08-16,5.4,but i don't know why it is not taking it from the ethernet cable,near_monolingual_english,ARTIFACT|ENGLISH,,,14,0,,155.6,0
+U0294,handy-1786861182.wav,2026-08-16,3.57,is this a good enough choice,near_monolingual_english,ENGLISH,,,6,0,,100.8,0
+U0295,handy-1786895398.wav,2026-08-16,1.2,search,unusable,SHORT,,,1,0,,50.0,
+U0297,handy-1786896399.wav,2026-08-16,1.83,Project ideas.,near_monolingual_english,ENGLISH|SHORT,,,2,0,,65.6,0
+U0299,handy-1786896436.wav,2026-08-16,6.51,Nowadays the dubbing inside anime's feel so different and they are so distant.,near_monolingual_english,ENGLISH,,,13,0,,119.8,0
+U0300,handy-1786939732.wav,2026-08-17,1.92,Open the algorithm directory.,near_monolingual_english,ENGLISH|SHORT,,,4,0,,125.0,0
+U0301,handy-1786939746.wav,2026-08-17,3.84,It is under NEU under a desktop.,near_monolingual_english,ENGLISH,,,7,0,,109.4,0
+U0302,handy-1786939794.wav,2026-08-17,1.86,Go to HW12.,near_monolingual_english,ENGLISH|NUMBER|SHORT,,,3,0,,96.8,0
+U0303,handy-1786939848.wav,2026-08-17,7.35,Do pwd and get me the path to push relabel exercises to jupiter node,near_monolingual_english,ENGLISH|TECH,,,14,0,,114.3,0
+U0304,handy-1786939854.wav,2026-08-17,1.35,word to book,near_monolingual_english,ENGLISH|SHORT,,,3,0,,133.3,0
+U0305,handy-1786939930.wav,2026-08-17,1.23,notebook,unusable,SHORT,,,1,0,,48.8,
+U0307,handy-1786941267.wav,2026-08-17,8.58,So there's maybe an extension to download to be able to view SVG from code in VS Code itself.,near_monolingual_english,ENGLISH|PROPNOUN,,,19,0,,132.9,0
+U0308,handy-1786941964.wav,2026-08-17,5.85,Can you add that to the settings.json's to make it default for me?,near_monolingual_english,ARTIFACT|ENGLISH,,,14,0,,143.6,0
+U0309,handy-1786941967.wav,2026-08-17,1.71,For SVG files.,near_monolingual_english,ENGLISH|SHORT,,,3,0,,105.3,0
+U0310,handy-1786942799.wav,2026-08-17,1.65,What's the path?,near_monolingual_english,ENGLISH|SHORT,,,3,0,,109.1,0
+U0311,handy-1786942969.wav,2026-08-17,4.26,how did we go from one to two like,near_monolingual_english,ENGLISH|NUMBER,,,9,0,,126.8,0
+U0312,handy-1786942979.wav,2026-08-17,4.29,while raising and pushing v1 just gives us plus four,near_monolingual_english,ENGLISH|NUMBER,,,10,0,,139.9,0
+U0313,handy-1786943107.wav,2026-08-17,3.12,How to install this on my macOS?,near_monolingual_english,ENGLISH,,,7,0,,134.6,0
+U0314,handy-1786943167.wav,2026-08-17,3.0,I opened it on the Xcode app.,near_monolingual_english,ENGLISH|PROPNOUN,,,7,0,,140.0,0
+U0315,handy-1786943175.wav,2026-08-17,2.28,Should I just do command plus r?,near_monolingual_english,ENGLISH,,,7,0,,184.2,0
+U0316,handy-1786943194.wav,2026-08-17,3.27,"It is still indexing files, I guess.",near_monolingual_english,ENGLISH,,,7,0,,128.4,0
+U0318,handy-1786943567.wav,2026-08-17,2.19,The build still fails.,near_monolingual_english,ENGLISH|TECH,,,4,0,,109.6,0
+U0319,handy-1786943786.wav,2026-08-17,8.13,I changed the bundle identifier everywhere in the widgets buddy tests and buddy UI tests as well.,near_monolingual_english,ENGLISH|TECH,,,17,0,,125.5,0
+U0320,handy-1786943885.wav,2026-08-17,3.84,"Okay, now the build is running. I removed the app group.",near_monolingual_english,ENGLISH|TECH,,,11,0,,171.9,0
+U0321,handy-1786943887.wav,2026-08-17,1.38,on check the box,near_monolingual_english,ENGLISH|SHORT,,,4,0,,173.9,0
+U0322,handy-1786944205.wav,2026-08-17,7.74,I just downloaded this Open Clicky and I like the app interface more than handy,near_monolingual_english,ENGLISH|PROPNOUN,,,15,0,,116.3,0
+U0323,handy-1786944219.wav,2026-08-17,9.99,So I think I can just integrate handy is TTS like dictation history as well in another window.,near_monolingual_english,ENGLISH,,,18,0,,108.1,0
+U0324,handy-1786944225.wav,2026-08-17,4.11,or in the same window but another component.,near_monolingual_english,ENGLISH,,,8,0,,116.8,0
+U0325,handy-1786944230.wav,2026-08-17,2.19,and even the dictation history part,near_monolingual_english,ENGLISH,,,6,0,,164.4,0
+U0326,handy-1786944238.wav,2026-08-17,6.66,that way this will become a ready test bench for the full harness,near_monolingual_english,ENGLISH,,,13,0,,117.1,0
+U0327,handy-1786944245.wav,2026-08-17,3.66,it already has local stt,near_monolingual_english,ENGLISH,,,5,0,,82.0,0
+U0328,handy-1786944263.wav,2026-08-17,15.57,but it does not have tts so that's a thing i can work on and that's a and that is a addition to open clicky that i'll also add speech to speech,near_monolingual_english,ENGLISH|LONG,,,32,0,,123.3,0
+U0330,handy-1786944310.wav,2026-08-17,1.44,boring notch,near_monolingual_english,ENGLISH|SHORT,,,2,0,,83.3,0
+U0331,handy-1786944566.wav,2026-08-17,4.35,"Yeah, it also has a pet library which I like.",near_monolingual_english,ENGLISH,,,10,0,,137.9,0
+U0332,handy-1786944570.wav,2026-08-17,2.7,which I was already thinking of implementing.,near_monolingual_english,ENGLISH,,,7,0,,155.6,0
+U0333,handy-1786944590.wav,2026-08-17,11.04,properly remove clicky can just remove the clicky app from my device isn't interfering with open clicky as well,near_monolingual_english,ENGLISH|LONG,,,19,0,,103.3,0
+U0334,handy-1786944838.wav,2026-08-17,2.46,"So I can still dictate through Astro, right?",near_monolingual_english,ENGLISH|PROPNOUN,,,8,0,,195.1,0
+U0335,handy-1786944845.wav,2026-08-17,2.76,Like I am using Astro for my dictation.,near_monolingual_english,ENGLISH|PROPNOUN,,,8,0,,173.9,0
+U0336,handy-1786944861.wav,2026-08-17,4.86,I don't want the dictation hotkey or anything to collide with open clicky.,near_monolingual_english,ENGLISH,,,13,0,,160.5,0
+U0337,handy-1786944952.wav,2026-08-17,4.38,So the astro post process is still on. I haven't tried it yet.,near_monolingual_english,ENGLISH,,,13,0,,178.1,0
+U0338,handy-1786944970.wav,2026-08-17,1.47,I don't think it's working.,near_monolingual_english,ENGLISH|SHORT,,,5,0,,204.1,0
+U0339,handy-1786944973.wav,2026-08-17,1.71,the post process thing,near_monolingual_english,ENGLISH|SHORT,,,4,0,,140.4,0
+U0340,handy-1786945152.wav,2026-08-17,2.28,morning. The,near_monolingual_english,ENGLISH|PROPNOUN,,,2,0,,52.6,0
+U0341,handy-1786945158.wav,2026-08-17,1.65,One more thing.,near_monolingual_english,ENGLISH|NUMBER|SHORT,,,3,0,,109.1,0
+U0342,handy-1786945169.wav,2026-08-17,6.39,Openly he does not have that login to authorize,near_monolingual_english,ENGLISH,,,9,0,,84.5,0
+U0344,handy-1786945190.wav,2026-08-17,4.17,It is not all on device it is not all local.,near_monolingual_english,ENGLISH,,,11,0,,158.3,0
+U0345,handy-1786945205.wav,2026-08-17,3.06,I meant I meant to open clicking.,near_monolingual_english,ENGLISH,,,7,0,,137.3,0
+U0346,handy-1786945333.wav,2026-08-17,1.74,Now look at the latest one.,near_monolingual_english,ENGLISH|NUMBER|SHORT,,,6,0,,206.9,0
+U0347,handy-1786945519.wav,2026-08-17,6.75,I wanted to use the lfm model that I downloaded using openclick itself.,near_monolingual_english,ENGLISH|TECH,,,13,0,,115.6,0
+U0348,handy-1786945546.wav,2026-08-17,1.5,an astronaut,near_monolingual_english,ENGLISH|SHORT,,,2,0,,80.0,0
+U0349,handy-1786945581.wav,2026-08-17,7.08,"Yeah, if Codex itself can connect with the local model, I think it'll be a good harness to run agents.",near_monolingual_english,ENGLISH|PROPNOUN|TECH,,,20,0,,169.5,0
+U0350,handy-1786945590.wav,2026-08-17,4.17,and as codic opener has already opened searched it right,near_monolingual_english,ENGLISH,,,10,0,,143.9,0
+U0351,handy-1786946768.wav,2026-08-17,4.2,I guess I haven't installed chat GPT or Codex yet that's why,near_monolingual_english,ENGLISH|PROPNOUN|TECH,,,12,0,,171.4,0
+U0352,handy-1786947268.wav,2026-08-17,1.86,The latest screenshot,near_monolingual_english,ENGLISH|SHORT,,,3,0,,96.8,0
+U0353,handy-1786947280.wav,2026-08-17,4.92,Look at where open clicky is pointing its codex right now.,near_monolingual_english,ENGLISH,,,11,0,,134.1,0
+U0354,handy-1786947284.wav,2026-08-17,2.61,and modify it and let's see if it works on our,near_monolingual_english,ENGLISH,,,11,0,,252.9,0
+U0355,handy-1786947356.wav,2026-08-17,2.34,I have already installed Codex,near_monolingual_english,ENGLISH|PROPNOUN,,,5,0,,128.2,0
+U0356,handy-1786947385.wav,2026-08-17,2.58,connect all of my cached models.,near_monolingual_english,ENGLISH|TECH,,,6,0,,139.5,0
+U0357,handy-1786947395.wav,2026-08-17,8.79,I also have downloaded other LFM models in my Hugging Face cache from Manslotia.,near_monolingual_english,ENGLISH|PROPNOUN|TECH,,,14,0,,95.6,0
+U0358,handy-1786947401.wav,2026-08-17,1.38,Ansloth.,unusable,SHORT,,,1,0,,43.5,
+U0359,handy-1786947633.wav,2026-08-17,3.09,"Yeah, I rather use Claude engine.",near_monolingual_english,ENGLISH|PROPNOUN|TECH,,,6,0,,116.5,0
+U0360,handy-1786947641.wav,2026-08-17,6.06,But can you connected directly to the my current cloud code?,near_monolingual_english,ARTIFACT|ENGLISH,,,11,0,,108.9,0
+U0361,handy-1786947652.wav,2026-08-17,5.67,because I have an enterprise plan and I can only authorize using login.,near_monolingual_english,ENGLISH,,,13,0,,137.6,0
+U0362,handy-1786947685.wav,2026-08-17,5.79,"No, we are not off the local path. The local path still works using on sloth.",near_monolingual_english,ENGLISH|PROPNOUN,,,16,0,,165.8,0
+U0365,handy-1786948153.wav,2026-08-17,5.97,that gives access to tokens even when my credit is reached and cloud code,near_monolingual_english,ENGLISH|TECH,,,14,0,,140.7,0
+U0366,handy-1786948159.wav,2026-08-17,4.44,I heard about it but I don't remember where it is or what post it was.,near_monolingual_english,ENGLISH,,,16,0,,216.2,0
+U0367,handy-1786948566.wav,2026-08-17,2.28,"Yeah, I want to rebuild the file.",near_monolingual_english,ENGLISH,,,7,0,,184.2,0
+U0368,handy-1786948727.wav,2026-08-17,1.14,its,unusable,SHORT,,,1,0,,52.6,
+U0369,handy-1786948736.wav,2026-08-17,5.04,it still says can't find bundled codex.,near_monolingual_english,ENGLISH,,,7,0,,83.3,0
+U0370,handy-1786948915.wav,2026-08-17,2.16,"Bypass them already, come on.",near_monolingual_english,ENGLISH,,,5,0,,138.9,0
+U0371,handy-1786948920.wav,2026-08-17,3.51,Let's not depend on ENV wears entirely.,near_monolingual_english,ENGLISH,,,7,0,,119.7,0
+U0372,handy-1786949251.wav,2026-08-17,1.47,Tell me what bro,near_monolingual_english,ENGLISH|SHORT,,,4,0,,163.3,0
+U0373,handy-1786949259.wav,2026-08-17,1.59,And is it fixed now?,near_monolingual_english,ENGLISH|SHORT,,,5,0,,188.7,0
+U0374,handy-1786949347.wav,2026-08-17,1.8,"Okay, we'll continue later.",near_monolingual_english,ENGLISH|SHORT,,,4,0,,133.3,0
+U0376,handy-1786970174.wav,2026-08-17,3.03,and then giving me the gravity analogy,near_monolingual_english,ENGLISH,,,7,0,,138.6,0
+U0378,handy-1786970645.wav,2026-08-17,1.38,Continue.,unusable,SHORT,,,1,0,,43.5,
+U0379,handy-1786971136.wav,2026-08-17,6.66,So will I have to run the omniroot proxy every time I use lot code,near_monolingual_english,ENGLISH,,,15,0,,135.1,0
+U0380,handy-1786971195.wav,2026-08-17,2.28,how to remove omni root them,near_monolingual_english,ENGLISH,,,6,0,,157.9,0
+U0381,handy-1786971400.wav,2026-08-17,2.22,edit change the settings.json,near_monolingual_english,ENGLISH|TECH,,,5,0,,135.1,0
+U0382,handy-1786971994.wav,2026-08-17,4.2,Yeah right for right now I only want to look at,near_monolingual_english,ENGLISH,,,11,0,,157.1,0
+U0383,handy-1786972007.wav,2026-08-17,10.23,the codex bundle or whatever the error comes every time when i am trying it out and that the codex bundle is not initialized or whatever,near_monolingual_english,ENGLISH|LONG,,,26,0,,152.5,0
+U0384,handy-1786972016.wav,2026-08-17,4.83,So see that again like I want to try out open clicking first.,near_monolingual_english,ENGLISH|NUMBER,,,13,0,,161.5,0
+U0385,handy-1786972019.wav,2026-08-17,1.38,open new,near_monolingual_english,ENGLISH|SHORT,,,2,0,,87.0,0
+U0386,handy-1786972028.wav,2026-08-17,1.56,properly,unusable,SHORT,,,1,0,,38.5,
+U0387,handy-1786972563.wav,2026-08-17,4.53,Can you check what's happening? It's not working or showing up as it normally should.,near_monolingual_english,ARTIFACT|ENGLISH,,,15,0,,198.7,0
+U0388,handy-1786976900.wav,2026-08-17,3.33,that northeastern also has a venture accelerator,near_monolingual_english,ENGLISH,,,7,0,,126.1,0
+U0389,handy-1786976914.wav,2026-08-17,3.51,I tried reaching out on Outlook as well.,near_monolingual_english,ENGLISH|PROPNOUN,,,8,0,,136.8,0
+U0390,handy-1786976924.wav,2026-08-17,8.82,but i feel it was the summer semester that's why idea is not working i guess currently,near_monolingual_english,ENGLISH,,,17,0,,115.6,0
+U0391,handy-1786994791.wav,2026-08-17,3.9,So what was the code that I submitted for HW12 release?,near_monolingual_english,ENGLISH|NUMBER,,,11,0,,169.2,0
+U0392,handy-1786995036.wav,2026-08-17,3.21,"Are, show me the code file itself, brother.",near_monolingual_english,ENGLISH,,,8,0,,149.5,0
+U0393,handy-1786995046.wav,2026-08-17,3.21,Give me the path file to the code.,near_monolingual_english,ENGLISH,,,8,0,,149.5,0
+U0395,handy-1786995936.wav,2026-08-17,2.97,"Hi, what is the time now?",near_monolingual_english,ENGLISH,,,6,0,,121.2,0
+U0396,handy-1787095301.wav,2026-08-18,1.14,cloud,unusable,SHORT,,,1,0,,52.6,
+U0397,handy-1787095347.wav,2026-08-18,1.68,slash resume,near_monolingual_english,ENGLISH|SHORT,,,2,0,,71.4,0
+U0399,handy-1787095417.wav,2026-08-18,2.19,Firstly invest for growth.,near_monolingual_english,ENGLISH,,,4,0,,109.6,0
+U0400,handy-1787095466.wav,2026-08-18,4.95,Firstly for the astro dictation arts,near_monolingual_english,ENGLISH,,,6,0,,72.7,0
+U0401,handy-1787095472.wav,2026-08-18,1.47,app,unusable,SHORT,,,1,0,,40.8,
+U0403,handy-1787095648.wav,2026-08-18,7.83,verify what other dictation models i had downloaded from the handy ai i think,near_monolingual_english,ENGLISH|TECH,,,14,0,,107.3,0
+U0406,handy-1787096158.wav,2026-08-18,5.28,Let's take a look at what has been gathered up.,near_monolingual_english,ENGLISH,,,10,0,,113.6,0
+U0407,handy-1787096274.wav,2026-08-18,5.31,why is the debug pile on side src.towerie,near_monolingual_english,ENGLISH,,,9,0,,101.7,0
+U0408,handy-1787096289.wav,2026-08-18,1.92,All pandi jama,near_monolingual_english,ENGLISH|SHORT,,,3,0,,93.8,0
+U0410,handy-1787101831.wav,2026-08-18,5.58,For coin just keep the latest version.,near_monolingual_english,ENGLISH,,,7,0,,75.3,0
+U0411,handy-1787101860.wav,2026-08-18,2.4,which is the 3.8,near_monolingual_english,ENGLISH|NUMBER,,,3,0,,75.0,0
+U0412,handy-1787101865.wav,2026-08-18,2.46,17 billion parameter model,near_monolingual_english,ENGLISH|NUMBER|TECH,,,3,0,,73.2,0
+U0413,handy-1787106118.wav,2026-08-18,10.5,"Currently open clicky has a really bad way of organizing the models to select for TTS, LLM and speech to text.",near_monolingual_english,ENGLISH|LONG|TECH,,,21,0,,120.0,0
+U0414,handy-1787106195.wav,2026-08-18,7.47,So I was thinking today we can redo the model selection thing in my version of openclicking.,near_monolingual_english,ENGLISH|TECH,,,17,0,,136.5,0
+U0415,handy-1787106215.wav,2026-08-18,5.58,the note i'm seeing currently is i'm experiencing that,near_monolingual_english,ENGLISH,,,9,0,,96.8,0
+U0416,handy-1787106230.wav,2026-08-18,11.01,"I can't see the virtual pet right now while I am, you know, I'm running the app while doing command plus R.",near_monolingual_english,ARTIFACT|ENGLISH|LONG,,,22,0,,119.9,0
+U0417,handy-1787106235.wav,2026-08-18,1.71,inside x code,near_monolingual_english,ENGLISH|SHORT,,,3,0,,105.3,0
+U0418,handy-1787106242.wav,2026-08-18,5.61,I don't know if the app has been updated or not.,near_monolingual_english,ARTIFACT|ENGLISH,,,11,0,,117.6,0
+U0419,handy-1787106253.wav,2026-08-18,4.47,Let me try after closing the app to export,near_monolingual_english,ENGLISH,,,9,0,,120.8,0
+U0420,handy-1787106260.wav,2026-08-18,2.31,by closing x,near_monolingual_english,ENGLISH,,,3,0,,77.9,0
+U0421,handy-1787106263.wav,2026-08-18,1.02,Okay. Your,near_monolingual_english,ENGLISH|PROPNOUN|SHORT,,,2,0,,117.6,0
+U0422,handy-1787106532.wav,2026-08-18,7.89,Yeah the bottle looks okay but I think the local preset was not firing it for some reason before,near_monolingual_english,ENGLISH,,,19,0,,144.5,0
+U0423,handy-1787106580.wav,2026-08-18,18.42,"Yeah, I want this redo to focus on back into the last edit using the toolbox for Astros settings and page or window for selecting the speech to text model.",near_monolingual_english,ENGLISH|LONG|PROPNOUN|TECH,,,30,0,,97.7,0
+U0424,handy-1787106591.wav,2026-08-18,2.76,and focus more on the upadashtha,near_monolingual_english,ENGLISH,,,6,0,,130.4,0
+U0425,handy-1787106597.wav,2026-08-18,1.47,open model,near_monolingual_english,ENGLISH|SHORT|TECH,,,2,0,,81.6,0
+U0426,handy-1787106627.wav,2026-08-18,7.5,and i want to try replacing the llm with liquid ai's lfm model,near_monolingual_english,ENGLISH|TECH,,,13,0,,104.0,0
+U0427,handy-1787106636.wav,2026-08-18,4.32,I was thinking off maybe using the eight billion parameter model,near_monolingual_english,ENGLISH|NUMBER|TECH,,,11,0,,152.8,0
+U0428,handy-1787106644.wav,2026-08-18,4.59,is the latest 2.5 lfm,near_monolingual_english,ENGLISH|NUMBER,,,4,0,,52.3,0
+U0429,handy-1787106660.wav,2026-08-18,7.68,and maybe attaching their own sigleth train architecture and utilizing it as a,near_monolingual_english,ENGLISH,,,13,0,,101.6,0
+U0430,handy-1787106666.wav,2026-08-18,2.49,vision and coder may be,near_monolingual_english,ENGLISH,,,5,0,,120.5,0
+U0431,handy-1787106726.wav,2026-08-18,9.33,yeah and populate the llm parts with my hugging face cache,near_monolingual_english,ENGLISH|TECH,,,11,0,,70.7,0
+U0432,handy-1787106745.wav,2026-08-18,11.61,and all the folders add all the folders into the path of the app which it will use to recognize all the models,near_monolingual_english,ENGLISH|LONG|TECH,,,23,0,,118.9,0
+U0433,handy-1787106759.wav,2026-08-18,7.74,I wanted to delete the gguf file for the vlm part of lfm.,near_monolingual_english,ENGLISH,,,13,0,,100.8,0
+U0434,handy-1787106767.wav,2026-08-18,3.48,Instead let's download an mlx quant.,near_monolingual_english,ENGLISH,,,6,0,,103.4,0
+U0435,handy-1787106774.wav,2026-08-18,1.98,of the seed model id,near_monolingual_english,ENGLISH|SHORT|TECH,,,5,0,,151.5,0
+U0436,handy-1787106783.wav,2026-08-18,1.26,Same,unusable,SHORT,,,1,0,,47.6,
+U0438,handy-1787106879.wav,2026-08-18,2.91,so that i can use it as a test back test build,near_monolingual_english,ENGLISH|TECH,,,12,0,,247.4,0
+U0441,handy-1787107838.wav,2026-08-18,3.0,and etcetera etcetera,unusable,ARTIFACT,,,3,0,,60.0,
+U0448,handy-1787107976.wav,2026-08-18,1.71,During the presentation,near_monolingual_english,ENGLISH|SHORT,,,3,0,,105.3,0
+U0451,handy-1787107999.wav,2026-08-18,6.93,I can't do that on a all local machine but I mean I definitely can try to,near_monolingual_english,ARTIFACT|ENGLISH,,,17,0,,147.2,0
+U0452,handy-1787108011.wav,2026-08-18,3.63,love veget like my vision is this washed,near_monolingual_english,ENGLISH,,,8,0,,132.2,0
+U0453,handy-1787108018.wav,2026-08-18,1.41,fast,unusable,SHORT,,,1,0,,42.6,
+U0456,handy-1787133533.wav,2026-08-19,1.62,Rakhi,unusable,SHORT,,,1,0,,37.0,
+U0457,handy-1787133562.wav,2026-08-19,1.2,che,unusable,GUJARATI|SHORT,,,1,0,,50.0,
+U0458,handy-1787134486.wav,2026-08-19,1.74,screen flow,near_monolingual_english,ENGLISH|SHORT,,,2,0,,69.0,0
+U0460,handy-1787134545.wav,2026-08-19,1.71,I'm trying to build,near_monolingual_english,ENGLISH|SHORT|TECH,,,4,0,,140.4,0
+U0461,handy-1787134693.wav,2026-08-19,4.2,I want to make my version of,near_monolingual_english,ENGLISH,,,7,0,,100.0,0
+U0462,handy-1787134699.wav,2026-08-19,2.25,a streaming model,near_monolingual_english,ENGLISH|TECH,,,3,0,,80.0,0
+U0463,handy-1787134709.wav,2026-08-19,5.43,and improve accuracy on code words commands like slash,near_monolingual_english,ENGLISH,,,9,0,,99.4,0
+U0464,handy-1787134713.wav,2026-08-19,1.2,dot.,unusable,SHORT,,,1,0,,50.0,
+U0465,handy-1787134870.wav,2026-08-19,8.73,like if i'm if i'm on whatsapp and i am texting someone with an indian name,near_monolingual_english,ENGLISH,,,16,0,,110.0,0
+U0466,handy-1787134882.wav,2026-08-19,8.55,that it should identify what language they might be speaking from the context as well,near_monolingual_english,ENGLISH,,,15,0,,105.3,0
+U0467,handy-1787134896.wav,2026-08-19,12.09,that all can be done by skills files right i want to integrate the skills thing like how claude code and codextus in the back end,near_monolingual_english,ENGLISH|LONG|TECH,,,26,0,,129.0,0
+U0468,handy-1787134917.wav,2026-08-19,2.1,So I want to see L.I.,near_monolingual_english,ENGLISH,,,7,0,,200.0,0
+U0469,handy-1787135054.wav,2026-08-19,3.72,What I will do later is on inference time.,near_monolingual_english,ENGLISH,,,9,0,,145.2,0
+U0470,handy-1787135061.wav,2026-08-19,4.98,I will code up customized kernels for each of the GPUs present.,near_monolingual_english,ENGLISH,,,12,0,,144.6,0
+U0471,handy-1787135066.wav,2026-08-19,3.48,and something for the macbook says well,near_monolingual_english,ENGLISH,,,7,0,,120.7,0
+U0472,handy-1787135080.wav,2026-08-19,2.01,so that,near_monolingual_english,ENGLISH,,,2,0,,59.7,0
+U0473,handy-1787135088.wav,2026-08-19,3.0,when i launch this as a product,near_monolingual_english,ENGLISH,,,7,0,,140.0,0
+U0474,handy-1787135096.wav,2026-08-19,7.44,or even a wider everything and encompassing project just to showcase it,near_monolingual_english,ENGLISH,,,12,0,,96.8,0
+U0475,handy-1787135118.wav,2026-08-19,6.0,and then i was gonna maybe set up,near_monolingual_english,ENGLISH,,,8,0,,80.0,0
+U0477,handy-1787135160.wav,2026-08-19,5.91,later on after getting some some data in my alpha testing,near_monolingual_english,ARTIFACT|ENGLISH,,,11,0,,111.7,0
+U0478,handy-1787135171.wav,2026-08-19,2.46,I can create my own custom one.,near_monolingual_english,ENGLISH|NUMBER,,,7,0,,170.7,0
+U0479,handy-1787135175.wav,2026-08-19,3.09,and keep training it using continual learning.,near_monolingual_english,ENGLISH,,,7,0,,135.9,0
+U0480,handy-1787135205.wav,2026-08-19,15.39,that way any model that i use will need a customized connector or a token converter that matches the input tokens vectors or tensors,near_monolingual_english,ENGLISH|LONG|TECH,,,24,0,,93.6,0
+U0481,handy-1787135215.wav,2026-08-19,2.64,"But yeah, I think that's still doable.",near_monolingual_english,ENGLISH,,,7,0,,159.1,0
+U0482,handy-1787135223.wav,2026-08-19,3.33,put it in r&d note currently,near_monolingual_english,ENGLISH,,,7,0,,126.1,0
+U0483,handy-1787135235.wav,2026-08-19,5.07,and give me advice first like is this doable is this real,near_monolingual_english,ENGLISH|NUMBER,,,12,0,,142.0,0
+U0484,handy-1787135244.wav,2026-08-19,7.86,because I seen twitter is blasting with very great news on open models.,near_monolingual_english,ENGLISH|TECH,,,13,0,,99.2,0
+U0485,handy-1787135253.wav,2026-08-19,2.88,and i feel that i can integrate it.,near_monolingual_english,ENGLISH,,,8,0,,166.7,0
+U0486,handy-1787135263.wav,2026-08-19,2.97,I just need a proper TTS model.,near_monolingual_english,ENGLISH|TECH,,,7,0,,141.4,0
+U0487,handy-1787135268.wav,2026-08-19,2.46,and I am building something to test that out,near_monolingual_english,ENGLISH,,,9,0,,219.5,0
+U0488,handy-1787135279.wav,2026-08-19,5.31,"It's like an open source, I will open source it, I am just building it.",near_monolingual_english,ENGLISH,,,15,0,,169.5,0
+U0489,handy-1787135292.wav,2026-08-19,7.53,like I'll build on browser extension that runs models through web gpu,near_monolingual_english,ENGLISH|TECH,,,12,0,,95.6,0
+U0490,handy-1787135300.wav,2026-08-19,4.23,and acts as a tool that will,near_monolingual_english,ENGLISH,,,7,0,,99.3,0
+U0491,handy-1787135304.wav,2026-08-19,2.37,Read things aloud for you.,near_monolingual_english,ARTIFACT|ENGLISH,,,5,0,,126.6,0
+U0492,handy-1787135312.wav,2026-08-19,5.49,"I think Microsoft Edge, the browser already has it, if I'm not wrong.",near_monolingual_english,ENGLISH|PROPNOUN,,,13,0,,142.1,0
+U0493,handy-1787136074.wav,2026-08-19,1.8,Has this been done already?,near_monolingual_english,ENGLISH|SHORT,,,5,0,,166.7,0
+U0494,handy-1787136277.wav,2026-08-19,2.07,I saw the damn demo.,near_monolingual_english,ENGLISH,,,5,0,,144.9,0
+U0495,handy-1787136292.wav,2026-08-19,3.57,Of CocoRot TTS I don't like the normal model voice.,near_monolingual_english,ENGLISH|PROPNOUN|TECH,,,10,0,,168.1,0
+U0496,handy-1787136304.wav,2026-08-19,3.3,I like the British male voice of Alton started.,near_monolingual_english,ENGLISH|PROPNOUN,,,9,0,,163.6,0
+U0497,handy-1787136320.wav,2026-08-19,3.69,it instead,unusable,,,,2,0,,32.5,
+U0499,handy-1787136505.wav,2026-08-19,2.55,I want to export this conversation.,near_monolingual_english,ENGLISH,,,6,0,,141.2,0
+U0500,handy-1787136509.wav,2026-08-19,2.43,Create me a markdown file.,near_monolingual_english,ENGLISH,,,5,0,,123.5,0
+U0501,handy-1787136619.wav,2026-08-19,4.53,I want to fork this conversation and start a new conversation with this context.,near_monolingual_english,ENGLISH,,,14,0,,185.4,0
+U0502,handy-1787136777.wav,2026-08-19,2.46,GitHub project portfolio directory,near_monolingual_english,ENGLISH|TECH,,,4,0,,97.6,0
+U0503,handy-1787137129.wav,2026-08-19,4.47,"I want to push this today, maybe tonight on product hunt.",near_monolingual_english,ENGLISH,,,11,0,,147.7,0
+U0504,handy-1787137137.wav,2026-08-19,4.56,just as an open source project and even github,near_monolingual_english,ENGLISH|TECH,,,9,0,,118.4,0
+U0505,handy-1787137145.wav,2026-08-19,4.8,Suggest me features that no one else or no other extension is focusing on.,near_monolingual_english,ENGLISH|NUMBER,,,14,0,,175.0,0
+U0506,handy-1787137155.wav,2026-08-19,4.11,Guess I saw a lot of TTS extensions.,near_monolingual_english,ENGLISH,,,8,0,,116.8,0
+U0508,handy-1787137283.wav,2026-08-19,5.85,and let's compete with Chrome's on built-in PDF viewer extension.,near_monolingual_english,ENGLISH|PROPNOUN,,,11,0,,112.8,0
+U0509,handy-1787137318.wav,2026-08-19,7.8,but in the dropdown not only kokoro is given right i want kokoro i want chatter boxes well,near_monolingual_english,ENGLISH,,,18,0,,138.5,0
+U0511,handy-1787137347.wav,2026-08-19,1.8,The vende launch,near_monolingual_english,ENGLISH|SHORT,,,3,0,,100.0,0
+U0512,handy-1787137711.wav,2026-08-19,6.66,and for that exact reason i was thinking sentence level inference,near_monolingual_english,ENGLISH,,,11,0,,99.1,0
+U0514,handy-1787137732.wav,2026-08-19,3.9,That is for its test time like on inference.,near_monolingual_english,ENGLISH,,,9,0,,138.5,0
+U0515,handy-1787137742.wav,2026-08-19,7.8,I don't think anyone making an extension would have thought on this this like at this deep level.,near_monolingual_english,ARTIFACT|ENGLISH,,,18,0,,138.5,0
+U0517,handy-1787137831.wav,2026-08-19,6.27,but the switch between stitches should also feel normal and natural,near_monolingual_english,ENGLISH,,,11,0,,105.3,0
+U0518,handy-1787151646.wav,2026-08-19,3.66,Can you show me each like open them in preview?,near_monolingual_english,ARTIFACT|ENGLISH,,,10,0,,163.9,0
+U0519,handy-1787192517.wav,2026-08-19,2.1,This was a summer course.,near_monolingual_english,ENGLISH,,,5,0,,142.9,0
+U0520,handy-1787192562.wav,2026-08-19,2.97,It was not compulsory for me to take it.,near_monolingual_english,ENGLISH,,,9,0,,181.8,0
+U0521,handy-1787192568.wav,2026-08-19,2.46,Kindly just rub it off my record.,near_monolingual_english,ENGLISH,,,7,0,,170.7,0
+U0522,handy-1787192584.wav,2026-08-19,4.44,Like it was not compulsory for me to take it this summer.,near_monolingual_english,ENGLISH,,,12,0,,162.2,0
+U0523,handy-1787192628.wav,2026-08-19,1.05,I come,near_monolingual_english,ENGLISH|SHORT,,,2,0,,114.3,0
+U0524,handy-1787192647.wav,2026-08-19,13.02,complete my 16 credits in this fall even if i take algorithms next sem to get a better grade in it,near_monolingual_english,ENGLISH|LONG|NUMBER,,,20,0,,92.2,0
+U0525,handy-1787192663.wav,2026-08-19,11.46,Bardwell this affect my intend to co-op for doing a co-op in the upcoming spring semester spring 27.,near_monolingual_english,ENGLISH|LONG|NUMBER,,,19,0,,99.5,0
+U0526,handy-1787223243.wav,2026-08-20,4.83,I have selected allow to save and send me a copy of my responses.,near_monolingual_english,ENGLISH,,,14,0,,173.9,0
+U0527,handy-1787223251.wav,2026-08-20,3.87,but i don't find them right now in my outlook,near_monolingual_english,ENGLISH,,,10,0,,155.0,0
+U0529,handy-1787224696.wav,2026-08-20,2.19,"No, I was unable to.",near_monolingual_english,ENGLISH,,,5,0,,137.0,0
+U0530,handy-1787224705.wav,2026-08-20,6.27,"I have something scheduled for me for the whole day. I mean, almost half of the day.",near_monolingual_english,ARTIFACT|ENGLISH,,,17,0,,162.7,0
+U0531,handy-1787224731.wav,2026-08-20,2.34,"Yeah, I've got my interview.",near_monolingual_english,ENGLISH,,,5,0,,128.2,0
+U0532,handy-1787224741.wav,2026-08-20,6.93,and an appointment at the social security administration,near_monolingual_english,ENGLISH,,,8,0,,69.3,0
+U0533,handy-1787224745.wav,2026-08-20,2.25,to get my SSN number,near_monolingual_english,ENGLISH,,,5,0,,133.3,0
+U0534,handy-1787224752.wav,2026-08-20,1.83,"I know, right?",near_monolingual_english,ARTIFACT|ENGLISH|SHORT,,,3,0,,98.4,0
+U0537,handy-1787230792.wav,2026-08-20,6.15,I want to do open the YouTube Music app from my applications directory.,near_monolingual_english,ENGLISH|PROPNOUN,,,13,0,,126.8,0
+U0539,handy-1787236984.wav,2026-08-20,2.61,Can you open due a display link for me?,near_monolingual_english,ARTIFACT|ENGLISH,,,9,0,,206.9,0
+U0540,handy-1787239960.wav,2026-08-20,1.47,Disclaimer.,unusable,SHORT,,,1,0,,40.8,
+U0541,handy-1787239966.wav,2026-08-20,1.17,Le,unusable,SHORT,,,1,0,,51.3,
+U0542,handy-1787273125.wav,2026-08-20,1.05,So,unusable,SHORT,,,1,0,,57.1,
+U0543,handy-1787273143.wav,2026-08-20,2.28,The death of Robin Hood.,near_monolingual_english,ENGLISH|PROPNOUN,,,5,0,,131.6,0
+U0544,handy-1787283958.wav,2026-08-20,6.0,draft a mail to patricia golf which is my coop advisor,near_monolingual_english,ENGLISH,,,11,0,,110.0,0
+U0545,handy-1787284181.wav,2026-08-20,1.25,Okay.,unusable,SHORT,,,1,0,,48.0,
+U0548,handy-1787284424.wav,2026-08-20,6.75,and i want to rebuild the app try testing everything if it works locally or not,near_monolingual_english,ENGLISH,,,16,0,,142.2,0
+U0549,handy-1787284451.wav,2026-08-20,4.92,liquid ai is lfm model as a default,near_monolingual_english,ENGLISH|TECH,,,8,0,,97.6,0
+U0550,handy-1787284477.wav,2026-08-20,2.49,use astro for dictation,near_monolingual_english,ENGLISH,,,4,0,,96.4,0
+U0552,handy-1787284861.wav,2026-08-21,1.98,and maybe also,near_monolingual_english,ENGLISH|SHORT,,,3,0,,90.9,0
+U0553,handy-1787284868.wav,2026-08-21,5.49,worked on it a little bit search the hugging face cache,near_monolingual_english,ENGLISH|TECH,,,11,0,,120.2,0
+U0555,handy-1787285253.wav,2026-08-21,1.29,I'm ready.,near_monolingual_english,ENGLISH|SHORT,,,2,0,,93.0,0
+U0557,handy-1787404738.wav,2026-08-22,1.59,Seedhe mod,near_monolingual_english,ENGLISH|SHORT,,,2,0,,75.5,0
+U0559,handy-1787405274.wav,2026-08-22,2.31,weight loss and muscle building at,near_monolingual_english,ENGLISH,,,6,0,,155.8,0
+U0560,handy-1787405278.wav,2026-08-22,2.46,a total body recomposition,near_monolingual_english,ENGLISH,,,4,0,,97.6,0
+U0561,handy-1787405321.wav,2026-08-22,1.68,exercise,unusable,SHORT,,,1,0,,35.7,
+U0562,handy-1787405331.wav,2026-08-22,4.41,like create all of them in a slide deck like visuals,near_monolingual_english,ENGLISH,,,11,0,,149.7,0
+U0563,handy-1787405337.wav,2026-08-22,4.11,and then compile them all in a pdf and then present it to me,near_monolingual_english,ENGLISH|TECH,,,14,0,,204.4,0
+U0564,handy-1787405341.wav,2026-08-22,2.28,using an artifact,near_monolingual_english,ENGLISH,,,3,0,,78.9,0
+U0565,handy-1787427618.wav,2026-08-22,5.07,So I don't know how to perform all and each exercise.,near_monolingual_english,ARTIFACT|ENGLISH,,,11,0,,130.2,0
+U0567,handy-1787428542.wav,2026-08-22,2.49,Convert the current exercises,near_monolingual_english,ENGLISH,,,4,0,,96.4,0
+U0568,handy-1787428550.wav,2026-08-22,3.27,From 2D infographics to 3D infographics.,near_monolingual_english,ENGLISH|NUMBER,,,6,0,,110.1,0
+U0569,handy-1787428558.wav,2026-08-22,6.36,Because in some exercises it is still not clear what the elbow positions should be.,near_monolingual_english,ENGLISH,,,15,0,,141.5,0
+U0571,handy-1787429135.wav,2026-08-22,6.93,verify that they show the range of motion of the exercises which I which are mentioned in the pdf,near_monolingual_english,ENGLISH,,,19,0,,164.5,0
+U0572,handy-1787429138.wav,2026-08-22,1.71,and just attach them there,near_monolingual_english,ENGLISH|SHORT,,,5,0,,175.4,0
+U0575,handy-1787579191.wav,2026-08-24,8.22,but is astro already rebuilt with clicky ready to be attached to it,near_monolingual_english,ENGLISH,,,13,0,,94.9,0
+U0577,handy-1787767366.wav,2026-08-26,2.37,And yeah I missed this,near_monolingual_english,ENGLISH,,,5,0,,126.6,0
+U0578,handy-1787767371.wav,2026-08-26,3.24,I missed typing with my Astro.,near_monolingual_english,ENGLISH|PROPNOUN,,,6,0,,111.1,0
+U0579,handy-1787772447.wav,2026-08-26,2.91,"Hey yo, am I audible?",near_monolingual_english,ENGLISH,,,5,0,,103.1,0
+U0581,handy-1787772484.wav,2026-08-26,5.28,like I have a .exe that is a launcher file for this,near_monolingual_english,ENGLISH,,,12,0,,136.4,0
+U0583,handy-1787772534.wav,2026-08-26,1.05,file,unusable,SHORT,,,1,0,,57.1,
+U0585,handy-1787798159.wav,2026-08-26,1.14,Hi.,unusable,SHORT,,,1,0,,52.6,
+U0586,handy-1787798169.wav,2026-08-26,1.59,What are you up to?,near_monolingual_english,ARTIFACT|ENGLISH|SHORT,,,5,0,,188.7,0
+U0587,handy-1787798418.wav,2026-08-26,5.76,Can you quote heroic app for me?,near_monolingual_english,ARTIFACT|ENGLISH,,,7,0,,72.9,0
+U0589,handy-1787798465.wav,2026-08-26,1.35,What is that command?,near_monolingual_english,ENGLISH|SHORT,,,4,0,,177.8,0
+U0590,handy-1787798791.wav,2026-08-26,11.34,How can I connect to like how can I connect cloud code to MCP servers which I already have installed in unsloath,near_monolingual_english,ENGLISH|LONG,,,22,0,,116.4,0
+U0591,handy-1787799091.wav,2026-08-26,4.74,I can only see these MCP servers connected right now.,near_monolingual_english,ENGLISH,,,10,0,,126.6,0
+U0592,handy-1787799110.wav,2026-08-26,1.8,I have already done that.,near_monolingual_english,ENGLISH|SHORT,,,5,0,,166.7,0
+U0593,handy-1787799126.wav,2026-08-26,4.47,Can you run that for me using desktop commander mcp?,near_monolingual_english,ARTIFACT|ENGLISH,,,10,0,,134.2,0
+U0594,handy-1787799149.wav,2026-08-26,6.24,I have already run it now and I'm also using it but it is still not connected so troubleshoot it for me,near_monolingual_english,ENGLISH,,,22,0,,211.5,0
+U0595,handy-1787799194.wav,2026-08-26,2.61,This is what I see when I enter that command,near_monolingual_english,ENGLISH,,,10,0,,229.9,0
+U0597,handy-1787799659.wav,2026-08-26,8.52,i saw the controller has like show up ajax input in the joystick panel that you had open previously,near_monolingual_english,ARTIFACT|ENGLISH,,,19,0,,133.8,0
+U0598,handy-1787799697.wav,2026-08-26,13.05,So now if I run with this venv like using the gaming porting toolkit 3.0.2,near_monolingual_english,ENGLISH|LONG|NUMBER,,,14,0,,64.4,0
+U0599,handy-1787799731.wav,2026-08-26,5.76,I haven't seen I haven't even launched the game right now.,near_monolingual_english,ENGLISH,,,11,0,,114.6,0
+U0600,handy-1787799754.wav,2026-08-26,14.7,I was just flagging out that I saw the joystick panel show up the controller named as wireless controller and inside x input it was inside parenthesis,near_monolingual_english,ENGLISH|LONG,,,27,0,,110.2,0
+U0601,handy-1787800308.wav,2026-08-26,2.07,will share what it what it shows.,near_monolingual_english,ENGLISH,,,7,0,,202.9,0
+U0602,handy-1787800373.wav,2026-08-26,2.67,Only action put has been expost.,near_monolingual_english,ENGLISH,,,6,0,,134.8,0
+U0603,handy-1787800580.wav,2026-08-26,2.01,Check the latest screenshots.,near_monolingual_english,ENGLISH,,,4,0,,119.4,0
+U0604,handy-1787800585.wav,2026-08-26,3.33,There are stored under screenshots directory under my test,near_monolingual_english,ENGLISH,,,9,0,,162.2,0
+U0605,handy-1787800594.wav,2026-08-26,1.44,desktop,unusable,SHORT,,,1,0,,41.7,
+U0606,handy-1787800965.wav,2026-08-26,7.08,No need you just have to know about that the controller is recognized on networks properly.,near_monolingual_english,ARTIFACT|ENGLISH,,,16,0,,135.6,0
+U0607,handy-1787800968.wav,2026-08-26,1.71,There is no input track.,near_monolingual_english,ENGLISH|SHORT,,,5,0,,175.4,0
+U0608,handy-1787800984.wav,2026-08-26,6.45,but again still isn't identifying it and recognizing it as any controller.,near_monolingual_english,ENGLISH,,,12,0,,111.6,0
+U0609,handy-1787800990.wav,2026-08-26,5.43,Xbox controller it is not working properly,near_monolingual_english,ENGLISH,,,7,0,,77.3,0
+U0610,handy-1787800996.wav,2026-08-26,2.88,emulation for ps5 dualsense,near_monolingual_english,ENGLISH|NUMBER,,,4,0,,83.3,0
+U0611,handy-1787801043.wav,2026-08-26,1.17,zero ek,near_monolingual_english,ENGLISH|NUMBER|SHORT,,,2,0,,102.6,0
+U0612,handy-1787801047.wav,2026-08-26,1.59,Hero ek,near_monolingual_english,ENGLISH|SHORT,,,2,0,,75.5,0
+U0613,handy-1787801700.wav,2026-08-26,12.09,Yeah crossover this vine is working in a better way but it's not opening or able to run spiderman too,near_monolingual_english,ENGLISH|LONG,,,20,0,,99.3,0
+U0614,handy-1787802123.wav,2026-08-26,2.64,I'm trying to run into crossover now.,near_monolingual_english,ENGLISH,,,7,0,,159.1,0
+U0615,handy-1787802133.wav,2026-08-26,5.82,with these added to we logged in the log,near_monolingual_english,ENGLISH,,,9,0,,92.8,0
+U0616,handy-1787802138.wav,2026-08-26,3.57,which will be said inside anand slash,near_monolingual_english,ENGLISH,,,7,0,,117.6,0
+U0617,handy-1787802142.wav,2026-08-26,2.37,library/logs,near_monolingual_english,ENGLISH,,,2,0,,50.6,0
+U0618,handy-1787802147.wav,2026-08-26,1.89,slash cross over,near_monolingual_english,ENGLISH|SHORT,,,3,0,,95.2,0
+U0619,handy-1787802344.wav,2026-08-26,2.7,no the input wasn't working correctly,near_monolingual_english,ENGLISH,,,6,0,,133.3,0
+U0620,handy-1787802349.wav,2026-08-26,2.85,even with xbox cosmetics,near_monolingual_english,ENGLISH,,,4,0,,84.2,0
+U0621,handy-1787802353.wav,2026-08-26,2.04,"That's the thing, that's the issue.",near_monolingual_english,ENGLISH,,,6,0,,176.5,0
+U0622,handy-1787802357.wav,2026-08-26,2.13,How can I launch it with Steam?,near_monolingual_english,ENGLISH|PROPNOUN,,,7,0,,197.2,0
+U0623,handy-1787802363.wav,2026-08-26,4.86,using my heroic vibe from the game porting,near_monolingual_english,ENGLISH,,,8,0,,98.8,0
+U0624,handy-1787802366.wav,2026-08-26,1.23,tool kit,near_monolingual_english,ENGLISH|SHORT,,,2,0,,97.6,0
+U0625,handy-1787802874.wav,2026-08-26,2.43,launcher_cpu_feature,near_monolingual_english,ENGLISH,,,3,0,,74.1,0
+U0626,handy-1787802880.wav,2026-08-26,2.7,AVX not present underscore message,near_monolingual_english,ENGLISH,,,5,0,,111.1,0
+U0627,handy-1787802887.wav,2026-08-26,3.6,is there that is coming up,near_monolingual_english,ENGLISH,,,6,0,,100.0,0
+U0628,handy-1787803904.wav,2026-08-27,2.07,"Okay, I found out another issue.",near_monolingual_english,ENGLISH,,,6,0,,173.9,0
+U0629,handy-1787803911.wav,2026-08-27,3.03,when i reconnect my ps five controller,near_monolingual_english,ENGLISH|NUMBER,,,7,0,,138.6,0
+U0630,handy-1787803919.wav,2026-08-27,5.19,On my macros I see two controllers created gamepad one,near_monolingual_english,ENGLISH|NUMBER,,,10,0,,115.6,0
+U0631,handy-1787803925.wav,2026-08-27,5.25,which is a Xbox controller which i think is a virtual pad,near_monolingual_english,ENGLISH|PROPNOUN,,,12,0,,137.1,0
+U0632,handy-1787803933.wav,2026-08-27,5.25,I did erase it before disconnect,near_monolingual_english,ENGLISH,,,6,0,,68.6,0
+U0633,handy-1787803939.wav,2026-08-27,4.92,and when i regard reconnected it appeared once again,near_monolingual_english,ENGLISH,,,9,0,,109.8,0
+U0634,handy-1787803951.wav,2026-08-27,8.7,so i can see both dualsense wireless controller as well as xbox controller in my game controllers settings,near_monolingual_english,ENGLISH,,,18,0,,124.1,0
+U0635,handy-1787803954.wav,2026-08-27,1.41,in marcos,near_monolingual_english,ENGLISH|SHORT,,,2,0,,85.1,0
+U0636,handy-1787803959.wav,2026-08-27,3.24,but gamepad one shows not connected right now,near_monolingual_english,ENGLISH|NUMBER,,,8,0,,148.1,0
+U0637,handy-1787805766.wav,2026-08-27,7.17,what happens is whenever i am trying to like connect my control,near_monolingual_english,ENGLISH,,,12,0,,100.4,0
+U0638,handy-1787805773.wav,2026-08-27,5.52,it getch confused between xbox and ps5 dual sense,near_monolingual_english,ENGLISH|NUMBER,,,9,0,,97.8,0
+U0639,handy-1787805787.wav,2026-08-27,5.31,I feel that the steam api .dll file,near_monolingual_english,ENGLISH|TECH,,,8,0,,90.4,0
+U0640,handy-1787805795.wav,2026-08-27,4.5,might not have the ice steam input api properly set up.,near_monolingual_english,ENGLISH|TECH,,,11,0,,146.7,0
+U0643,handy-1787926150.wav,2026-08-28,2.67,lag it launches on every restart,near_monolingual_english,ENGLISH,,,6,0,,134.8,0
+U0644,handy-1787926168.wav,2026-08-28,16.62,and it is the previous version which had open clicky system as well and i wanted gone like remove it from startup as well and i had deleted the app already but i still don't know why restarted when i restarted it just boots up again,near_monolingual_english,ARTIFACT|ENGLISH|LONG,,,46,0,,166.1,0
+U0645,handy-1787926176.wav,2026-08-28,5.85,and starts launching in that screen context loop that I told you about,near_monolingual_english,ARTIFACT|ENGLISH,,,13,0,,133.3,0
+U0646,handy-1787926204.wav,2026-08-28,5.13,Also wanted to check memory and obsidian files related to this project.,near_monolingual_english,ENGLISH,,,12,0,,140.4,0
+U0647,handy-1787926216.wav,2026-08-28,7.38,and tell me like where we currently stand what r&d work on the astro asr i did,near_monolingual_english,ENGLISH|TECH,,,18,0,,146.3,0
+U0648,handy-1787926228.wav,2026-08-28,9.66,what we tried what felt like give me the full storyline as a summary file and save it in my downloads,near_monolingual_english,ENGLISH,,,21,0,,130.4,0
+U0649,handy-1787926325.wav,2026-08-28,1.44,decision.,unusable,SHORT,,,1,0,,41.7,
+U0651,handy-1787927040.wav,2026-08-28,2.67,"Okay, continue the response.",near_monolingual_english,ENGLISH,,,4,0,,89.9,0
+U0652,handy-1787927655.wav,2026-08-28,6.45,"I'm already using the code-switching model, the one that I've wired up together.",near_monolingual_english,ENGLISH|NUMBER|TECH,,,14,0,,130.2,0
+U0653,handy-1787927659.wav,2026-08-28,2.58,with a quantized decoder,near_monolingual_english,ENGLISH,,,4,0,,93.0,0
+U0659,handy-1787927777.wav,2026-08-28,3.03,I didn't just want the results of R&D.,near_monolingual_english,ENGLISH,,,9,0,,178.2,0
+U0660,handy-1787928614.wav,2026-08-28,6.75,Okay let's continue and decide on it with later I'll explain what's going on,near_monolingual_english,ENGLISH,,,14,0,,124.4,0
+U0661,handy-1787928618.wav,2026-08-28,3.15,"After some time, give me a break.",near_monolingual_english,ENGLISH,,,7,0,,133.3,0
+U0663,handy-1787929285.wav,2026-08-28,15.24,and i want to upload my model files to hugging face so i can just put my hugging face link on inside the app for it to show up and just download it from there,near_monolingual_english,ENGLISH|LONG|TECH,,,35,0,,137.8,0
+U0664,handy-1787929298.wav,2026-08-28,9.9,so that way i can just finally push the code and also let my friend take a look at it and,near_monolingual_english,ENGLISH,,,21,0,,127.3,0
+U0669,handy-1787933200.wav,2026-08-28,3.96,"Bro, don't you remember that in every pull request that we make?",near_monolingual_english,ARTIFACT|ENGLISH,,,12,0,,181.8,0
+U0670,handy-1787933219.wav,2026-08-28,3.42,Don't add clot code like in the push,near_monolingual_english,ENGLISH,,,8,0,,140.4,0
+U0672,handy-1787933232.wav,2026-08-28,3.99,I don't want people to see that. I mean everybody uses AI today.,near_monolingual_english,ARTIFACT|ENGLISH,,,13,0,,195.5,0
+U0676,handy-1787963298.wav,2026-08-28,4.47,What is the modern task infrastructure for one of those kinds,near_monolingual_english,ENGLISH|NUMBER,,,11,0,,147.7,0
+U0678,handy-1787963331.wav,2026-08-28,1.2,and yes,near_monolingual_english,ENGLISH|SHORT,,,2,0,,100.0,0
+U0679,handy-1787963337.wav,2026-08-28,2.04,Okay.,unusable,,,,1,0,,29.4,
+U0683,handy-1787963829.wav,2026-08-28,2.19,everything directly,near_monolingual_english,ENGLISH,,,2,0,,54.8,0
+U0684,handy-1787963963.wav,2026-08-28,2.94,"Okay, I have regarding the update right now.",near_monolingual_english,ENGLISH,,,8,0,,163.3,0
+U0685,handy-1787964003.wav,2026-08-28,2.04,Download the model weights.,near_monolingual_english,ENGLISH|TECH,,,4,0,,117.6,0
+U0686,handy-1787964026.wav,2026-08-28,4.23,Then I am planned to rebuild the arc on my friend's laptop.,near_monolingual_english,ENGLISH,,,12,0,,170.2,0
+U0687,handy-1787964031.wav,2026-08-28,2.64,to say bhavishya workshop honge,near_monolingual_english,ENGLISH,,,5,0,,113.6,0
+U0688,handy-1787964041.wav,2026-08-28,5.91,to see if it can work properly the onboarding was well,near_monolingual_english,ENGLISH,,,11,0,,111.7,0
+U0689,handy-1787964177.wav,2026-08-28,2.76,I will send a report to you regarding later on this.,near_monolingual_english,ARTIFACT|ENGLISH,,,11,0,,239.1,0
+U0691,handy-1787973109.wav,2026-08-28,1.44,YouTube,unusable,SHORT,,,1,0,,41.7,
+U0692,handy-1787973121.wav,2026-08-28,2.1,India's got latent,near_monolingual_english,ENGLISH,,,3,0,,85.7,0
+U0693,handy-1787973341.wav,2026-08-28,11.16,So I had a wonderful idea like there are no voice age insurance full speech to speech or ASR models,near_monolingual_english,ENGLISH|LONG|TECH,,,20,0,,107.5,0
+U0695,handy-1787973372.wav,2026-08-28,5.22,then like in human mind like we already recognize what languages,near_monolingual_english,ENGLISH,,,11,0,,126.4,0
+U0696,handy-1787973377.wav,2026-08-28,3.81,but in a system design kind of way or approach,near_monolingual_english,ENGLISH,,,10,0,,157.5,0
+U0697,handy-1787973394.wav,2026-08-28,13.95,like how can i you know create a architecture train on it like train it on multilingual dataset of our customized dataset,near_monolingual_english,ARTIFACT|ENGLISH|LONG,,,22,0,,94.6,0
+U0698,handy-1787973403.wav,2026-08-28,7.32,such that it will be able to catch all these languages and,near_monolingual_english,ENGLISH,,,12,0,,98.4,0
+U0699,handy-1787973427.wav,2026-08-28,19.41,even understand the tone and structure like the tonality of the voice whenever a person uses three to four languages sometimes in a single sentence like they derive avoid from another language,near_monolingual_english,ENGLISH|LONG|NUMBER,,,32,0,,98.9,0
+U0700,handy-1787973432.wav,2026-08-28,3.09,in these situations,unusable,,,,3,0,,58.3,
+U0701,handy-1787973446.wav,2026-08-28,6.9,The conversation or the interaction is in a social sort of way. Sometimes it is a choke or something.,near_monolingual_english,ENGLISH|PROPNOUN,,,19,0,,165.2,0
+U0702,handy-1787973458.wav,2026-08-28,8.25,and there are no such system design in ai that will make just a single model understand,near_monolingual_english,ENGLISH|TECH,,,17,0,,123.6,0
+U0703,handy-1787973467.wav,2026-08-28,7.05,to his references and interaction like a human would,near_monolingual_english,ENGLISH,,,9,0,,76.6,0
+U0704,handy-1787973482.wav,2026-08-28,8.1,I mean I'd love to mimic that in a architecture design way as well but I was thinking like does,near_monolingual_english,ARTIFACT|ENGLISH,,,20,0,,148.1,0
+U0706,handy-1787973512.wav,2026-08-28,9.54,inside the models parameters or neurons only the subconscious kind cells fire up,near_monolingual_english,ENGLISH|TECH,,,13,0,,81.8,0
+U0707,handy-1787973526.wav,2026-08-28,7.08,like we have two kind of mine like the subconscious one and the conscious one,near_monolingual_english,ENGLISH|NUMBER,,,15,0,,127.1,0
+U0708,handy-1787973544.wav,2026-08-28,16.11,and i don't know which company from singapore released a paper and it had broken some rgqi benchmark i don't remember properly but it was featuring that duality of the human mind,near_monolingual_english,ARTIFACT|ENGLISH|LONG,,,32,0,,119.2,0
+U0710,handy-1787973610.wav,2026-08-28,5.52,heavy work for the bigger model like the llm,near_monolingual_english,ENGLISH|TECH,,,9,0,,97.8,0
+U0711,handy-1787973636.wav,2026-08-28,16.32,and the slm or maybe mixture of experts if the active parameter experts can you know be structured or converted or used or utilized,near_monolingual_english,ARTIFACT|ENGLISH|LONG,,,24,0,,88.2,0
+U0712,handy-1787973648.wav,2026-08-28,8.25,in such a way to power speech to speech agentic harness,near_monolingual_english,ENGLISH,,,11,0,,80.0,0
+U0713,handy-1787973669.wav,2026-08-28,3.06,So that technically,unusable,,,,3,0,,58.8,
+U0714,handy-1787973674.wav,2026-08-28,2.19,and even functionally,near_monolingual_english,ENGLISH,,,3,0,,82.2,0
+U0715,handy-1787973680.wav,2026-08-28,4.02,I'd love to achieve this.,near_monolingual_english,ENGLISH,,,5,0,,74.6,0
+U0716,handy-1787973973.wav,2026-08-28,2.79,then what do you suggest i should do,near_monolingual_english,ARTIFACT|ENGLISH,,,8,0,,172.0,0
+U0717,handy-1787974048.wav,2026-08-28,3.84,What was the icasts submission about?,near_monolingual_english,ENGLISH,,,6,0,,93.8,0
+U0718,handy-1787974065.wav,2026-08-28,2.19,Like what topic was it about?,near_monolingual_english,ENGLISH,,,6,0,,164.4,0
+U0722,handy-1788033586.wav,2026-08-29,1.47,using terminal,near_monolingual_english,ENGLISH|SHORT|TECH,,,2,0,,81.6,0
+U0723,handy-1788033591.wav,2026-08-29,1.5,Oh Rachel,near_monolingual_english,ENGLISH|PROPNOUN|SHORT,,,2,0,,80.0,0
+U0725,handy-1788038658.wav,2026-08-29,7.11,Can you scrape this and get me the cheat codes for PC?,near_monolingual_english,ARTIFACT|ENGLISH,,,12,0,,101.3,0
+U0727,handy-1788038740.wav,2026-08-29,1.62,in downloads,near_monolingual_english,ENGLISH|SHORT,,,2,0,,74.1,0
+U0728,handy-1788038785.wav,2026-08-29,8.79,I'm asking you to organize these scraped cheat codes and create a text file and save it in my downloads folder.,near_monolingual_english,ARTIFACT|ENGLISH,,,21,0,,143.3,0
+U0729,handy-1788038958.wav,2026-08-29,7.44,I want to spawn a good car that looks cool and has good speed.,near_monolingual_english,ENGLISH,,,14,0,,112.9,0
+U0730,handy-1788071498.wav,2026-08-30,3.63,I want to mention a few more changes in that.,near_monolingual_english,ENGLISH,,,10,0,,165.3,0
+U0731,handy-1788071576.wav,2026-08-30,2.52,mention any oh changes in the app,near_monolingual_english,ENGLISH,,,7,0,,166.7,0
+U0732,handy-1788071822.wav,2026-08-30,7.41,it even it might even be on my laptop like in the project directory i don't know for sure,near_monolingual_english,ARTIFACT|ENGLISH,,,19,0,,153.8,0
+U0733,handy-1788071857.wav,2026-08-30,9.3,find that like on my device there might be in the github project repository folder,near_monolingual_english,ENGLISH|TECH,,,15,0,,96.8,0
+U0734,handy-1788071866.wav,2026-08-30,8.19,I had planned to do some mic and verb on it and then submit it and publish it,near_monolingual_english,ENGLISH,,,18,0,,131.9,0
+U0738,handy-1788110116.wav,2026-08-30,4.08,So is the GitHub repository now ready to be,near_monolingual_english,ENGLISH|PROPNOUN|TECH,,,9,0,,132.4,0
+U0740,handy-1788110134.wav,2026-08-30,9.96,Also like I want to share it with my friend first that's why I'm asking like I'll download it on his macOS laptop,near_monolingual_english,ENGLISH|NUMBER,,,23,0,,138.6,0
+U0741,handy-1788110137.wav,2026-08-30,1.17,Maakon book,near_monolingual_english,ENGLISH|SHORT,,,2,0,,102.6,0
+U0742,handy-1788110143.wav,2026-08-30,1.38,MacBook,unusable,SHORT,,,1,0,,43.5,
+U0743,handy-1788110150.wav,2026-08-30,3.3,So I'll get to know the real deal with dogs as well.,near_monolingual_english,ARTIFACT|ENGLISH,,,12,0,,218.2,0
+U0746,handy-1788110522.wav,2026-08-30,2.04,Ready ho,near_monolingual_english,ENGLISH,,,2,0,,58.8,0
+U0747,handy-1788116437.wav,2026-08-30,4.89,Well do I have to just run like just run Tory,near_monolingual_english,ENGLISH|PROPNOUN,,,11,0,,135.0,0
+U0755,handy-1788117255.wav,2026-08-30,2.04,it is,near_monolingual_english,ENGLISH,,,2,0,,58.8,0
+U0760,handy-1788117431.wav,2026-08-30,2.19,could say,near_monolingual_english,ENGLISH,,,2,0,,54.8,0
+U0762,handy-1788117526.wav,2026-08-30,6.45,Once the app is actually working properly on my friend's Mac,near_monolingual_english,ARTIFACT|ENGLISH|PROPNOUN,,,11,0,,102.3,0
+U0763,handy-1788117540.wav,2026-08-30,9.51,then i will start on the elicitation script i will like recite everything and record using my own model and see how it performs,near_monolingual_english,ENGLISH|TECH,,,24,0,,151.4,0
+U0765,handy-1788117550.wav,2026-08-30,1.44,using the app,near_monolingual_english,ENGLISH|SHORT,,,3,0,,125.0,0
+U0767,handy-1788117576.wav,2026-08-30,2.7,So I was thinking of using the same,near_monolingual_english,ENGLISH,,,8,0,,177.8,0
+U0769,handy-1788117591.wav,2026-08-30,5.82,"So that it improves accuracy across English, Hinglish, Gujlish.",near_monolingual_english,ENGLISH|PROPNOUN,,,9,0,,92.8,0
+U0770,handy-1788117611.wav,2026-08-30,14.19,and i will add other data set and like for training as well to make it preserve its dictation quality across other languages as well,near_monolingual_english,ENGLISH|LONG,,,25,0,,105.7,0
+U0772,handy-1788117680.wav,2026-08-30,5.1,I will open obsidian and start reading them out loud.,near_monolingual_english,ENGLISH,,,10,0,,117.6,0
+U0774,handy-1788117697.wav,2026-08-30,6.78,but i already have the script so i will take the script and paste the voice recordings and pair them,near_monolingual_english,ENGLISH,,,20,0,,177.0,0
+U0777,handy-1788117929.wav,2026-08-30,8.79,MLX VM ka back end ho jayega na work karega na if that doesn't work then the astro model won't work on his device,near_monolingual_english,ENGLISH|TECH,,,24,0,,163.8,0
+U0782,handy-1788118031.wav,2026-08-30,8.64,so that when he clicks on the download button for my model it the back end already gets resolved or model turant load ho jaye,near_monolingual_english,ENGLISH|TECH,,,25,0,,173.6,0
+U0784,handy-1788118096.wav,2026-08-30,10.68,such that my friend knows how to install like give him the command to clone it and then do run bundory,near_monolingual_english,ENGLISH|LONG,,,21,0,,118.0,0
+U0785,handy-1788118145.wav,2026-08-30,16.8,Yeah so for the envs to not break or anything add a list of commands that makes my friend no what like how to install what env to set up while going forward with the build,near_monolingual_english,ENGLISH|LONG|TECH,,,36,0,,128.6,0
+U0787,handy-1788118470.wav,2026-08-30,5.79,like the vision for my app like after in the future the perfect app would be,near_monolingual_english,ENGLISH,,,16,0,,165.8,0
+U0788,handy-1788118473.wav,2026-08-30,1.89,A mix of abilities.,near_monolingual_english,ENGLISH|SHORT,,,4,0,,127.0,0
+U0789,handy-1788118482.wav,2026-08-30,4.92,like it borrows its ASR from handy jemma,near_monolingual_english,ENGLISH|TECH,,,8,0,,97.6,0
+U0790,handy-1788118512.wav,2026-08-30,1.89,is given to a vl,near_monolingual_english,ENGLISH|SHORT,,,5,0,,158.7,0
+U0792,handy-1788118528.wav,2026-08-30,2.07,like the render pbox,near_monolingual_english,ENGLISH,,,4,0,,115.9,0
+U0793,handy-1788119527.wav,2026-08-30,9.78,My friend wants to push his own branch so that he can also work on the app on his own,near_monolingual_english,ENGLISH|TECH,,,20,0,,122.7,0
+U0794,handy-1788119535.wav,2026-08-30,5.13,"How do I give him access to my reposort, repository?",near_monolingual_english,ENGLISH|TECH,,,10,0,,117.0,0
+U0795,handy-1788119927.wav,2026-08-30,2.16,Ata maaji satakli,near_monolingual_english,ENGLISH,,,3,0,,83.3,0
+U0796,handy-1788119962.wav,2026-08-30,2.67,Daneshro Rishi ne nesreno,near_monolingual_english,ENGLISH|PROPNOUN,,,4,0,,89.9,0
+U0798,handy-1788120373.wav,2026-08-30,4.44,What was the command to create a new env inside conda?,near_monolingual_english,ENGLISH,,,11,0,,148.6,0
+U0800,handy-1788121814.wav,2026-08-30,3.84,"But banan run Tory build also was failing, right?",near_monolingual_english,ENGLISH|PROPNOUN|TECH,,,9,0,,140.6,0
+U0801,handy-1788122297.wav,2026-08-30,1.56,So download,near_monolingual_english,ENGLISH|SHORT,,,2,0,,76.9,0
+U0803,handy-1788132977.wav,2026-08-30,2.31,Where should I enter those commands?,near_monolingual_english,ENGLISH,,,6,0,,155.8,0
+U0804,handy-1788132986.wav,2026-08-30,3.0,like under which directory should I enter them,near_monolingual_english,ENGLISH,,,8,0,,160.0,0
+U0805,handy-1788133056.wav,2026-08-30,6.24,that I want to use the auto company agents that it has already it already has in the repo,near_monolingual_english,ENGLISH|TECH,,,19,0,,182.7,0
+U0806,handy-1788133061.wav,2026-08-30,2.64,using codex or clot code,near_monolingual_english,ENGLISH,,,5,0,,113.6,0
+U0808,handy-1788133088.wav,2026-08-30,6.66,another open source models to plug into my either codex or claude god like harshish,near_monolingual_english,ENGLISH|TECH,,,15,0,,135.1,0
+U0809,handy-1788133812.wav,2026-08-30,12.24,now again start using like giving it giving cloud code commands and it will use the agents to work on the project and files and also store the memory as well right,near_monolingual_english,ENGLISH|LONG|TECH,,,32,0,,156.9,0
+U0810,handy-1788134481.wav,2026-08-30,4.32,report of verda karant development stand,near_monolingual_english,ENGLISH,,,6,0,,83.3,0
+U0811,handy-1788134491.wav,2026-08-30,8.73,I wanted to combine the markdowns from my Obsidian project vault as well as the full repository,near_monolingual_english,ENGLISH|PROPNOUN|TECH,,,17,0,,116.8,0
+U0812,handy-1788134507.wav,2026-08-30,13.08,include all code details or just point the or just create a md file i want to use i want to transfer this session to another cloud code agent,near_monolingual_english,ENGLISH|LONG|TECH,,,29,0,,133.0,0
+U0813,handy-1788137092.wav,2026-08-30,6.75,"Okay, so fix the vorhanden and I wanted to save this context file in the Gbreed",near_monolingual_english,ENGLISH|PROPNOUN,,,16,0,,142.2,0
+U0814,handy-1788137110.wav,2026-08-30,9.66,add but the developers on this task to make changes related to the first point the auto start default,near_monolingual_english,ENGLISH|NUMBER,,,19,0,,118.0,0
+U0818,handy-1788242803.wav,2026-09-01,3.21,Then treat Astro as an MVP.,near_monolingual_english,ENGLISH|PROPNOUN,,,6,0,,112.1,0
+U0819,handy-1788243436.wav,2026-09-01,1.29,I wanted to make,near_monolingual_english,ENGLISH|SHORT,,,4,0,,186.0,0
+U0820,handy-1788243441.wav,2026-09-01,1.11,eight,unusable,NUMBER|SHORT,,,1,0,,54.1,
+U0821,handy-1788243590.wav,2026-09-01,1.56,backpack,unusable,SHORT,,,1,0,,38.5,
+U0822,handy-1788243610.wav,2026-09-01,1.62,Macbook,unusable,SHORT,,,1,0,,37.0,
+U0823,handy-1788243821.wav,2026-09-01,1.86,Oncho create a plan,near_monolingual_english,ENGLISH|SHORT,,,4,0,,129.0,0
+U0824,handy-1788272765.wav,2026-09-01,7.71,Yeah push it to astro repo the astro branch,near_monolingual_english,ENGLISH|TECH,,,9,0,,70.0,0
+U0825,handy-1788272774.wav,2026-09-01,8.01,make sure not to attach any of the important files in the wrapper,near_monolingual_english,ENGLISH,,,13,0,,97.4,0
+U0827,handy-1788273046.wav,2026-09-01,6.21,but that should also work flawlessly right if properly baked into the code of the,near_monolingual_english,ENGLISH,,,15,0,,144.9,0
+U0828,handy-1788273964.wav,2026-09-01,4.95,I wanted to purge all the records of the app anydesk from my device.,near_monolingual_english,ENGLISH,,,14,0,,169.7,0
+U0829,handy-1788273973.wav,2026-09-01,7.83,Do a proper clean up so that I can install its latest version. The app was acting really weird on my device.,near_monolingual_english,ENGLISH|PROPNOUN,,,22,0,,168.6,0
+U0830,handy-1788274228.wav,2026-09-01,2.1,Any day is using home brew.,near_monolingual_english,ENGLISH,,,6,0,,171.4,0
+U0831,handy-1788285608.wav,2026-09-01,2.67,Your first project is installed.,near_monolingual_english,ENGLISH|NUMBER,,,5,0,,112.4,0
+U0834,handy-1788285661.wav,2026-09-01,2.25,I want you to,near_monolingual_english,ARTIFACT|ENGLISH,,,4,0,,106.7,0
+U0835,handy-1788285671.wav,2026-09-01,3.6,Look at GitHub project board khol lo directory,near_monolingual_english,ENGLISH|PROPNOUN|TECH,,,8,0,,133.3,0
+U0836,handy-1788285675.wav,2026-09-01,1.05,and,unusable,SHORT,,,1,0,,57.1,
+U0837,handy-1788285681.wav,2026-09-01,2.82,look under ashrodik ala,near_monolingual_english,ENGLISH,,,4,0,,85.1,0
+U0839,handy-1788305854.wav,2026-09-01,7.2,"Yo Michael, what does now the activity bar show me in the Astro app?",near_monolingual_english,ENGLISH|PROPNOUN,,,14,0,,116.7,0
+U0840,handy-1788306098.wav,2026-09-01,7.08,Let's get more workers started on the to-dos.,near_monolingual_english,ENGLISH,,,9,0,,76.3,0
+U0843,handy-1788306839.wav,2026-09-01,2.58,publish a research paper on it,near_monolingual_english,ENGLISH,,,6,0,,139.5,0
+U0844,handy-1788306886.wav,2026-09-01,5.79,So I wanted to save a file the thing is I want to benchmark all of the,near_monolingual_english,ENGLISH,,,17,0,,176.2,0
+U0845,handy-1788306890.wav,2026-09-01,1.92,models present in the,near_monolingual_english,ENGLISH|SHORT|TECH,,,4,0,,125.0,0
+U0846,handy-1788306896.wav,2026-09-01,3.81,and the jawa four and the current astro,near_monolingual_english,ENGLISH|NUMBER,,,8,0,,126.0,0
+U0847,handy-1788306899.wav,2026-09-01,1.08,Astra,unusable,SHORT,,,1,0,,55.6,
+U0848,handy-1788306913.wav,2026-09-01,1.65,Another goal.,near_monolingual_english,ENGLISH|SHORT,,,2,0,,72.7,0
+U0849,handy-1788306921.wav,2026-09-01,1.25,aap,unusable,SHORT,,,1,1,aap,48.0,
+U0850,handy-1788306929.wav,2026-09-01,3.15,try to beat all those benchmarks,near_monolingual_english,ENGLISH,,,6,0,,114.3,0
