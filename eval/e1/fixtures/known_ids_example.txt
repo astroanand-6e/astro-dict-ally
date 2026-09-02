@@ -1,0 +1,6 @@
+# utt_ids allowed in the fixture worksheet
+ex-001
+ex-002
+ex-003
+ex-004
+ex-005
