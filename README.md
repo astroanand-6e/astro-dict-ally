@@ -59,9 +59,13 @@ for almost no size saving. 3-bit was tried and is unusable: WER 260%, runaway re
 
 ## Setup
 
-**You need:** a Mac with **Apple Silicon** (M1 or later — MLX has no Intel path),
-[Bun](https://bun.sh), [Rust](https://rustup.rs), Xcode Command Line Tools, and
-Python 3.10+.
+**You need:** a Mac, [Bun](https://bun.sh), [Rust](https://rustup.rs), Xcode
+Command Line Tools, and Python 3.10+.
+
+**Apple Silicon (M1 or later) is required for the code-switch model** — that
+model runs on MLX, and MLX has no Intel path. It is not a requirement for the
+rest of Astro: the 67 in-process speech models are ONNX/GGML, and the build has
+a working Intel path (see [BUILD.md](BUILD.md)).
 
 ```bash
 xcode-select --install                      # if you have not already
@@ -80,26 +84,26 @@ mkdir -p src-tauri/resources/models
 curl -o src-tauri/resources/models/silero_vad_v4.onnx \
   https://blob.handy.computer/silero_vad_v4.onnx
 
-bun run tauri build
+bun run build:macos
 ```
 
 If cmake complains, prefix the build:
-`CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run tauri build`
+`CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run build:macos`
 
-**Signing.** With no certificate configured, Tauri signs the app ad-hoc and it
-runs fine locally. The catch is that an ad-hoc signature changes on every build,
-and macOS ties Accessibility and Microphone grants to the signature — so every
-rebuild silently drops the permissions and the hotkey stops working until you
-re-grant them.
+**Build with `bun run build:macos`, not `bun run tauri build`.** On macOS the
+bare Tauri build signs the app **ad-hoc**, and an ad-hoc signature changes on
+every build. macOS ties Accessibility and Microphone grants to the signature, so
+every rebuild silently drops both and the global hotkey stops working until you
+re-grant them. `build:macos` resolves a real signing identity out of your
+keychain and exports it for you, so the signature — and the grants — survive
+rebuilds. It forwards its arguments to `tauri build`, needs no `export` of your
+own, and on Intel it also picks up Homebrew's ONNX Runtime automatically.
+Details in [BUILD.md](BUILD.md).
 
-If you have an Apple Developer certificate, point the build at it and the grants
-survive rebuilds:
-
-```bash
-security find-identity -v -p codesigning     # copy the quoted name
-export APPLE_SIGNING_IDENTITY="Apple Development: you@example.com (TEAMID)"
-bun run tauri build
-```
+If your keychain holds no codesigning certificate the script says so and stops.
+A free Apple ID gets you an *Apple Development* certificate through Xcode, and
+that is enough here: it cannot be notarized, but it is **stable**, which is the
+property the permission grants depend on.
 
 **Full Xcode is not required** — Command Line Tools are enough. The build detects
 a CLT-only toolchain and falls back to stubs for Apple Intelligence
@@ -110,8 +114,12 @@ The app lands in `src-tauri/target/release/bundle/macos/Astro.app` — drag it t
 Applications. `bun run tauri dev` runs it without bundling.
 
 **macOS will refuse to open it the first time.** The build is signed but not
-notarized, so use **right-click → Open**, then confirm. Double-clicking just
-shows a "cannot be opened" error. Once done, it opens normally forever.
+notarized, so double-clicking reports that macOS "cannot check it for malicious
+software". Open **System Settings → Privacy & Security**, scroll down to
+Security, and click **Open Anyway** beside the message naming Astro, then
+confirm. After that it opens normally forever. (Control-click → Open used to be
+the way to do this; macOS 15 removed that bypass for un-notarized apps, so it no
+longer works.)
 
 Astro asks for **Microphone** and **Accessibility** permission — the second is
 what lets the global hotkey work at all.
@@ -149,12 +157,12 @@ export ASTRO_CODESWITCH_LOCAL_DIR=/path/to/e4b-dec4bit
 
 | symptom | cause |
 |---|---|
-| "cannot be opened" | not notarized — right-click → Open |
+| "cannot be opened" | not notarized — System Settings → Privacy & Security → Open Anyway |
 | hotkey does nothing | Accessibility permission not granted |
 | Code-Switch model fails to load | server venv missing, or working directory not set in Settings |
 | `setup.sh` refuses to run | not Apple Silicon — MLX cannot run on Intel |
 | build fails at codesign | a certificate is configured that you do not have — unset `APPLE_SIGNING_IDENTITY` |
-| permissions reset after every rebuild | ad-hoc signing; set `APPLE_SIGNING_IDENTITY` |
+| permissions reset after every rebuild | built with bare `tauri build` (ad-hoc signing) — use `bun run build:macos` |
 | shows as "handy" in System Settings | old build — `mainBinaryName` fixes this |
 
 ## Shortcuts
