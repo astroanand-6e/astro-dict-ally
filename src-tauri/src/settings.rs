@@ -457,6 +457,18 @@ pub struct AppSettings {
     /// Astro side today — Clicky itself decides how to route based on this.
     #[serde(default = "default_clicky_orchestrator")]
     pub clicky_orchestrator: String,
+    /// Whether Astro manages a `cua-driver mcp` process (upstream `trycua/cua`'s
+    /// computer-use MCP server; see `docs/CUA-RUNTIME.md`). Off by default —
+    /// this binary can request Accessibility/Screen Recording, and that ask
+    /// must stay a deliberate, user-initiated action, never a side effect of
+    /// upgrading Astro.
+    #[serde(default = "default_cua_driver_enabled")]
+    pub cua_driver_enabled: bool,
+    /// Explicit path to the `cua-driver` binary. Empty string means
+    /// auto-resolve: env override, then this app's bundled copy, then the
+    /// well-known install paths — see `CuaDriverClient::resolve_binary_path`.
+    #[serde(default = "default_cua_driver_binary_path")]
+    pub cua_driver_binary_path: String,
     #[serde(default)]
     pub onboarding_completed: bool,
     #[serde(default = "default_always_on_microphone")]
@@ -637,6 +649,14 @@ fn default_clicky_enabled() -> bool {
 
 fn default_clicky_orchestrator() -> String {
     "local-qwen-35b".to_string()
+}
+
+fn default_cua_driver_enabled() -> bool {
+    false
+}
+
+fn default_cua_driver_binary_path() -> String {
+    "".to_string()
 }
 
 const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 1;
@@ -1032,6 +1052,8 @@ pub fn get_default_settings() -> AppSettings {
         clicky_autostart_cwd: default_clicky_autostart_cwd(),
         clicky_enabled: default_clicky_enabled(),
         clicky_orchestrator: default_clicky_orchestrator(),
+        cua_driver_enabled: default_cua_driver_enabled(),
+        cua_driver_binary_path: default_cua_driver_binary_path(),
         onboarding_completed: false,
         always_on_microphone: false,
         selected_microphone: None,

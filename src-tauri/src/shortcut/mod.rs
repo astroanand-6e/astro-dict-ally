@@ -1496,6 +1496,88 @@ pub fn change_clicky_orchestrator_setting(
     Ok(())
 }
 
+#[tauri::command]
+#[specta::specta]
+pub fn change_cua_driver_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.cua_driver_enabled = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_cua_driver_binary_path_setting(
+    app: AppHandle,
+    binary_path: String,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.cua_driver_binary_path = binary_path;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// Result of checking whether this manager currently holds a live
+/// `cua-driver mcp` child, surfaced to the settings UI. See
+/// `CuaDriverClient::is_running` for why this is a state read, not a probe —
+/// there is no network port to check the way `clicky_health` checks one.
+#[derive(Serialize, Clone, Debug, Type)]
+pub struct CuaDriverStatus {
+    pub running: bool,
+    pub message: String,
+}
+
+/// Reports whether `cua-driver mcp` is currently running under this manager.
+/// Never spawns it — a passive read for the settings UI, same spirit as
+/// `clicky_health` but without a network probe to make (see the struct doc
+/// comment on `CuaDriverClient`).
+#[tauri::command]
+#[specta::specta]
+pub async fn cua_driver_status(app: AppHandle) -> CuaDriverStatus {
+    let client = app
+        .state::<std::sync::Arc<crate::managers::cua_driver::CuaDriverClient>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        if client.is_running() {
+            CuaDriverStatus {
+                running: true,
+                message: "cua-driver is running.".to_string(),
+            }
+        } else {
+            CuaDriverStatus {
+                running: false,
+                message: "cua-driver is not running.".to_string(),
+            }
+        }
+    })
+    .await
+    .expect("cua_driver_status panicked")
+}
+
+/// Starts `cua-driver mcp` if it isn't already running, using the
+/// currently-configured `cua_driver_binary_path` (empty = auto-resolve).
+/// This is the one path in Astro that can cause `cua-driver` to prompt for
+/// Accessibility/Screen Recording — it must only ever run from an explicit
+/// user action (a settings-page button), never from app startup or a
+/// background timer, matching `cua_driver_enabled` being off by default.
+#[tauri::command]
+#[specta::specta]
+pub async fn cua_driver_start(app: AppHandle) -> Result<(), String> {
+    let client = app
+        .state::<std::sync::Arc<crate::managers::cua_driver::CuaDriverClient>>()
+        .inner()
+        .clone();
+    let binary_path = settings::get_settings(&app).cua_driver_binary_path;
+    tauri::async_runtime::spawn_blocking(move || {
+        client
+            .ensure_running(&binary_path)
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .expect("cua_driver_start panicked")
+}
+
 // ============================================================================
 // Agent Session Audit Trail Commands
 // ============================================================================

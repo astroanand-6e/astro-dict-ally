@@ -189,6 +189,13 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         settings::get_settings(app_handle).clicky_base_url,
     ));
 
+    // Like `clicky_client` above, `cua-driver`'s lifetime is app-scoped, not
+    // tied to a selected model. See `docs/CUA-WIRING.md` for what this is and
+    // why it's off by default.
+    let cua_driver_client = Arc::new(managers::cua_driver::CuaDriverClient::new(
+        app_handle.clone(),
+    ));
+
     // Initialize the transcribe-cpp native backend (logging + backend module
     // registration) once, before any whisper model is loaded.
     managers::transcription::init_transcribe_backend();
@@ -203,6 +210,7 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(history_manager.clone());
     app_handle.manage(agent_store.clone());
     app_handle.manage(clicky_client.clone());
+    app_handle.manage(cua_driver_client.clone());
     app_handle.manage(tray::CurrentTrayIconState::new());
 
     // If the user has opted into the Clicky agent integration, adopt-or-spawn
@@ -220,6 +228,24 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                     &settings.clicky_autostart_cwd,
                 ) {
                     log::warn!("Clicky did not start at launch: {}", e);
+                }
+            });
+        }
+    }
+
+    // Same shape as the Clicky autostart block above, for `cua-driver`.
+    // `cua_driver_enabled` defaults to false (see `settings.rs`), so this is a
+    // no-op on a normal launch and only ever fires after a user has
+    // explicitly opted in via settings — see `docs/CUA-WIRING.md` for why
+    // that deliberateness matters here (this binary can prompt for
+    // Accessibility/Screen Recording).
+    {
+        let settings = settings::get_settings(app_handle);
+        if settings.cua_driver_enabled {
+            let cua_driver_client = cua_driver_client.clone();
+            std::thread::spawn(move || {
+                if let Err(e) = cua_driver_client.ensure_running(&settings.cua_driver_binary_path) {
+                    log::warn!("cua-driver did not start at launch: {}", e);
                 }
             });
         }
@@ -735,6 +761,10 @@ pub fn run(cli_args: CliArgs) {
             shortcut::clicky_health,
             shortcut::clicky_state,
             shortcut::clicky_request_permissions,
+            shortcut::change_cua_driver_enabled_setting,
+            shortcut::change_cua_driver_binary_path_setting,
+            shortcut::cua_driver_status,
+            shortcut::cua_driver_start,
             shortcut::agent_sessions_list,
             shortcut::agent_session_get,
             shortcut::agent_session_cancel,
