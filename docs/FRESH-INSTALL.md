@@ -14,6 +14,13 @@ code-switched audio correctly. The timings in §4 are measured from that run
 rather than estimated, and Step 3, Step 10 and the Appendix are corrected
 where the run disagreed with the audit.
 
+**Updated 2026-09-01 (T-036).** The Code-Switch backend's `is_downloaded` is
+no longer hardcoded `true` — it now reflects real Hugging Face cache state,
+and the Models tab shows a real Download button, live progress, and
+auto-selects the model on completion, same as every other model. §0 and Step
+9 are updated; the underlying download/spawn mechanics in §3 (`ensure_running`,
+its 90 s / 30 min timeouts) are unchanged.
+
 ---
 
 ## The two answers up front
@@ -36,13 +43,19 @@ is the entire reason this fork exists. On a machine with no checkout it cannot
 start, and the failure takes 90 seconds to appear. §3 is that story.
 
 *A correction to the card's premise:* "a fresh install is a dictation app that
-cannot transcribe" is too strong. The Code-Switch backend is registered with
-`is_downloaded: true` (`model.rs:1142`, because there is nothing to download —
-it points at a server), and onboarding filters on
-`!m.is_downloaded && !isLegacySource(m)` (`src/components/onboarding/Onboarding.tsx:41`).
-So the broken backend is **not offered during onboarding at all**. A new user
-is steered to Parakeet V3 and never meets the ASR gap until they go looking for
-it in Settings → Models. The gap is real; it is just not on the default path.
+cannot transcribe" is too strong. **As of T-036**, the Code-Switch backend's
+`is_downloaded` is no longer hardcoded — it reflects whether
+`astroanand/astro-code-switch-0.5_7.9B`'s weights are actually sitting in the
+Hugging Face cache, measured against a configured size threshold
+(`ModelManager::resolve_http_asr_disk_status`, `model.rs:1267`). Onboarding
+still filters this backend out explicitly regardless of that flag
+(`m.engine_type !== "HttpAsr"`, `src/components/onboarding/Onboarding.tsx:41`)
+because it has no UI for the Server-directory prerequisite an installed `.app`
+needs — see §3. So the broken-without-a-checkout backend is **still not
+offered during onboarding**. A new user is steered to Parakeet V3 and never
+meets the ASR gap until they go looking for it in Settings → Models, where the
+Download button, its progress bar, and auto-load-on-completion now behave like
+every other model's.
 
 **2. What should we hand the collaborator? Not a `.app`. A checkout, built on
 their own machine with `bun run build:macos`.**
@@ -575,19 +588,26 @@ absolute path `setup.sh` printed in Step 7. This is mandatory for the installed
 running from the checkout via `bun run tauri dev`, leave it blank — Astro finds
 it.
 
-Then select **Astro Code-Switch (local server)** as the model.
+Then, on a fresh cache, **Astro Code-Switch (local server)** shows a Download
+button rather than being directly selectable — `is_downloaded` now reflects
+the real state of the Hugging Face cache (T-036), same as every other model.
+Click it.
 
-**Expect a long first load.** Astro starts the server itself, and the server
-downloads **5.18 GB** of weights before it can answer anything. `ensure_running`
-detects the download in the log and keeps waiting (up to 30 minutes) instead of
-failing at 90 s. Watch it:
+**Expect a long first download.** Astro starts the server itself, and the
+server downloads **5.18 GB** of weights before it can answer anything.
+`ensure_running` detects the download in the log and keeps waiting (up to 30
+minutes) instead of failing at 90 s, and the Models tab now shows this as
+live progress — a real percentage once the weights file's tqdm bar appears,
+an indeterminate (but visibly moving) bar during the earlier "Fetching N
+files" phase, never a frozen 0%. Watch the raw log too if you want:
 
 ```bash
 tail -f /tmp/wispr_asr_server.log
 ```
 
 Expected: `huggingface_hub` progress bars (`Fetching … %`, `B/s]`), then uvicorn
-startup lines, then `Uvicorn running on http://127.0.0.1:8766`.
+startup lines, then `Uvicorn running on http://127.0.0.1:8766`. The model
+auto-selects itself once the download completes — no second click needed.
 
 ### Step 10 — verify the server is actually answering
 

@@ -10,6 +10,11 @@ interface DownloadProgress {
   downloaded: number;
   total: number;
   percentage: number;
+  // Set when the download is confirmed alive but no byte-level total could
+  // be parsed yet (e.g. an HTTP ASR backend server log still in its
+  // file-count "Fetching N files" phase). Render this as visible, ongoing
+  // motion — never a frozen 0% bar and never a fabricated percentage.
+  indeterminate?: boolean;
 }
 
 interface DownloadStats {
@@ -170,6 +175,10 @@ export const useModelStore = create<ModelsStore>()(
               downloaded: 0,
               total: 0,
               percentage: 0,
+              // Optimistic placeholder until the first real progress event
+              // arrives — indeterminate so the bar visibly moves instead of
+              // sitting frozen at 0% during the first few seconds.
+              indeterminate: true,
             };
           }),
         );

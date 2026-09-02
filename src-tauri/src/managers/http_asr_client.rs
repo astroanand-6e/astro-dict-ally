@@ -18,10 +18,61 @@ const ASR_SERVER_LOG_PATH: &str = "/tmp/wispr_asr_server.log";
 /// redirecting stdout to, so we can tell "still downloading" apart from
 /// "actually crashed" by grepping for its output shape instead of guessing
 /// a single fixed timeout for both cases.
-fn log_shows_active_download(log_tail: &str) -> bool {
+pub(crate) fn log_shows_active_download(log_tail: &str) -> bool {
     (log_tail.contains("Fetching") && log_tail.contains('%'))
         || log_tail.contains("it/s]")
         || log_tail.contains("B/s]")
+}
+
+/// Pulls a byte-level `(downloaded, total)` out of the most recent
+/// `huggingface_hub` tqdm line in `log_tail`, e.g.
+/// `model.safetensors: 45%|████▌     | 2.16G/4.79G [00:38<00:47, 55.2MB/s]`.
+///
+/// tqdm's own file-count bar (`Fetching 12 files: 100%|...`) has no byte
+/// totals, and other lines may simply not match — both return `None`, which
+/// callers must treat as "alive but no number to show" rather than 0%.
+///
+/// Searches the whole tail and keeps the *last* match, since multiple bars
+/// (the file-count bar and one or more per-file bars) can interleave in the
+/// log across a multi-file snapshot download.
+pub(crate) fn parse_download_progress(log_tail: &str) -> Option<(u64, u64)> {
+    use std::sync::OnceLock;
+    static RE: OnceLock<regex::Regex> = OnceLock::new();
+    let re = RE.get_or_init(|| {
+        regex::Regex::new(
+            r"\d+%\|[^|]*\|\s*([\d.]+)\s*([KMGT]?)i?B?/\s*([\d.]+)\s*([KMGT]?)i?B?\s*\[",
+        )
+        .expect("static regex is valid")
+    });
+    let caps = re.captures_iter(log_tail).last()?;
+    let (d_val, d_unit) = (caps.get(1)?.as_str(), caps.get(2)?.as_str());
+    let (t_val, t_unit) = (caps.get(3)?.as_str(), caps.get(4)?.as_str());
+    // The file-count bar (`Fetching N files: 45%|...| 5/12 [...it/s]`) matches
+    // the same shape with plain integers and no unit — reject it here rather
+    // than reporting a fabricated "5 of 12 bytes" progress. A byte-scale line
+    // always has a unit suffix or a decimal point on at least the numbers
+    // tqdm's `unit_scale` formatter produces.
+    let looks_byte_scaled = |value: &str, unit: &str| !unit.is_empty() || value.contains('.');
+    if !looks_byte_scaled(d_val, d_unit) || !looks_byte_scaled(t_val, t_unit) {
+        return None;
+    }
+    let downloaded = parse_byte_size(d_val, d_unit)?;
+    let total = parse_byte_size(t_val, t_unit)?;
+    (total > 0).then_some((downloaded, total))
+}
+
+/// tqdm's `unit_scale` formatting uses 1024-based prefixes (despite printing
+/// the SI-looking `K`/`M`/`G`/`T`, no `i`), so the multiplier ladder matches.
+fn parse_byte_size(value: &str, unit: &str) -> Option<u64> {
+    let value: f64 = value.parse().ok()?;
+    let multiplier = match unit {
+        "K" => 1024.0,
+        "M" => 1024.0 * 1024.0,
+        "G" => 1024.0 * 1024.0 * 1024.0,
+        "T" => 1024.0 * 1024.0 * 1024.0 * 1024.0,
+        _ => 1.0,
+    };
+    Some((value * multiplier) as u64)
 }
 
 /// Best-effort read of the last `max_bytes` of the ASR server log, for
@@ -303,6 +354,21 @@ impl HttpAsrClient {
     /// up to 90s normally, or up to 30 minutes if the log shows a download
     /// still running, rather than failing fast like `health_check` does.
     pub fn ensure_running(&self, spawn_command: &str, spawn_cwd: &str) -> Result<()> {
+        self.ensure_running_with_progress(spawn_command, spawn_cwd, |_| {})
+    }
+
+    /// Like [`Self::ensure_running`], but calls `on_log_tail` with the latest
+    /// tail of the server log on every poll tick (~1/s) while waiting for the
+    /// server to come up. This is what lets the model-download path translate
+    /// the same tqdm output [`log_shows_active_download`] recognises into
+    /// UI-visible progress, without teaching this module anything about Tauri
+    /// events — it just hands the raw text to whoever asked for it.
+    pub fn ensure_running_with_progress(
+        &self,
+        spawn_command: &str,
+        spawn_cwd: &str,
+        on_log_tail: impl Fn(&str),
+    ) -> Result<()> {
         // The adopt-or-spawn decision, and the reason this is an identity check
         // rather than a liveness one: if *anything* answering the port counted
         // as "already up", Astro would attach to a stranger's server, hand it
@@ -387,7 +453,9 @@ impl HttpAsrClient {
                 ServerProbe::Unreachable(_) => {}
             }
 
-            let downloading = log_shows_active_download(&read_log_tail(4096));
+            let tail = read_log_tail(4096);
+            on_log_tail(&tail);
+            let downloading = log_shows_active_download(&tail);
             if elapsed >= 90 && !downloading {
                 break;
             }
@@ -767,6 +835,34 @@ mod tests {
             "unexpected message: {}",
             err
         );
+    }
+
+    /// A realistic `huggingface_hub` per-file tqdm line, byte-scaled with
+    /// 1024-based `G`/`M` prefixes despite the SI-looking letters.
+    #[test]
+    fn parses_a_byte_level_tqdm_line() {
+        let tail = "model.safetensors:  45%|####5     | 2.16G/4.79G [00:38<00:47, 55.2MB/s]";
+        let (downloaded, total) = parse_download_progress(tail).expect("line should parse");
+        assert_eq!(total, (4.79 * 1024.0 * 1024.0 * 1024.0) as u64);
+        assert_eq!(downloaded, (2.16 * 1024.0 * 1024.0 * 1024.0) as u64);
+    }
+
+    /// The file-count bar (`Fetching N files: ...`) has no byte totals to
+    /// extract — callers must treat this as "alive, no number" rather than 0%.
+    #[test]
+    fn file_count_bar_has_no_byte_progress() {
+        let tail = "Fetching 12 files: 45%|####      | 5/12 [00:30<00:37, 2.55s/it]";
+        assert_eq!(parse_download_progress(tail), None);
+        assert!(log_shows_active_download(tail));
+    }
+
+    /// When several bars interleave in the log, the most recent one wins.
+    #[test]
+    fn keeps_the_last_match_when_multiple_lines_are_present() {
+        let tail = "model.safetensors: 10%|#         | 0.48G/4.79G [00:05<00:47, 55.2MB/s]\n\
+                    model.safetensors: 20%|##        | 0.96G/4.79G [00:10<00:42, 55.2MB/s]";
+        let (downloaded, _) = parse_download_progress(tail).expect("line should parse");
+        assert_eq!(downloaded, (0.96 * 1024.0 * 1024.0 * 1024.0) as u64);
     }
 
     #[test]

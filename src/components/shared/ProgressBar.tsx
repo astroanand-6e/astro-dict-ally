@@ -5,6 +5,10 @@ export interface ProgressData {
   percentage: number;
   speed?: number;
   label?: string;
+  // No byte-level total to compute a percentage from yet (confirmed alive,
+  // not stalled). Renders as a native indeterminate `<progress>` bar instead
+  // of a fabricated or frozen number.
+  indeterminate?: boolean;
 }
 
 interface ProgressBarProps {
@@ -42,7 +46,10 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
     return (
       <div className={`flex items-center gap-3 ${className}`}>
         <progress
-          value={percentage}
+          // Omitting `value` puts the native <progress> element into its
+          // indeterminate (animated, non-numeric) state — the only honest
+          // way to show "alive but no percentage" without faking a number.
+          value={item.indeterminate ? undefined : percentage}
           max={100}
           className={`${progressClasses} [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-mid-gray/20 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-logo-primary`}
         />

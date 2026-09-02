@@ -1217,8 +1217,11 @@ export type EngineType =
 /**
  * A model served by a locally-run HTTP process outside Handy's own
  * binary (this repo's `server.asr.serve_http`, wrapping a Python/MLX model).
- * Always "downloaded" — there's nothing for Handy to fetch, the user
- * starts the server themselves.
+ * `is_downloaded` reflects whether that server's own weights (an
+ * `HttpAsrBackend::hf_repo_id`, if any) are actually on disk — see
+ * `ModelManager::resolve_http_asr_disk_status`. A backend with no
+ * `hf_repo_id` configured has nothing for Handy to check and stays
+ * "downloaded" as it always has.
  */
 "HttpAsr"
 export type GpuDeviceOption = { id: number; name: string; total_vram_mb: number }
@@ -1242,11 +1245,28 @@ id: string; name: string; description: string; base_url: string;
  * Shell command that starts the server when it is not already answering.
  * Empty disables autostart and leaves it to the user.
  */
-autostart_command?: string; autostart_cwd?: string; 
+autostart_command?: string; autostart_cwd?: string;
 /**
  * Display only.
  */
-languages?: string[] }
+languages?: string[];
+/**
+ * Hugging Face repo id this backend's server downloads its own weights
+ * from on first activation (via `huggingface_hub.snapshot_download`
+ * inside the Python process), if any. Empty means Astro has nothing to
+ * check — either the backend needs no download, or it's one we don't
+ * know how to probe — and `is_downloaded` stays `true` as it always has.
+ */
+hf_repo_id?: string;
+/**
+ * Size (MiB) the snapshot must reach before Astro calls it downloaded.
+ * `snapshot_download` only symlinks a file into the cache's `snapshots/`
+ * dir once *that file* finishes, so a small config/tokenizer file can
+ * land long before the multi-GB weights do — checking "any file present"
+ * would flip the Download button off far too early. 0 disables the
+ * completeness check entirely (falls back to "any snapshot at all").
+ */
+hf_expected_size_mb?: number }
 /**
  * Result of changing keyboard implementation
  */
