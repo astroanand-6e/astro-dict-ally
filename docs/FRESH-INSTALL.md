@@ -115,7 +115,7 @@ clone — it only adds a Gatekeeper fight on top of it.
 |---|---|---|
 | App only, English dictation (Parakeet V3) | ~500 MB | ~500 MB |
 | Prebuilt `.app` + code-switch server | 40 MB app + 731 MB venv + 5.18 GB weights ≈ **5.95 GB** | ~6 GB + a repo checkout |
-| **Build from source + code-switch server (recommended)** | + CLT ~3 GB, Rust ~1.5 GB, node_modules 230 MB | **~19 GB peak**, of which 8 GB is `src-tauri/target` and can be deleted after |
+| **Build from source + code-switch server (recommended)** | + CLT ~3 GB, Rust ~1.5 GB, node_modules 230 MB | **~14 GB peak** (measured, T-030), of which 2.5 GB is `src-tauri/target` and can be deleted after. An earlier estimate here said 19 GB / 8 GB of target; the release-only build is smaller than that. |
 
 ---
 
@@ -465,9 +465,21 @@ bun run build:macos
 (If cmake complains: `CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run build:macos`.)
 
 Expected: `Signing identity: Apple Development: …` early on, then a long Rust
-build (first build is 15–40 min and lands ~8 GB in `src-tauri/target`), ending
-with a bundle path. A warning about `FoundationModels` / Apple Intelligence
-stubs is expected with CLT-only and is fine.
+build, ending with a bundle path. A warning about `FoundationModels` / Apple
+Intelligence stubs is expected with CLT-only and is fine, and so is
+`Warn skipping app notarization, no APPLE_ID & APPLE_PASSWORD …` — this route
+deliberately does not notarize (§2).
+
+**Measured (T-030): 4 minutes, and 2.5 GB in `src-tauri/target`.** An earlier
+draft said 15–40 min and ~8 GB. Read the measured figure as a floor: the machine
+it was taken on already had `~/.cargo/registry` populated, so it excludes crate
+downloads, and a machine that has never built a Rust project pays those on top.
+Budget the higher number, and be pleasantly surprised rather than the reverse.
+
+You get two bundles, not one: `bundle/macos/Astro.app` and a signed
+`bundle/dmg/Astro_0.0.1_aarch64.dmg`. Install from the `.app` — see §2 for why
+the `.dmg` is the worse choice on a second machine (a downloaded or AirDropped
+`.dmg` arrives quarantined; a locally built `.app` never is).
 
 **Verify:**
 
@@ -481,6 +493,20 @@ codesign -dv --verbose=2 \
 Expected: `Astro`; `Identifier=com.anand.astro`; and an `Authority=Apple
 Development: …` line. If you see `Signature=adhoc`, Step 2 did not take —
 go back, do not install this bundle.
+
+Verified (T-030) — the actual output of that second command:
+
+```
+Identifier=com.anand.astro
+Authority=Apple Development: … (…)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+```
+
+Three `Authority` lines, a real leaf certificate, and no `adhoc` anywhere —
+from a clone where nothing exported `APPLE_SIGNING_IDENTITY` by hand.
+`build-macos.sh` found the identity in the keychain itself, which is the whole
+point of using it over `bun run tauri build`.
 
 ### Step 6 — install, grant permissions, get English dictation working
 
@@ -637,14 +663,22 @@ Face, warm pip cache). These are measured, not estimated:
 | Step | Wall clock | Notes |
 |---|---|---|
 | 3 — clone | **3 s** | 14 MB of history. Negligible. |
+| 4 — `bun install` + VAD blob | **<5 s** | Bun's global cache was already warm, so this is a floor, not a typical number. Expect a minute or two on a machine that has never run `bun install`. The blob is 1.8 MB. |
+| 5 — `bun run build:macos` | **238 s (4 min)** | Release bundle, and it produced the `.app` *and* a signed `.dmg`. `src-tauri/target` came out **2.5 GB**, not the 8 GB estimated above. Caveat, and it matters: `~/.cargo/registry` was already populated (640 MB) on this machine, so crate *downloads* are not in this number. No `sccache` or shared `CARGO_TARGET_DIR` was in play — the object code really was compiled into this clone's empty `target`. |
 | 7 — `server/setup.sh` | **39 s** | Warm pip cache. Cold, budget a few minutes: it pulls ~732 MB of wheels (mlx, transformers, torch-free but still large). Resulting `server/.venv` measured **732 MB**. |
 | 9 — first server start, including the weights download | **866 s (14 min 26 s)** | 9 small files in the first ~20 s, then a single 5.1 GB safetensors blob at ~6 MB/s. Startup then completes in seconds. |
 | 10–11 — first transcription | **0.9 s** | 13.9 s clip. A second clip (8.3 s) took 0.6 s. Model is already warm; nothing reloads per request. |
 
 **Clone → working code-switch transcription: about 16 minutes**, and ~15 of
-those are one 5.1 GB download you cannot avoid or parallelise. Add Step 4–5 (the
-app build) on top if you also need the `.app` — that is the long pole, not the
-model.
+those are one 5.1 GB download you cannot avoid or parallelise.
+
+**Clone → installed, signed `.app` with English dictation: about 10 minutes**
+(4 min build + the 456 MB Parakeet V3 download + granting permissions).
+
+**Clone → everything, both paths, start to finish: about 25 minutes** on a fast
+link. Worth knowing: Steps 4–5 and Step 9 are independent, so if you are in a
+hurry you can start the build and then kick off the weights download in a second
+terminal rather than waiting for one before the other.
 
 Two things that are *not* on the critical path, despite looking like they are:
 
