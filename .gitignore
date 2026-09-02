@@ -55,3 +55,9 @@ src-tauri/resources/.handy-tray-backup/
 # ASR server virtualenv, created by server/setup.sh
 server/.venv/
 server/**/__pycache__/
+
+# Read-aloud corpus audio (T-028) — self-recorded voice, does not sync via
+# git, same policy as wispr-local's record_corpus.py corpus audio.
+# manifest.jsonl is metadata only (reference text + hashes, no audio) and IS
+# committed, same as the e1 filled worksheet.
+eval/readaloud/audio/
