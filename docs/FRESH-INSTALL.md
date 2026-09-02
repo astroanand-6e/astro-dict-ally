@@ -403,15 +403,11 @@ export APPLE_SIGNING_IDENTITY="Apple Development: you@example.com (TEAMID)"
 
 ### Step 3 — clone
 
-> **Precondition, and it is currently unmet.** Verified by executing this
-> runbook (T-030): `origin/astro` on GitHub is **27 commits behind** local
-> `astro`. A clone taken today lands on `82365ee`, which does not contain
-> `scripts/build-macos.sh` or the `build:macos` package script (Step 5 has
-> nothing to run), the `jinja2` pin (Step 7 hits the §9.9 late-death
-> failure), `/config`'s `model` field (Step 10's provenance check comes back
-> without it), or `docs/` and `HANDOFF.md` at all. **Push `astro` before
-> sending anyone this document.** Until then the only working route is a clone
-> from a machine that already has the branch.
+> **Precondition — RESOLVED 2026-09-01.** `origin/astro` was 27+ commits behind
+> local `astro`; it was pushed and the remote tip is now `6c97a61` (verified with
+> `git ls-remote`). A clone taken now contains `scripts/build-macos.sh`, the
+> `build:macos` package script, the `jinja2` pin, `/config`'s `model` field, and
+> `docs/` + `HANDOFF.md`. The verify below still catches a stale clone, so run it.
 
 ```bash
 git clone -b astro https://github.com/astroanand-6e/astro-dict-ally.git
