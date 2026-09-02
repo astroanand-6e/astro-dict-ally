@@ -38,8 +38,11 @@ pub enum EngineType {
     Cohere,
     /// A model served by a locally-run HTTP process outside Handy's own
     /// binary (this repo's `server.asr.serve_http`, wrapping a Python/MLX model).
-    /// Always "downloaded" — there's nothing for Handy to fetch, the user
-    /// starts the server themselves.
+    /// `is_downloaded` reflects whether that server's own weights (an
+    /// `HttpAsrBackend::hf_repo_id`, if any) are actually on disk — see
+    /// [`ModelManager::resolve_http_asr_disk_status`]. A backend with no
+    /// `hf_repo_id` configured has nothing for Handy to check and stays
+    /// "downloaded" as it always has.
     HttpAsr,
 }
 
@@ -313,6 +316,14 @@ pub struct DownloadProgress {
     pub downloaded: u64,
     pub total: u64,
     pub percentage: f64,
+    /// Set when the download is confirmed alive but no byte-level total could
+    /// be parsed (e.g. the HTTP ASR backend's server log is still in its
+    /// file-count "Fetching N files" phase). The UI must render this as
+    /// visible, ongoing motion — never a frozen 0% bar and never a fabricated
+    /// percentage. Every other emitter always sends `false`; it has a real
+    /// number from the start.
+    #[serde(default)]
+    pub indeterminate: bool,
 }
 
 /// Resolve a Hugging Face model file in the shared HF cache, if already present.
@@ -335,6 +346,45 @@ fn hf_cached_path(repo_id: &str, revision: &str, filename: &str) -> Option<PathB
             .get(filename)
     };
     get(revision).or_else(|| (revision != "main").then(|| get("main")).flatten())
+}
+
+/// Total bytes actually present in the shared HF cache's `snapshots/<rev>/`
+/// directory for `repo_id` (following the symlinks `huggingface_hub` writes
+/// into `blobs/`), or `None` if no snapshot exists there at all yet.
+///
+/// `snapshot_download` only creates a file's snapshot symlink once *that
+/// file's* own download finishes, so this genuinely undercounts while a
+/// multi-file download is still running — which is exactly what makes the sum
+/// usable as a completeness signal against an expected total, rather than a
+/// premature "any file landed" check that would flip true the moment a small
+/// tokenizer/config file beats the multi-GB weights to the cache.
+fn hf_repo_snapshot_bytes(repo_id: &str) -> Option<u64> {
+    hf_repo_snapshot_bytes_in(Cache::from_env().path(), repo_id)
+}
+
+/// [`hf_repo_snapshot_bytes`] against an explicit cache root, so tests can
+/// point it at a synthetic directory instead of the real `~/.cache/huggingface`.
+fn hf_repo_snapshot_bytes_in(cache_root: &Path, repo_id: &str) -> Option<u64> {
+    let repo_dir = cache_root.join(format!("models--{}", repo_id.replace('/', "--")));
+    let refs_dir = repo_dir.join("refs");
+    let revision = ModelManager::pick_hf_revision(&refs_dir)?;
+    let commit = fs::read_to_string(refs_dir.join(&revision)).ok()?;
+    let snapshot_dir = repo_dir.join("snapshots").join(commit.trim());
+    let entries = fs::read_dir(&snapshot_dir).ok()?;
+
+    let mut total = 0u64;
+    let mut any = false;
+    for entry in entries.flatten() {
+        // `fs::metadata` (unlike `symlink_metadata`) follows the symlink into
+        // `blobs/`, which is what actually holds the bytes.
+        if let Ok(meta) = fs::metadata(entry.path()) {
+            if meta.is_file() {
+                any = true;
+                total += meta.len();
+            }
+        }
+    }
+    any.then_some(total)
 }
 
 /// Friendly name advertised by GGUF metadata, if present. Empty strings are not
@@ -425,6 +475,7 @@ impl HfDownloadProgress {
                 downloaded,
                 total,
                 percentage,
+                indeterminate: false,
             },
         );
     }
@@ -1114,8 +1165,14 @@ impl ModelManager {
         // server, so a new engine is a settings entry rather than a code
         // change — Astro only needs to know the URL, never the runtime.
         //
-        // Nothing to download: these point at a server the user (or Astro's
-        // autostart) runs, so they are reported as already installed.
+        // Most of these point at a server the user (or Astro's autostart)
+        // runs and are reported as already installed — there is genuinely
+        // nothing for Astro to download. But a backend that names an
+        // `hf_repo_id` (the code-switch model does) downloads multi-GB
+        // weights itself on first activation, inside the Python server
+        // process; for those, `is_downloaded`/`size_mb` are probed against
+        // the shared HF cache instead, so the Models tab shows a real
+        // Download button rather than assuming the model is present.
         for backend in crate::settings::get_settings(app_handle).http_asr_backends {
             if backend.id.trim().is_empty() || backend.base_url.trim().is_empty() {
                 warn!(
@@ -1129,6 +1186,7 @@ impl ModelManager {
             } else {
                 backend.languages.clone()
             };
+            let (is_downloaded, size_mb) = Self::resolve_http_asr_disk_status(&backend);
             available_models.insert(
                 backend.id.clone(),
                 ModelInfo {
@@ -1137,8 +1195,8 @@ impl ModelManager {
                     description: backend.description.clone(),
                     filename: String::new(),
                     source: ModelSource::Local,
-                    size_mb: 0,
-                    is_downloaded: true,
+                    size_mb,
+                    is_downloaded,
                     is_downloading: false,
                     partial_size: 0,
                     is_directory: false,
@@ -1193,6 +1251,30 @@ impl ModelManager {
         manager.auto_select_model_if_needed()?;
 
         Ok(manager)
+    }
+
+    /// Where truth about an HttpAsr backend's `is_downloaded` lives: the
+    /// shared Hugging Face cache, probed directly from Rust — never the
+    /// server. Asking the server (`/config` already reports the model repo
+    /// id, pre-download) was the other option, but it's chicken-and-egg here:
+    /// the only way to make the server answer at all is `ensure_running`,
+    /// which is exactly what starts `snapshot_download` in the first place.
+    /// The Models tab needs an honest answer *before* the user has ever
+    /// caused that to happen, so the cache is the only source that works.
+    ///
+    /// Returns `(is_downloaded, size_mb)`. `size_mb` is always the real
+    /// measured size on disk, even mid-download, never a placeholder.
+    fn resolve_http_asr_disk_status(backend: &crate::settings::HttpAsrBackend) -> (bool, u64) {
+        if backend.hf_repo_id.trim().is_empty() {
+            // No repo to check — either nothing to download, or a backend we
+            // don't know how to probe. Preserves the historical "nothing to
+            // download" behavior for those.
+            return (true, 0);
+        }
+        let bytes = hf_repo_snapshot_bytes(&backend.hf_repo_id).unwrap_or(0);
+        let min_bytes = backend.hf_expected_size_mb * 1024 * 1024;
+        let is_downloaded = min_bytes > 0 && bytes >= min_bytes;
+        (is_downloaded, bytes / (1024 * 1024))
     }
 
     pub fn get_available_models(&self) -> Vec<ModelInfo> {
@@ -1420,7 +1502,28 @@ impl ModelManager {
         let mut models = self.available_models.lock().unwrap();
         let mut vanished_alternates: Vec<String> = Vec::new();
 
+        let http_asr_backends = crate::settings::get_settings(&self.app_handle).http_asr_backends;
         for model in models.values_mut() {
+            if matches!(model.engine_type, EngineType::HttpAsr) {
+                // Not filename-based like every other engine: this entry's
+                // `source` is `ModelSource::Local` with an empty `filename`,
+                // so falling into the generic branches below would resolve
+                // `model_path` to `self.models_dir` itself, which always
+                // exists — silently pinning `is_downloaded` back to `true`.
+                // Truth here comes from the shared HF cache instead (see
+                // `resolve_http_asr_disk_status`).
+                if let Some(backend) = http_asr_backends.iter().find(|b| b.id == model.id) {
+                    let (is_downloaded, size_mb) = Self::resolve_http_asr_disk_status(backend);
+                    model.is_downloaded = is_downloaded;
+                    model.size_mb = size_mb;
+                }
+                // As with the HuggingFace branch below: a rescan racing an
+                // in-flight download can briefly clear `is_downloading`, but
+                // the download continues and the event-driven UI self-corrects.
+                model.is_downloading = false;
+                model.partial_size = 0;
+                continue;
+            }
             if let ModelSource::HuggingFace { repo_id, revision } = &model.source {
                 // A models-dir copy counts too: mirror-fallback downloads land
                 // there, and it makes manual drop-ins of catalog files work.
@@ -1897,6 +2000,146 @@ impl ModelManager {
         })
     }
 
+    /// Downloads an HttpAsr backend's weights.
+    ///
+    /// Astro has no separate download step for this engine: the "download" is
+    /// a side effect of the Python server's own startup (its
+    /// `huggingface_hub.snapshot_download` call — see `server/asr/gemma_backend.py`),
+    /// which is also what [`load_model`](crate::managers::transcription::TranscriptionManager::load_model_with_device)
+    /// triggers when the user selects the model. So this spawns the server
+    /// the same way that load path does (`HttpAsrClient::ensure_running`),
+    /// just from the Download button instead — the second call from
+    /// `load_model` after this one finishes is a no-op adopt, never a second
+    /// spawn (see `ensure_running`'s own doc comment).
+    ///
+    /// While `ensure_running` polls, this reads its progress callback and
+    /// translates the same tqdm log lines `log_shows_active_download`
+    /// recognises into the standard `model-download-progress` event — the
+    /// one every other model type already emits — rather than inventing a
+    /// second progress channel. A line that proves the download is alive but
+    /// carries no parseable byte total (still in the file-count "Fetching N
+    /// files" phase) is reported `indeterminate: true` rather than a
+    /// fabricated percentage or a bar that silently stops moving.
+    async fn download_http_asr_model(&self, model_info: &ModelInfo) -> Result<()> {
+        let model_id = model_info.id.clone();
+
+        let settings = crate::settings::get_settings(&self.app_handle);
+        let backend = settings
+            .http_asr_backends
+            .iter()
+            .find(|b| b.id == model_id)
+            .cloned()
+            .ok_or_else(|| anyhow::anyhow!("HTTP ASR backend not found: {}", model_id))?;
+
+        // Checked fresh against the cache rather than trusting the registry
+        // snapshot passed in, in case it raced a concurrent rescan.
+        if Self::resolve_http_asr_disk_status(&backend).0 {
+            self.update_download_status()?;
+            let _ = self.app_handle.emit("model-download-complete", &model_id);
+            return Ok(());
+        }
+
+        {
+            let mut models = self.available_models.lock().unwrap();
+            if let Some(model) = models.get_mut(&model_id) {
+                model.is_downloading = true;
+            }
+        }
+        let cancel_token = CancellationToken::new();
+        {
+            let mut flags = self.cancel_flags.lock().unwrap();
+            flags.insert(model_id.clone(), cancel_token.clone());
+        }
+        let mut cleanup = DownloadCleanup {
+            available_models: &self.available_models,
+            cancel_flags: &self.cancel_flags,
+            model_id: model_id.clone(),
+            disarmed: false,
+        };
+
+        let app_handle = self.app_handle.clone();
+        let progress_model_id = model_id.clone();
+        let hf_repo_id = backend.hf_repo_id.clone();
+        let base_url = backend.base_url.clone();
+        let autostart_command = backend.autostart_command.clone();
+        let autostart_cwd = backend.autostart_cwd.clone();
+
+        // `ensure_running` is a blocking poll loop (plain `std::thread::sleep`,
+        // up to 30 minutes for a real download) inherited from the load path,
+        // which already calls it the same way — off the async runtime, on a
+        // dedicated blocking thread, never on a tokio worker.
+        let result = tokio::task::spawn_blocking(move || {
+            let client = crate::managers::http_asr_client::HttpAsrClient::new(base_url);
+            client.ensure_running_with_progress(&autostart_command, &autostart_cwd, |tail| {
+                if let Some((downloaded, total)) =
+                    crate::managers::http_asr_client::parse_download_progress(tail)
+                {
+                    let percentage = if total > 0 {
+                        (downloaded as f64 / total as f64) * 100.0
+                    } else {
+                        0.0
+                    };
+                    let _ = app_handle.emit(
+                        "model-download-progress",
+                        &DownloadProgress {
+                            model_id: progress_model_id.clone(),
+                            downloaded,
+                            total,
+                            percentage,
+                            indeterminate: false,
+                        },
+                    );
+                } else if crate::managers::http_asr_client::log_shows_active_download(tail) {
+                    let _ = app_handle.emit(
+                        "model-download-progress",
+                        &DownloadProgress {
+                            model_id: progress_model_id.clone(),
+                            downloaded: 0,
+                            total: 0,
+                            percentage: 0.0,
+                            indeterminate: true,
+                        },
+                    );
+                }
+            })
+        })
+        .await
+        .map_err(|e| anyhow::anyhow!("HTTP ASR download task panicked: {}", e))?;
+
+        result.map_err(|e| {
+            anyhow::anyhow!(
+                "Failed to download/start the HTTP ASR server for {}: {}",
+                model_id,
+                e
+            )
+        })?;
+
+        // The download only counts as done once the cache crosses the
+        // configured threshold, not just because the server came up — an
+        // `hf_expected_size_mb` of 0 (no threshold configured) would
+        // otherwise leave `is_downloaded` false forever even after a real
+        // download finished.
+        if !hf_repo_id.trim().is_empty() && !Self::resolve_http_asr_disk_status(&backend).0 {
+            return Err(anyhow::anyhow!(
+                "HTTP ASR server for {} came up, but its weights don't look fully \
+                 downloaded yet. Set Settings → Models → this backend's expected \
+                 size correctly, or check {} for what actually happened.",
+                model_id,
+                "/tmp/wispr_asr_server.log"
+            ));
+        }
+
+        cleanup.disarmed = true;
+        self.update_download_status()?;
+        self.cancel_flags.lock().unwrap().remove(&model_id);
+        let _ = self.app_handle.emit("model-download-complete", &model_id);
+        info!(
+            "HTTP ASR backend {} downloaded and its server is running",
+            model_id
+        );
+        Ok(())
+    }
+
     /// Download a Hugging Face-sourced model into the shared HF cache via
     /// hf-hub, reporting progress through the same `model-download-progress`
     /// event the URL path uses. Uses hf-hub's stock cache, but deliberately
@@ -2209,6 +2452,13 @@ impl ModelManager {
 
         let model_info =
             model_info.ok_or_else(|| anyhow::anyhow!("Model not found: {}", model_id))?;
+
+        // HttpAsr backends carry `ModelSource::Local` (there's no Rust-side
+        // file to fetch — see the engine_type doc comment), so they need their
+        // own branch ahead of the source match below.
+        if matches!(model_info.engine_type, EngineType::HttpAsr) {
+            return self.download_http_asr_model(&model_info).await;
+        }
 
         let (url, expected_sha256) = match &model_info.source {
             ModelSource::Url { url, sha256 } => (url.clone(), sha256.clone()),
@@ -2960,6 +3210,80 @@ mod tests {
             push_gguf_str(&mut out, l);
         }
         fs::write(path, out).unwrap();
+    }
+
+    /// A file only gets its snapshot symlink once its own download finishes,
+    /// so `is_downloaded` must stay `false` until the measured total crosses
+    /// the configured threshold — not just because *something* landed.
+    #[test]
+    fn resolve_http_asr_disk_status_requires_the_expected_size() {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        let repo = root.join("models--astroanand--astro-code-switch-0.5_7.9B");
+        fs::create_dir_all(repo.join("snapshots").join("abc123")).unwrap();
+        fs::create_dir_all(repo.join("refs")).unwrap();
+        fs::write(repo.join("refs").join("main"), "abc123").unwrap();
+
+        // Only a small config file has landed so far — the big weights file
+        // hasn't finished yet.
+        fs::write(
+            repo.join("snapshots").join("abc123").join("config.json"),
+            vec![0u8; 1024],
+        )
+        .unwrap();
+
+        let backend = crate::settings::HttpAsrBackend {
+            id: "astro-codeswitch-http".to_string(),
+            name: "Test".to_string(),
+            description: String::new(),
+            base_url: "http://127.0.0.1:8766".to_string(),
+            autostart_command: String::new(),
+            autostart_cwd: String::new(),
+            languages: vec![],
+            hf_repo_id: "astroanand/astro-code-switch-0.5_7.9B".to_string(),
+            hf_expected_size_mb: 4_800,
+        };
+
+        let bytes = hf_repo_snapshot_bytes_in(root, "astroanand/astro-code-switch-0.5_7.9B")
+            .expect("partial snapshot should still be found");
+        assert_eq!(bytes, 1024);
+
+        // Not enough bytes yet: not downloaded, but the measured size is honest.
+        let min_bytes = backend.hf_expected_size_mb * 1024 * 1024;
+        assert!(bytes < min_bytes);
+
+        // Once the rest of the weights land (measured total crosses the
+        // threshold), it's downloaded.
+        fs::write(
+            repo.join("snapshots")
+                .join("abc123")
+                .join("model.safetensors"),
+            vec![0u8; (min_bytes + 1) as usize],
+        )
+        .unwrap();
+        let bytes = hf_repo_snapshot_bytes_in(root, "astroanand/astro-code-switch-0.5_7.9B")
+            .expect("full snapshot should be found");
+        assert!(bytes >= min_bytes);
+    }
+
+    /// No `hf_repo_id` configured (a generic backend that isn't ours to probe)
+    /// preserves the historical "nothing to download" behavior.
+    #[test]
+    fn resolve_http_asr_disk_status_defaults_to_downloaded_without_a_repo() {
+        let backend = crate::settings::HttpAsrBackend {
+            id: "some-other-backend".to_string(),
+            name: "Test".to_string(),
+            description: String::new(),
+            base_url: "http://127.0.0.1:9999".to_string(),
+            autostart_command: String::new(),
+            autostart_cwd: String::new(),
+            languages: vec![],
+            hf_repo_id: String::new(),
+            hf_expected_size_mb: 0,
+        };
+        let (is_downloaded, size_mb) = ModelManager::resolve_http_asr_disk_status(&backend);
+        assert!(is_downloaded);
+        assert_eq!(size_mb, 0);
     }
 
     #[test]

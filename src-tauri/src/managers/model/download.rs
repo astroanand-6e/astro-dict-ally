@@ -312,6 +312,7 @@ impl ModelManager {
                 } else {
                     0.0
                 },
+                indeterminate: false,
             }));
         };
         emit_progress(downloaded);

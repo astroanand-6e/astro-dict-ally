@@ -153,6 +153,23 @@ pub struct HttpAsrBackend {
     /// Display only.
     #[serde(default)]
     pub languages: Vec<String>,
+    /// Hugging Face repo id this backend's server downloads its own weights
+    /// from on first activation (via `huggingface_hub.snapshot_download`
+    /// inside the Python process), if any. Empty means Astro has nothing to
+    /// check — either the backend needs no download, or it's one we don't
+    /// know how to probe — and `is_downloaded` stays `true` as it always has.
+    /// Set, this is what lets the Models tab show a real Download button and
+    /// progress instead of assuming the model is already present.
+    #[serde(default)]
+    pub hf_repo_id: String,
+    /// Size (MiB) the snapshot must reach before Astro calls it downloaded.
+    /// `snapshot_download` only symlinks a file into the cache's `snapshots/`
+    /// dir once *that file* finishes, so a small config/tokenizer file can
+    /// land long before the multi-GB weights do — checking "any file present"
+    /// would flip the Download button off far too early. 0 disables the
+    /// completeness check entirely (falls back to "any snapshot at all").
+    #[serde(default)]
+    pub hf_expected_size_mb: u64,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
@@ -593,6 +610,12 @@ fn default_http_asr_backends() -> Vec<HttpAsrBackend> {
         autostart_command: default_http_asr_autostart_command(),
         autostart_cwd: default_http_asr_autostart_cwd(),
         languages: vec!["hi".to_string(), "gu".to_string(), "en".to_string()],
+        // Mirrors `GemmaE4B4bitAdapter.HF_REPO` in server/asr/gemma_backend.py —
+        // the published copy of the 4-bit decoder-quantized code-switch model.
+        hf_repo_id: "astroanand/astro-code-switch-0.5_7.9B".to_string(),
+        // ~4.8 GiB of actual weights; give the threshold a little headroom
+        // below that so a slightly-different repo revision doesn't false-negative.
+        hf_expected_size_mb: 4_800,
     }]
 }
 
