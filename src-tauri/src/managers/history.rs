@@ -2,7 +2,7 @@ use anyhow::{anyhow, Result};
 use chrono::{DateTime, Local, Utc};
 use log::{debug, error, info};
 use rusqlite::{params, Connection, OptionalExtension};
-use rusqlite_migration::{Migrations, M};
+use rusqlite_migration::M;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::fs;
@@ -38,6 +38,58 @@ pub(crate) static MIGRATIONS: &[M] = &[
     M::up("ALTER TABLE transcription_history ADD COLUMN post_process_prompt TEXT;"),
     M::up("ALTER TABLE transcription_history ADD COLUMN post_process_requested BOOLEAN NOT NULL DEFAULT 0;"),
 ];
+
+/// Migrations for `transcription_history` added *after* `agent_store` already
+/// existed, and therefore appended to the end of the combined list rather than
+/// to [`MIGRATIONS`].
+///
+/// **Do not move these into `MIGRATIONS`.** `rusqlite_migration` addresses
+/// migrations by position and only runs those at an index >= the file's
+/// `user_version`. Every existing install is already at
+/// `MIGRATIONS.len() + AGENT_STORE_MIGRATIONS.len()`, so inserting an entry in
+/// the middle would renumber the agent-store migrations onto indices that are
+/// already recorded as applied: the new `ALTER` would silently never run, and
+/// the (idempotent `IF NOT EXISTS`) agent-store statements would re-run in its
+/// place — a schema change that appears to succeed and does nothing. Growth is
+/// append-only at the tail, forever.
+pub(crate) static LATE_MIGRATIONS: &[M] = &[
+    // Transcription provenance. Nullable with no default, deliberately: the
+    // ~631 rows recorded before this migration were produced by an unknown
+    // model, and back-filling them with today's model id would manufacture
+    // evidence. NULL means "not recorded", which is the truth about them.
+    M::up(
+        "ALTER TABLE transcription_history ADD COLUMN model TEXT;
+         ALTER TABLE transcription_history ADD COLUMN backend TEXT;
+         ALTER TABLE transcription_history ADD COLUMN language TEXT;",
+    ),
+];
+
+/// What produced a transcription, recorded alongside it so a clip can later be
+/// attributed to a specific engine and model version.
+///
+/// Every field is optional and every one of them is written as SQL NULL when
+/// absent. That is the point of the type: an honest "unknown" is worth more
+/// than a plausible-looking guess, because the whole reason this exists is
+/// that a corpus of unattributable clips cannot be sliced by model.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct TranscriptionProvenance {
+    /// The concrete model that decoded the audio — e.g. a GGUF model id for a
+    /// local engine, or the repo id the ASR server reports for itself.
+    ///
+    /// `None` for a server that does not name its model. Notably it is *not*
+    /// filled from `settings.selected_model` for the HTTP-ASR engine: that
+    /// value (`astro-codeswitch-http`) names a backend entry in settings, not
+    /// a model, and recording it here would be exactly the invented
+    /// attribution this column exists to avoid.
+    pub model: Option<String>,
+    /// The engine/adapter that ran, e.g. `transcribe-cpp`, `parakeet`, or
+    /// `http-asr/gemma-e4b-4bit` (the adapter the local server reports).
+    pub backend: Option<String>,
+    /// The language setting actually in force for the run — the resolved
+    /// value, not the raw persisted intent, so `auto` here means the engine
+    /// really was left to decide.
+    pub language: Option<String>,
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 pub struct PaginatedHistory {
@@ -236,6 +288,7 @@ impl HistoryManager {
         post_process_requested: bool,
         post_processed_text: Option<String>,
         post_process_prompt: Option<String>,
+        provenance: TranscriptionProvenance,
     ) -> Result<HistoryEntry> {
         let timestamp = Utc::now().timestamp();
         let title = self.format_timestamp_title(timestamp);
@@ -250,8 +303,11 @@ impl HistoryManager {
                 transcription_text,
                 post_processed_text,
                 post_process_prompt,
-                post_process_requested
-            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                post_process_requested,
+                model,
+                backend,
+                language
+            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
             params![
                 &file_name,
                 timestamp,
@@ -261,6 +317,9 @@ impl HistoryManager {
                 &post_processed_text,
                 &post_process_prompt,
                 post_process_requested,
+                &provenance.model,
+                &provenance.backend,
+                &provenance.language,
             ],
         )?;
 

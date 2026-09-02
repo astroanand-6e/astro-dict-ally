@@ -70,6 +70,11 @@ pub struct HttpAsrClient {
     /// control — every process on the machine can reach 127.0.0.1, and this
     /// endpoint carries microphone audio and its transcripts.
     token: String,
+    /// Last `/config` body the server proved itself with, cached by `probe`.
+    /// Read by the transcription provenance snapshot so a saved history row
+    /// can say which adapter (and, when the server reports one, which model)
+    /// actually produced it — rather than a string hardcoded in Rust.
+    server_config: Arc<Mutex<Option<ServerConfig>>>,
 }
 
 #[derive(Deserialize)]
@@ -77,11 +82,18 @@ struct TranscribeResponse {
     text: String,
 }
 
-/// `/config`'s body. Only used to confirm the responder is shaped like Astro's
-/// server; the values themselves are the server's own business.
-#[derive(Deserialize)]
-struct ConfigResponse {
-    backend: String,
+/// `/config`'s body. Confirms the responder is shaped like Astro's server, and
+/// carries the provenance we record against each transcription.
+///
+/// `model` is `Option` on purpose: the server this repo ships reports it, but
+/// an older `wispr-local` server (which is what a long-standing install is
+/// actually talking to) answers `/config` with `backend` and `mode` only. A
+/// missing model id is recorded as NULL, never guessed.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ServerConfig {
+    pub backend: String,
+    #[serde(default)]
+    pub model: Option<String>,
 }
 
 /// What is listening on the configured ASR port, as far as `probe` can tell.
@@ -91,8 +103,9 @@ struct ConfigResponse {
 /// how Astro used to adopt a stranger's server.
 #[derive(Debug)]
 enum ServerProbe {
-    /// Answered an authenticated `/config` the way Astro's server does.
-    Ours,
+    /// Answered an authenticated `/config` the way Astro's server does, with
+    /// the configuration it reported.
+    Ours(ServerConfig),
     /// Something is listening, but it did not prove it is ours. The payload is
     /// how it failed, for the error message.
     Foreign(String),
@@ -135,6 +148,7 @@ impl HttpAsrClient {
             base_url: base_url.into(),
             child: Arc::new(Mutex::new(None)),
             token: Self::load_or_create_token().unwrap_or_default(),
+            server_config: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -190,6 +204,22 @@ impl HttpAsrClient {
     /// happens to hold this port" — which is the distinction `ensure_running`
     /// needs and, until now, did not make.
     fn probe(&self) -> ServerProbe {
+        let probed = self.probe_uncached();
+        if let ServerProbe::Ours(config) = &probed {
+            if let Ok(mut slot) = self.server_config.lock() {
+                *slot = Some(config.clone());
+            }
+        }
+        probed
+    }
+
+    /// What the server last told us about itself, or `None` if it has never
+    /// successfully answered `/config` on this client.
+    pub fn server_config(&self) -> Option<ServerConfig> {
+        self.server_config.lock().ok().and_then(|c| c.clone())
+    }
+
+    fn probe_uncached(&self) -> ServerProbe {
         if self.token.is_empty() {
             return ServerProbe::Foreign(format!(
                 "Astro has no ASR token to authenticate with (could not read or \
@@ -231,8 +261,8 @@ impl HttpAsrClient {
             // A blanket-200 server (a static file server, a stub, a different
             // app's API) would pass a status-only check. Astro's server answers
             // this endpoint with its backend and mode; require that shape.
-            match response.json::<ConfigResponse>() {
-                Ok(config) if !config.backend.trim().is_empty() => Ok(ServerProbe::Ours),
+            match response.json::<ServerConfig>() {
+                Ok(config) if !config.backend.trim().is_empty() => Ok(ServerProbe::Ours(config)),
                 _ => Ok(ServerProbe::Foreign(
                     "it answered /config with something that is not an Astro server \
                      configuration"
@@ -255,7 +285,7 @@ impl HttpAsrClient {
     /// transcription failure later.
     pub fn health_check(&self) -> Result<()> {
         match self.probe() {
-            ServerProbe::Ours => Ok(()),
+            ServerProbe::Ours(_) => Ok(()),
             ServerProbe::Foreign(reason) => Err(foreign_server_error(&self.base_url, &reason)),
             ServerProbe::Unreachable(e) => Err(unreachable_error(&self.base_url, &e)),
         }
@@ -279,7 +309,7 @@ impl HttpAsrClient {
         // microphone audio, and fail every /transcribe with a bare 401. Refuse
         // to adopt what we cannot authenticate.
         match self.probe() {
-            ServerProbe::Ours => return Ok(()),
+            ServerProbe::Ours(_) => return Ok(()),
             ServerProbe::Foreign(reason) => {
                 return Err(foreign_server_error(&self.base_url, &reason))
             }
@@ -348,7 +378,7 @@ impl HttpAsrClient {
             std::thread::sleep(Duration::from_secs(1));
             elapsed += 1;
             match self.probe() {
-                ServerProbe::Ours => return Ok(()),
+                ServerProbe::Ours(_) => return Ok(()),
                 // Ours can't have won the port if someone else holds it, and no
                 // amount of further waiting changes that. Say so now.
                 ServerProbe::Foreign(reason) => {

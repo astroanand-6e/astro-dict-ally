@@ -772,12 +772,18 @@ impl ShortcutAction for TranscribeAction {
 
                             // Save to history if WAV was saved
                             if wav_saved {
+                                // Provenance of *this* run, captured by the
+                                // engine while it ran. Absent (all-NULL) rather
+                                // than guessed if the engine never reported —
+                                // an unattributed row is honest, an invented
+                                // one is not.
                                 if let Err(err) = hm.save_entry(
                                     file_name,
                                     transcription,
                                     post_process,
                                     processed.post_processed_text.clone(),
                                     processed.post_process_prompt.clone(),
+                                    tm.last_provenance().unwrap_or_default(),
                                 ) {
                                     error!("Failed to save history entry: {}", err);
                                 }
@@ -841,6 +847,7 @@ impl ShortcutAction for TranscribeAction {
                                     post_process,
                                     None,
                                     None,
+                                    tm.last_provenance().unwrap_or_default(),
                                 ) {
                                     error!("Failed to save failed history entry: {}", save_err);
                                 }
