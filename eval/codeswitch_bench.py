@@ -36,6 +36,12 @@ Normalisation for the cross-model comparison is Phyllis's shipped `eval/score.py
 Usage (from the astro repo root):
     python eval/codeswitch_bench.py --models qwen3-asr,qwen3-asr-0.6b,parakeet,mlx-whisper
     python eval/codeswitch_bench.py --report-only     # re-aggregate existing JSONL
+
+    # T-023: incumbent added as a 5th contender, written alongside (not over)
+    # the merged 4-model report.
+    python eval/codeswitch_bench.py --report-only \
+        --models qwen3-asr,qwen3-asr-0.6b,parakeet,mlx-whisper,gemma-e4b-4bit \
+        --report-json codeswitch_bench_5model.json
 """
 
 from __future__ import annotations
@@ -366,6 +372,10 @@ def main() -> int:
     ap.add_argument("--work-dir", default=os.environ.get("TMPDIR", "/tmp") + "/cs_bench")
     ap.add_argument("--report-only", action="store_true")
     ap.add_argument("--max-rank", type=int, default=76)
+    # T-023: the 5-model run must not clobber the merged 4-model result, which is
+    # cited by name in eval/results/codeswitch_bench.md. Default is unchanged, so
+    # every existing invocation writes exactly where it always did.
+    ap.add_argument("--report-json", default="codeswitch_bench.json")
     args = ap.parse_args()
 
     _SM = _wispr(args.wispr_root)
@@ -411,7 +421,7 @@ def main() -> int:
         ],
         "disagreement": disagreement_table(by_model, meta),
     }
-    (RESULTS / "codeswitch_bench.json").write_text(
+    (RESULTS / args.report_json).write_text(
         json.dumps(report, ensure_ascii=False, indent=2)
     )
     print(json.dumps({m["adapter"]: {
