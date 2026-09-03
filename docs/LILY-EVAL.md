@@ -170,3 +170,59 @@ CUA brain.
   is a smaller internal/research tool being open-sourced — the README doesn't say
   either way, and no independent confirmation was sought (would require the blocked
   announcement post or other sourcing outside this task's scope).
+
+## 7. Addendum — the second link (`x.com/ModelScope2022/status/2095039252228678071`)
+
+**Could not identify what this post says or refers to.** X returned HTTP 402 Payment
+Required for this URL too, same as the `AravSrinivas` link in §0. Every mirror/alternate
+route tried also failed:
+
+- `vxtwitter.com` and `fxtwitter.com` mirrors of the same status — 403 Forbidden, and
+  `fxtwitter.com` in particular redirects straight back to the blocked `x.com` URL.
+- `nitter.net` — returned a cease-and-desist notice dated 2026-08-25: X Corp. forced
+  Nitter's shutdown a week before this post was made, so no Nitter mirror exists for it
+  at all.
+- General web search for ModelScope announcements dated around this post — nothing
+  found matching the date.
+
+One fact *is* derivable without reading the post: X/Twitter status IDs are Snowflake
+IDs with an embedded timestamp. Decoding `2095039252228678071` against X's known
+Snowflake epoch (1288834974657 ms, 2010-11-04) gives **2026-09-02 06:40:56 UTC** — about
+15 hours before the `AravSrinivas` `lily` post in §0 (`2095264908762140823` decodes to
+2026-09-02 21:37:37 UTC) and about 8 days after ModelScope's own well-documented
+`Qwen3.8-Flash-Next` "countdown" post (`2092205351068184771` decodes to 2026-08-25
+11:00:01 UTC, matching that model's confirmed 2026-08-25/26 release). So this is
+**a different, later post than the Qwen3.8-Flash-Next announcement** — not the same
+tweet re-surfacing.
+
+Beyond that timestamp, nothing about this post's actual content could be confirmed. What
+I checked and ruled out or left open:
+
+- **Qwen3.8-Flash-Next** (Alibaba's Qwen4-preview architecture, 125B-A6B hybrid
+  Gated-DeltaNet/sparse-attention MoE with a 51B-parameter hashed n-gram table, Qwen
+  Community License 1.0) — released 2026-08-25/26, confirmed via multiple independent
+  sources (Alibaba Cloud's own blog, HuggingFace, GitHub `QwenLM/Qwen3.8-Flash-Next`).
+  Community MLX conversions exist for Apple Silicon (4/6/8-bit, from third parties like
+  `pipenetwork` and `Vontra` — not an official ModelScope/Qwen MLX release), but even
+  the smallest (4-bit, ~163 GB) is far outside any M4 MacBook Pro configuration's
+  unified memory (M4 tops out at 128 GB in the Max tier, and Astro's target is a more
+  modest M4 Pro-class machine per earlier tasks' own arithmetic in `docs/CUA-BRAIN.md`
+  §4). Its release date (Aug 25/26) also doesn't match the Sept 2 post being asked
+  about, so this is very unlikely to be the referent even setting size aside.
+- **`Qwen3.6-35B-A3B`** — already covered in §4 above (this is the same model `lily`
+  itself serves); released 2026-04-16, nowhere near Sept 2.
+- **`Qwen3.8-Max`** — Alibaba's largest flagship (2.4T params, 1M context), announced
+  2026-08-03. Cloud-only by its nature (2.4T params has no realistic on-device story);
+  also doesn't match the Sept 2 date.
+- No ModelScope-branded (as opposed to Qwen-branded) model or engine release dated
+  2026-09-01/02 was found anywhere in general search, Alibaba Cloud's own blog index, or
+  GitHub.
+
+**Conclusion for this addendum: I do not know what this specific post announces.**
+Everything checked above is a plausible nearby Alibaba/Qwen release that does NOT match
+the post's timestamp and is presented as ruled-out context, not as a guess at the
+answer — per the dispatch's explicit instruction not to present the nearest plausible
+release as if it were confirmed. If this needs resolving, it likely requires either (a)
+someone with working X access reading the post directly, or (b) a specific
+ModelScope/Qwen announcement dated 2026-09-02 surfacing later via a source this search
+didn't reach.
