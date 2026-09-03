@@ -226,3 +226,151 @@ release as if it were confirmed. If this needs resolving, it likely requires eit
 someone with working X access reading the post directly, or (b) a specific
 ModelScope/Qwen announcement dated 2026-09-02 surfacing later via a source this search
 didn't reach.
+
+**Resolved by the human, see §8 below** — the human pasted the post's text directly. It
+identifies the model as `Spark-X2.5-4B`.
+
+## 8. Addendum 2 — `Spark-X2.5-4B` (the model behind the ModelScope post)
+
+The human supplied the post's verbatim text, which names the model, its license, and a
+set of marketing benchmark claims (BFCL-V4/τ²-bench/MCP-Atlas/SWE-Bench/AIME/etc.), plus
+a claim of MLX support. Per the dispatch, these claims were checked against the actual
+model card/repo rather than taken as given — findings below. This is evaluated as a
+**separate question from `lily`**: `lily` is a candidate *engine*, `Spark-X2.5-4B` is a
+candidate *model*; the human's framing is that `lily`-like serving infrastructure could
+sit under whatever model is chosen, so the two are not coupled.
+
+Sources: [`XHToken/Spark-X2.5-4B` on Hugging Face](https://huggingface.co/XHToken/Spark-X2.5-4B),
+[`XHToken/Spark-X2.5` on GitHub](https://github.com/XHToken/Spark-X2.5),
+[`XHToken/Spark-MLX-LLM` on GitHub](https://github.com/XHToken/Spark-MLX-LLM),
+[`XHToken/Spark-X2.5-4B-GGUF` on Hugging Face](https://huggingface.co/XHToken/Spark-X2.5-4B-GGUF).
+
+### 8.1 The decisive question: multimodal or text-only?
+
+**Text-only.** Both the Hugging Face model card and the GitHub README describe
+`Spark-X2.5-4B` (and its 1.7B sibling) purely as a language model for "conversation,
+writing, translation, reasoning, coding, tool use, and agentic workflows" — no image,
+audio, or video input path is mentioned anywhere in either source, and nothing in its
+benchmark set (see §8.4) exercises vision.
+
+This one fact settles the framing the dispatch asked for: **`Spark-X2.5-4B` cannot read
+a screenshot, so it is not a drop-in replacement for Gemma 4 12B as the CUA brain.**
+Gemma 4 12B's entire case in `docs/CUA-BRAIN.md` rests on being encoder-free-multimodal
+and specifically trained on screen/UI understanding — a capability `Spark-X2.5-4B`
+simply does not have. It could only be interesting in the **two-model-split** shape the
+dispatch floated: a vision model (Gemma 4 12B, or something else) describes the screen
+in text, and `Spark-X2.5-4B` — cheap, and per its marketing numbers strong at
+tool-calling/agentic benchmarks — decides the next tool call from that description. That
+is a real architectural option, not evaluated further here (it's a design question for
+whoever builds the MCP client, not a research question this task can settle), but it is
+the only role this model can play in our loop as things stand.
+
+### 8.2 Does an MLX build actually exist today?
+
+**Partially — a runtime exists; ready-made quantized weights for this model do not.**
+`XHToken/Spark-MLX-LLM` is a real, separate GitHub repo that runs Spark2.5-family
+checkpoints via MLX ("supports Apple silicon GPU, Linux CPU, and NVIDIA CUDA on Linux"),
+but:
+
+- It is an inference **runtime/converter**, not a weights repository. Its own README
+  documents a `spark-mlx-convert` command and its worked example is "the reference 1.7B
+  checkpoint" — not `Spark-X2.5-4B` specifically.
+- No pre-converted, pre-quantized MLX weights for `Spark-X2.5-4B` were found published
+  anywhere (checked the model's own HF repo, the GGUF repo, and general search). Running
+  it via MLX today would mean cloning `Spark-MLX-LLM` and converting the original HF
+  checkpoint yourself — both explicitly out of scope for this research-only task.
+
+So "MLX" in the marketing post's "support for ... MLX" line is honest but means "there is
+a converter you could run," not "there are 4-bit MLX weights sitting on Hugging Face
+ready to load," which is the bar `mlx-community/gemma-4-12B-it-4bit` (Gemma 4 12B's
+already-downloaded MLX weights, per `docs/CUA-BRAIN.md`) already clears today.
+
+### 8.3 Memory footprint at 4-bit vs. Gemma 4 12B, and what it frees on a 16 GB M4
+
+No published 4-bit MLX or GGUF file-size figure for `Spark-X2.5-4B` was found (the GGUF
+repo's variant list didn't expose per-file sizes to the fetch used here). Estimating by
+the same params-to-size ratio `docs/CUA-BRAIN.md` §2 already used for Gemma 4's
+uncached 31B variant: Gemma 4 12B's 4-bit weights are a **measured** 6.3 GB for 11.95B
+dense params (~0.527 GB per billion params at 4-bit). Applying that same ratio to
+Spark's 4B params gives an **estimated, not measured**, ≈**2.1 GB**.
+
+`docs/CUA-BRAIN.md` §4 flags a 16 GB M4 as unsafe for Gemma 4 12B (4-bit) + Astro's ASR
+model together: ~11.5 GB resident weights alone, ~13.5–15.5 GB once KV cache is added —
+"tight — no other apps, no margin. Not recommended." Swapping in `Spark-X2.5-4B`'s
+estimated ~2.1 GB in place of Gemma 4 12B's 6.3 GB would free roughly **4.2 GB**,
+bringing the same rough total down to somewhere near 9–11 GB — comfortably inside a
+16 GB M4. That is a genuinely attractive number **if `Spark-X2.5-4B` could serve as the
+whole brain** — but per §8.1 it can't (no vision), so this memory win only actually
+materializes for the tool-calling half of a two-model split, which then still needs a
+second, vision-capable model resident at the same time. Whether a Gemma-4-12B-for-vision
++ Spark-X2.5-4B-for-tool-calls split fits a 16 GB M4 *better* than Gemma 4 12B alone is
+not something this estimate answers — it depends on whether the split avoids keeping the
+vision model "hot" for every tool-call step, which is an orchestration design question,
+not a memory-arithmetic one.
+
+### 8.4 Does any cited benchmark measure screen understanding or pointing?
+
+**No.** Going through the specific benchmarks named in the ModelScope post and the ones
+turned up on the model card:
+
+| Benchmark | What it measures | UI/screen grounding? |
+|---|---|---|
+| SWE-bench Pro / Multilingual | Real-world GitHub issue → code-patch resolution | No |
+| BFCL-V4 | Function/tool-calling correctness (text-described tools) | No |
+| τ²-bench / τ³-bench | Agentic reasoning/planning in simulated environments | No |
+| MCP-Atlas, MCP-Mark | MCP protocol task completion | No — protocol-level tool use, not visual grounding |
+| Workspace Bench, VitaBench 2.0 | Agentic workflow/task completion (not screen-pixel based per available descriptions) | No |
+| BrowseComp | Web browsing/research task completion | No — web *content* retrieval, not desktop screen/pixel grounding |
+| AIME 2026, HMMT, Gaokao, IMO | Competition mathematics | No |
+| IFEval, IFBench, GPQA, AA-LCR | Instruction-following, general knowledge/reasoning | No |
+
+Every benchmark cited for `Spark-X2.5-4B`, in the post and on its model card, is
+text-domain: code, math, tool-call syntax/protocol correctness, or general knowledge. **None
+of them test reading a screenshot or an accessibility tree, and none test pointing at a
+specific UI element** — the two things Gemma 4 12B's own model card explicitly claims
+(§3 note in `docs/CUA-BRAIN.md`) and that our CUA loop actually needs from its vision
+model. `Spark-X2.5-4B`'s strong numbers on MCP-Atlas/BFCL-V4 speak to protocol-level tool
+use — genuinely relevant if it's ever wired as the tool-call-emitting half of a split —
+but they say nothing about whether it, or anything, can see the screen. The post's
+framing (leading with "agent capabilities") should be read as "good at tool-call
+syntax and multi-step planning," not "good at grounding actions in what's on screen."
+
+### 8.5 The 200+ languages claim vs. code-switching
+
+**No Hindi/Gujarati-specific or code-switching claim found**, matching the exact pattern
+already noted for `Qwen3.6-35B-A3B` in §4. The model card and GitHub README both state
+"support for more than 200 languages" with no enumerated list and no benchmark or claim
+addressing intra-utterance code-switching, Indic languages specifically, or anything
+that would speak to Astro's Hindi/Gujarati/English mixed-input need. As the dispatch
+itself notes, the 1M-context figure attached to the same marketing copy is also not a
+differentiator for us (T-041 already dissolved that gate via Gemma 4 12B's 256K) — the
+"200+ languages, 1M context" line reads as generic scale marketing, not evidence
+targeted at either of our two real requirements (screen grounding, code-switching).
+
+### 8.6 Verdict
+
+**Not applicable as a replacement for Gemma 4 12B** (no vision — disqualifying on its
+own, independent of every other finding above) **and not adopted for anything else in
+this task**, but flagged as **inspiration for a future two-model-split design**: its
+small size (~2.1 GB estimated at 4-bit) and Apache-2.0 license make it a plausible
+tool-call-emitting half if Astro's CUA loop is ever split into "a vision model describes
+the screen, a small cheap model decides the action" — a real architectural option this
+task surfaces but does not evaluate further (it's a design decision, not a research
+question this task is scoped to settle). No MLX weights exist for it today (§8.2), so
+even that path would need someone to run the conversion first. T-039's Gemma 4 12B pick
+for the CUA brain is unchanged by this finding.
+
+### 8.7 What I could not verify (Spark-X2.5-4B specifically)
+
+- **Exact 4-bit file size** — no published GGUF or MLX file-size figure was found; §8.3's
+  ~2.1 GB is an extrapolation from Gemma 4 12B's params-to-size ratio, not a measurement.
+- **The full 200+ language list** — neither source enumerates it.
+- **Whether the marketing benchmark numbers in the ModelScope post match the model
+  card's own published numbers exactly** — the model card's table (fetched independently
+  in §8.1's sourcing) broadly corroborates the post's claims (SWE-Bench Pro, MCP-Atlas,
+  AIME 2026, BFCL-V4, τ²-bench, IFEval, GPQA all appear on both), but exact-figure
+  cross-checking against every number in the post (e.g. the specific 44.4/33.8 SWE-bench
+  Pro comparison against Qwen3.5-9B) was not done line-by-line.
+- **Real-world tool-calling quality** — like every other model in this and the main
+  `LILY-EVAL.md` document, nothing was run; all figures here are as-published, not
+  independently reproduced.
