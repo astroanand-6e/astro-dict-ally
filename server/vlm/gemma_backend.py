@@ -94,7 +94,12 @@ class Gemma4_12BUnifiedAdapter(VLMAdapter):
         kwargs: Dict[str, Any] = {"add_generation_prompt": True, "tokenize": False}
         if tools:
             kwargs["tools"] = tools
-        return self._processor.tokenizer.apply_chat_template(messages, **kwargs)
+        # Defensive: `mlx_vlm.load()` now returns the tokenizer itself as the
+        # processor in the drifted venv, not a processor object with a nested
+        # `.tokenizer`. Use the nested `.tokenizer` if present, else the
+        # processor itself (e.g., GemmaTokenizer).
+        tok = getattr(self._processor, "tokenizer", self._processor)
+        return tok.apply_chat_template(messages, **kwargs, images=[image_path])
 
     def _generate_with_metrics(self, prompt: str, image_path: str, max_tokens: int):
         start = time.monotonic()
@@ -123,6 +128,13 @@ class Gemma4_12BUnifiedAdapter(VLMAdapter):
             text, latency_ms, ttft_ms, tps = self._generate_with_metrics(
                 prompt, image_path, max_tokens
             )
+            # T-074: detect when model claims no image was provided, fail loudly
+            # rather than silently scoring as miss.
+            if "no image provided" in text.lower():
+                raise RuntimeError(
+                    f"Model refused to process image (returned: {text[:100]!r}). "
+                    f"Image may not have been attached to the message in this venv's mlx_vlm version."
+                )
             return GroundingResult(
                 raw_text=text,
                 provider=self.name,

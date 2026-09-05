@@ -236,28 +236,9 @@ def run(
     adapter = make_adapter(backend)
     adapter.load()
 
-    # T-071 env-drift shim: `~/.venv`'s `mlx_vlm`/`transformers` moved since
-    # T-069 ran — `mlx_vlm.load()` now returns the tokenizer itself as the
-    # "processor" (`GemmaTokenizer`, `.apply_chat_template` directly on it)
-    # instead of a processor object with a nested `.tokenizer`.
-    # `gemma_backend.py`'s `_apply_template` (out of this task's boundaries —
-    # not touched) still does `self._processor.tokenizer.apply_chat_template`,
-    # which now raises `AttributeError: 'GemmaTokenizer' object has no
-    # attribute 'tokenizer'` on every call. This is a self-reference shim
-    # confined to THIS file (grounding_bench.py, in-bounds) — it changes no
-    # model behaviour, just restores the attribute path the backend expects.
-    # A no-op once the shared venv/backend is fixed upstream (only applies
-    # when the attribute is actually missing).
-    shimmed_env_drift = False
-    processor = getattr(adapter, "_processor", None)
-    if processor is not None and not hasattr(processor, "tokenizer"):
-        processor.tokenizer = processor
-        shimmed_env_drift = True
-
     report: Dict[str, Any] = {
         "load": {"model": adapter.name, "load_time_s": round(adapter.load_time_s, 3)},
         "bbox_conventions_scored": sorted(BBOX_CONVENTIONS),
-        "env_drift_shim_applied": shimmed_env_drift,
         "fixtures": [],
     }
 
