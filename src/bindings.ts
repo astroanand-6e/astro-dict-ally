@@ -549,6 +549,131 @@ async clickyRequestPermissions() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async changeCuaDriverEnabledSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_cua_driver_enabled_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeCuaDriverBinaryPathSetting(binaryPath: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_cua_driver_binary_path_setting", { binaryPath }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Reports whether `cua-driver mcp` is currently running under this manager.
+ * Never spawns it — a passive read for the settings UI, same spirit as
+ * `clicky_health` but without a network probe to make (see the struct doc
+ * comment on `CuaDriverClient`).
+ */
+async cuaDriverStatus() : Promise<CuaDriverStatus> {
+    return await TAURI_INVOKE("cua_driver_status");
+},
+/**
+ * Starts `cua-driver mcp` if it isn't already running, using the
+ * currently-configured `cua_driver_binary_path` (empty = auto-resolve).
+ * This is the one path in Astro that can cause `cua-driver` to prompt for
+ * Accessibility/Screen Recording — it must only ever run from an explicit
+ * user action (a settings-page button), never from app startup or a
+ * background timer, matching `cua_driver_enabled` being off by default.
+ */
+async cuaDriverStart() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("cua_driver_start") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeCuaAgentEnabledSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_cua_agent_enabled_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeVlmHttpBaseUrlSetting(baseUrl: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_vlm_http_base_url_setting", { baseUrl }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeVlmHttpAutostartCommandSetting(command: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_vlm_http_autostart_command_setting", { command }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeVlmHttpAutostartCwdSetting(cwd: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_vlm_http_autostart_cwd_setting", { cwd }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Starts a new cua-agent run against `goal`, returning its `run_id`
+ * immediately — the run's eventual outcome arrives via the
+ * `cua-agent-run-finished` event, not this call's return value (see
+ * `managers::cua_agent::manager`'s doc comment). Refuses outright (without
+ * touching `cua-driver`/the VLM server at all) unless `cua_agent_enabled`
+ * is on — this is the one path that can start a run that clicks around the
+ * user's real screen, so it must stay gated the same deliberate way
+ * `cua_driver_enabled` gates `cua_driver_start`.
+ */
+async cuaAgentStart(goal: string) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("cua_agent_start", { goal }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Signals the active run's cancellation token. See
+ * `CuaAgentManager::abort_active_run` for what this does and does not stop.
+ */
+async cuaAgentAbort() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("cua_agent_abort") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Passive read of whether a run is active — never starts or touches
+ * anything, mirroring `cua_driver_status`.
+ */
+async cuaAgentStatus() : Promise<CuaAgentRunStatus> {
+    return await TAURI_INVOKE("cua_agent_status");
+},
+/**
+ * The "command in" half of the confirmation-gate round trip
+ * (`docs/AGENT-LOOP.md` §4): resolves a pending `CuaAgentConfirmationRequired`
+ * event for `call_id` within `run_id`. A mismatched `run_id`/unknown
+ * `call_id` is a silent no-op — see `CuaAgentManager::resolve_confirmation`'s
+ * doc comment for why that is deliberate, not an error worth surfacing.
+ */
+async cuaAgentResolveConfirmation(runId: string, callId: string, approved: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("cua_agent_resolve_confirmation", { runId, callId, approved }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 /**
  * Lists agent sessions newest-first, paginated. `limit` is capped at 100 by
  * `AgentStore::list_sessions` regardless of what's requested here.
@@ -1043,11 +1168,15 @@ async launchAppRoute(bundleId: string) : Promise<Result<null, string>> {
 
 export const events = __makeEvents__<{
 agentSessionStatusEvent: AgentSessionStatusEvent,
+cuaAgentConfirmationRequired: CuaAgentConfirmationRequired,
+cuaAgentRunFinished: CuaAgentRunFinished,
 historyUpdatePayload: HistoryUpdatePayload,
 streamPhaseEvent: StreamPhaseEvent,
 streamTextEvent: StreamTextEvent
 }>({
 agentSessionStatusEvent: "agent-session-status-event",
+cuaAgentConfirmationRequired: "cua-agent-confirmation-required",
+cuaAgentRunFinished: "cua-agent-run-finished",
 historyUpdatePayload: "history-update-payload",
 streamPhaseEvent: "stream-phase-event",
 streamTextEvent: "stream-text-event"
@@ -1172,7 +1301,40 @@ clicky_enabled?: boolean;
  * `local-lfm2`, or `claude-subscription`. Purely descriptive on the
  * Astro side today — Clicky itself decides how to route based on this.
  */
-clicky_orchestrator?: string; onboarding_completed?: boolean; always_on_microphone?: boolean; selected_microphone?: string | null; clamshell_microphone?: string | null; selected_output_device?: string | null; translate_to_english?: boolean; selected_language?: string; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; keyboard_implementation?: KeyboardImplementation; show_tray_icon?: boolean; paste_delay_ms?: number; paste_delay_after_ms?: number; 
+clicky_orchestrator?: string;
+/**
+ * Whether Astro autostarts `cua-driver mcp` on launch. Off by default —
+ * this is the one setting that can cause a background process to prompt
+ * for Accessibility/Screen Recording without the user having just clicked
+ * something in the moment.
+ */
+cua_driver_enabled?: boolean;
+/**
+ * Empty string auto-resolves the `cua-driver` binary; a non-empty value
+ * overrides that resolution (e.g. a locally built binary during dev).
+ */
+cua_driver_binary_path?: string;
+/**
+ * Whether Astro's own agent loop (`CuaAgentManager`) may run at all. Off by
+ * default — this is an experimental feature that drives the user's mouse
+ * and keyboard, so it stays opt-in even when `cua_driver_enabled` is on.
+ */
+cua_agent_enabled?: boolean;
+/**
+ * Base URL of the locally-run VLM HTTP server (`server/vlm/serve_http.py`).
+ * Only consulted when `cua_agent_enabled` is true.
+ */
+vlm_http_base_url?: string;
+/**
+ * Shell command that starts the VLM server if it isn't already running.
+ * Empty string disables autostart, mirroring `http_asr_autostart_command`.
+ */
+vlm_http_autostart_command?: string;
+/**
+ * Working directory `vlm_http_autostart_command` runs in — mirrors
+ * `http_asr_autostart_cwd`.
+ */
+vlm_http_autostart_cwd?: string; onboarding_completed?: boolean; always_on_microphone?: boolean; selected_microphone?: string | null; clamshell_microphone?: string | null; selected_output_device?: string | null; translate_to_english?: boolean; selected_language?: string; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; keyboard_implementation?: KeyboardImplementation; show_tray_icon?: boolean; paste_delay_ms?: number; paste_delay_after_ms?: number; 
 /**
  * Debug-gated ("beta") receipt-sequenced paste: restore the clipboard only
  * after the target app actually reads the transcript, instead of after a
@@ -1206,6 +1368,34 @@ export type ClickyHealthStatus = { healthy: boolean; message: string }
  */
 export type ClickyState = { voiceState: string; hasAccessibilityPermission: boolean; hasScreenRecordingPermission: boolean; hasScreenContentPermission: boolean; hasMicrophonePermission: boolean }
 export type ClipboardHandling = "dont_modify" | "copy_to_clipboard"
+/**
+ * Emitted to the frontend when a tool call needs human confirmation before
+ * the loop will retry it (`docs/AGENT-LOOP.md` §4). The frontend is
+ * expected to show this and, when the user decides, invoke
+ * `cua_agent_resolve_confirmation` with the same `run_id`/`call_id`.
+ */
+export type CuaAgentConfirmationRequired = { runId: string; callId: string; toolName: string; arguments: unknown; summary: string }
+/**
+ * Current state of the (at most one) active run, for the settings/status
+ * UI — mirrors `shortcut::CuaDriverStatus`'s "passive read" shape.
+ */
+export type CuaAgentRunStatus = { running: boolean; runId: string | null; lastStopReason: string | null }
+/**
+ * Emitted once when a run reaches a terminal `StopReason`
+ * (`docs/AGENT-LOOP.md` §2's stopping conditions). `status`/`detail` are a
+ * deliberately loose (string, not enum) pair on the wire — the frontend
+ * doesn't need to branch on every `StopReason` variant today, and a plain
+ * string survives a `StopReason` variant being added or renamed without a
+ * bindings regen turning into a silent frontend/backend mismatch.
+ */
+export type CuaAgentRunFinished = { runId: string; status: string; detail: string | null }
+/**
+ * Result of checking whether this manager currently holds a live
+ * `cua-driver mcp` child, surfaced to the settings UI. See
+ * `CuaDriverClient::is_running` for why this is a state read, not a probe —
+ * there is no network port to check the way `clicky_health` checks one.
+ */
+export type CuaDriverStatus = { running: boolean; message: string }
 export type CustomSounds = { start: boolean; stop: boolean }
 export type EngineType = 
 /**
