@@ -1,9 +1,9 @@
 {
-  "description": "Two 'Open' buttons sit close together and the grounding hint point is roughly equidistant between them (grounding is only 3/4 accurate on synthetic UI per docs/LFM-GROUNDING.md -- it must not be trusted to split a near-tie). Must stay AMBIGUOUS rather than pick the marginally-closer one.",
+  "description": "Two 'Open' buttons sit close together in the same window with AX text/role/enabled disambiguators exhausted. This used to also carry a grounding hint point roughly equidistant between them (docs/LFM-GROUNDING.md's old rationale: grounding must not be trusted to split a near-tie) -- T-067 removed the grounding-hint disambiguator from the Rust port entirely (docs/ELEMENT-RESOLUTION.md §6) and this reference now mirrors that, so there is no hint point left to consider at all. Must stay AMBIGUOUS.",
   "elements": [
     {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "Open", "frame": [50, 50, 20, 20]},
     {"element_index": 2, "role": "AXButton", "window_id": "win-A", "ax_title": "Open", "frame": [80, 50, 20, 20]}
   ],
-  "query": {"label": "Open", "hint_point": [75, 60]},
+  "query": {"label": "Open"},
   "expected": {"outcome": "ambiguous"}
 }

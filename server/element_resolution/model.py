@@ -50,8 +50,7 @@ class AXElement:
     ax_help: Optional[str] = None
     enabled: bool = True
     on_screen: bool = True
-    # (x, y, w, h) in the same coordinate space as any hint_point passed in
-    # ResolutionQuery. Optional because not every AX node reports a frame.
+    # (x, y, w, h). Optional because not every AX node reports a frame.
     frame: Optional[tuple[float, float, float, float]] = None
 
     def text_fields(self) -> dict[str, Optional[str]]:
@@ -61,12 +60,6 @@ class AXElement:
             "ax_value": self.ax_value,
             "ax_help": self.ax_help,
         }
-
-    def center(self) -> Optional[tuple[float, float]]:
-        if self.frame is None:
-            return None
-        x, y, w, h = self.frame
-        return (x + w / 2, y + h / 2)
 
 
 class Outcome(str, Enum):
@@ -96,7 +89,6 @@ class Candidate:
     matched_field: str  # which of ax_title/ax_description/ax_value/ax_help hit
     fuzzy_ratio: float = 1.0  # 1.0 for exact/prefix tiers; <1.0 only for FUZZY
     role_is_clickable: bool = False
-    distance_to_hint: Optional[float] = None
 
     def sort_key(self) -> tuple:
         # Lower is better on every axis here.
@@ -104,7 +96,6 @@ class Candidate:
             self.tier.value,
             0 if self.role_is_clickable else 1,
             -self.fuzzy_ratio,
-            self.distance_to_hint if self.distance_to_hint is not None else float("inf"),
         )
 
 
@@ -117,11 +108,6 @@ class ResolutionQuery:
     label: str
     active_window_id: Optional[str] = None
     require_enabled: bool = True
-    # Weak tiebreaker only — see docs/ELEMENT-RESOLUTION.md §3. Populated
-    # from a grounding pass (docs/LFM-GROUNDING.md: 3/4 accuracy on synthetic
-    # UI), never trusted to pick an element the AX-text match didn't already
-    # shortlist.
-    hint_point: Optional[tuple[float, float]] = None
     # Elements filtered to on_screen only, by default. Set False for tools
     # that explicitly need to act on offscreen/background elements.
     require_on_screen: bool = True

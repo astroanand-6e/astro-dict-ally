@@ -74,8 +74,9 @@ other on what a tool-call argument means.
 
 Implemented in `server/element_resolution/resolver.py`. Two phases: **scored
 text match**, then **AX-native disambiguation** among anything tied for best
-score. A visual/grounding signal is available as a last-resort, explicitly
-weak tiebreaker — never a primary signal (§3).
+score. *(T-062 originally added a third phase — a visual/grounding signal as
+a last-resort, explicitly weak tiebreaker — but it is no longer part of this
+algorithm; see §3 and §7 for why it was removed.)*
 
 ### Phase 1 — scored match, per candidate element
 
@@ -129,11 +130,12 @@ ties, apply disambiguators in this order, each only narrowing the *tied* set
 3. **Enabled state.** Among elements still tied, prefer `enabled: true` —
    but only as a tiebreaker, never a filter that removes the last standing
    candidate (failure mode #9).
-4. **Grounding hint point** (see §3) — last, weakest, and only applied if the
-   first three didn't produce a unique winner.
 
-Anything still tied after all four is reported as **AMBIGUOUS** (§3), never
-guessed.
+Anything still tied after all three is reported as **AMBIGUOUS** (§3), never
+guessed. *(A fourth disambiguator — a grounding hint point — was part of
+T-062's original design and is described, with the reason it was removed, in
+§6. It is gone from both the Rust port and this Python reference; the chain
+above is window → role → enabled, full stop.)*
 
 ## 3. The AMBIGUOUS contract, and the recovery path
 
@@ -175,20 +177,20 @@ Which one? Reply with the window name or element_index.
 **Why this over the alternatives:**
 
 - **Grounding-coordinate tiebreak** (ask the VLM to point/box the intended
-  target, use proximity to pick among the AMBIGUOUS candidates) is listed as
-  disambiguator #4 above, i.e. it *is* used — but only opportunistically,
-  after AX-native signals are exhausted, and only when it produces a clear
-  winner (nearest candidate within a fixed radius **and** a clear margin over
-  the runner-up — see `_GROUNDING_TIEBREAK_RADIUS_PX` /
-  `resolver.py::_try_grounding_tiebreak`). `docs/LFM-GROUNDING.md` measured
-  LFM2.5-VL-3B's grounding at **3/4 in-box on a four-button synthetic UI** —
-  good enough to break a tie between two well-separated buttons, nowhere near
-  good enough to be the *primary* resolution path or to decide a close call
-  between two adjacent, similarly-sized controls (see
-  `grounding_tiebreak_still_ambiguous.json` — a near-tie must stay
-  AMBIGUOUS even with a hint point available). Treat it as a free bonus
-  signal when it happens to be decisive, never as the answer to "what do we
-  do when it isn't."
+  target, use proximity to pick among the AMBIGUOUS candidates) was T-062's
+  original disambiguator #4 — opportunistic, applied only after AX-native
+  signals were exhausted, and only when it produced a clear winner (nearest
+  candidate within a fixed radius **and** a clear margin over the runner-up).
+  It is **no longer part of this chain.** `docs/LFM-GROUNDING.md`'s original
+  3/4-in-box synthetic-UI measurement looked good enough to justify a weak,
+  last-resort tiebreak; `docs/LFM-GROUNDING-REAL.md` then measured the same
+  signal against real screenshots and found 32% in-box overall and **0/14 on
+  small targets** — exactly the regime (duplicate labels, small icons) where
+  this tiebreak used to fire. §6 records the full account and the removal
+  from both the Rust port and this Python reference. The fixtures
+  `grounding_tiebreak_resolves.json` / `grounding_tiebreak_still_ambiguous.json`
+  now both assert AMBIGUOUS for the scenarios they name, for that reason —
+  there is no hint point left to consider, clear tie or near tie alike.
 - **Ask the user** is the right fallback only when the resolver keeps
   hitting AMBIGUOUS repeatedly for the same target (or the target action is
   independently gated by `AGENT-LOOP.md`'s `DestructiveActionNeedsConfirmation`
@@ -308,3 +310,29 @@ The Python reference in `server/` is intentionally left as-is by this
 amendment (out of this task's boundaries) — a future task reconciling the
 two should either port this removal into `resolver.py` too or explicitly
 decide the two are allowed to diverge on this point.
+
+## 7. T-068 — the Python reference ported the removal too
+
+T-068 took the "port this removal into `resolver.py` too" branch from §6's
+closing sentence. `resolver.py`, `model.py`, and `tests/` under
+`server/element_resolution/` no longer implement or reference disambiguator
+#4 at all: `_try_grounding_tiebreak`, `_GROUNDING_TIEBREAK_RADIUS_PX`,
+`Candidate.distance_to_hint`, `AXElement.center()`, and
+`ResolutionQuery.hint_point` are gone, mirroring the Rust port's removal
+exactly. The disambiguator chain in `resolver.py` is now window → role →
+enabled, full stop, matching `element_resolution.rs`.
+
+`tests/fixtures/grounding_tiebreak_resolves.json` (which used to assert a
+grounding-resolved `MATCH`) now asserts `AMBIGUOUS` for the same two-button
+scenario, since there is no tiebreaker left to resolve it; the test method
+that runs it was renamed from `test_grounding_hint_breaks_a_clear_tie` to
+`test_grounding_hint_no_longer_breaks_a_tie` to describe the outcome it now
+checks, not the one it used to. `grounding_tiebreak_still_ambiguous.json`
+already asserted `AMBIGUOUS` and needed only its now-meaningless
+`hint_point` key dropped. §2 and §3 above have been edited to describe the
+current three-disambiguator chain as it now stands for both implementations;
+this section and §6 remain the historical record of *why* and *when* each
+implementation dropped disambiguator #4 — §6 for the Rust port, this section
+for the Python reference — and are deliberately not rewritten to read as if
+grounding were never part of the design. `server/` and `src-tauri/` no
+longer diverge on this point.

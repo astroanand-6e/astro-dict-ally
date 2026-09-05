@@ -1,14 +1,21 @@
 """The resolution algorithm — see docs/ELEMENT-RESOLUTION.md §2-3 for the
 design this implements. Scored match (exact > normalized > prefix > fuzzy),
-then AX-native disambiguators (window, role, enabled/visible), then an
-opportunistic, weak grounding tiebreak. Anything left tied is AMBIGUOUS, not
-guessed.
+then AX-native disambiguators (window, role, enabled/visible). Anything left
+tied is AMBIGUOUS, not guessed.
+
+T-067 removed a fourth disambiguator that used to live here — a weak,
+last-resort tiebreak on a VLM grounding hint point. It mirrors the Rust port
+(`element_resolution.rs`), which dropped it for a measured reason: T-064
+found the grounding hint 32% in-box overall and 0/14 on small targets against
+real macOS screenshots (`docs/LFM-GROUNDING-REAL.md`) — precisely the regime
+where AX-text disambiguators tie and this tiebreak would fire, converting a
+would-be AMBIGUOUS refusal into a confident wrong click. See
+`docs/ELEMENT-RESOLUTION.md` §6.
 """
 
 from __future__ import annotations
 
 import difflib
-import math
 from typing import Iterable, Optional
 
 from .model import (
@@ -61,9 +68,7 @@ def _field_tier(label_raw: str, label_norm: str, field_value: Optional[str]) -> 
     return None
 
 
-def _score_element(
-    element: AXElement, label_raw: str, label_norm: str, hint_point: Optional[tuple[float, float]]
-) -> Optional[Candidate]:
+def _score_element(element: AXElement, label_raw: str, label_norm: str) -> Optional[Candidate]:
     best: Optional[tuple[Tier, float, str]] = None
     for field_name in FIELDS:
         scored = _field_tier(label_raw, label_norm, getattr(element, field_name))
@@ -77,44 +82,13 @@ def _score_element(
         return None
 
     tier, ratio, field_name = best
-    distance = None
-    if hint_point is not None:
-        center = element.center()
-        if center is not None:
-            distance = math.dist(center, hint_point)
-
     return Candidate(
         element=element,
         tier=tier,
         matched_field=field_name,
         fuzzy_ratio=ratio,
         role_is_clickable=element.role in CLICKABLE_ROLES,
-        distance_to_hint=distance,
     )
-
-
-# Grounding is a weak tiebreaker (docs/LFM-GROUNDING.md: 3/4 in-box on
-# synthetic UI) — it may only decide between candidates the AX-text match has
-# already shortlisted to this tier, and only when it picks out exactly one
-# within a plausible radius. It is never allowed to reach past a text
-# mismatch and select an element text-matching didn't already surface.
-_GROUNDING_TIEBREAK_RADIUS_PX = 60.0
-
-
-def _try_grounding_tiebreak(tied: list[Candidate]) -> Optional[Candidate]:
-    with_distance = [c for c in tied if c.distance_to_hint is not None]
-    if len(with_distance) < len(tied):
-        # Some tied candidates have no frame to measure against — can't
-        # safely rule them out, so don't use position to pick a winner.
-        return None
-    ranked = sorted(with_distance, key=lambda c: c.distance_to_hint)  # type: ignore[arg-type]
-    nearest, runner_up = ranked[0], ranked[1]
-    if nearest.distance_to_hint > _GROUNDING_TIEBREAK_RADIUS_PX:  # type: ignore[operator]
-        return None
-    # Require a clear margin, not just "closest of two guesses".
-    if runner_up.distance_to_hint - nearest.distance_to_hint < _GROUNDING_TIEBREAK_RADIUS_PX / 2:  # type: ignore[operator]
-        return None
-    return nearest
 
 
 def resolve(elements: Iterable[AXElement], query: ResolutionQuery) -> ResolutionResult:
@@ -129,7 +103,7 @@ def resolve(elements: Iterable[AXElement], query: ResolutionQuery) -> Resolution
     if query.require_on_screen:
         pool = [e for e in pool if e.on_screen]
 
-    scored = [_score_element(e, label_raw, label_norm, query.hint_point) for e in pool]
+    scored = [_score_element(e, label_raw, label_norm) for e in pool]
     candidates = sorted((c for c in scored if c is not None), key=lambda c: c.sort_key())
 
     if not candidates:
@@ -203,27 +177,18 @@ def resolve(elements: Iterable[AXElement], query: ResolutionQuery) -> Resolution
                     reason=f"{best_tier.name} match narrowed to a single enabled element.",
                 )
 
-    # Disambiguator 4 (last resort, weak): grounding hint point.
-    if len(tied) > 1 and query.hint_point is not None:
-        winner = _try_grounding_tiebreak(tied)
-        if winner is not None:
-            return ResolutionResult(
-                outcome=Outcome.MATCH,
-                query_label=label_raw,
-                best=winner,
-                candidates=tuple(candidates),
-                reason=(
-                    f"{len(tied)} elements tied after AX disambiguators; broken by "
-                    "grounding hint point (weak tiebreaker, docs/LFM-GROUNDING.md)."
-                ),
-            )
-
+    # There used to be a fourth disambiguator here that broke remaining ties
+    # using a VLM grounding hint point (nearest-candidate-within-radius). See
+    # this module's top-of-file docstring and docs/ELEMENT-RESOLUTION.md §6
+    # for why T-067 removed it from the Rust port and this reference now
+    # mirrors that removal — no replacement tiebreaker, no first-match
+    # fallback.
     return ResolutionResult(
         outcome=Outcome.AMBIGUOUS,
         query_label=label_raw,
         candidates=tuple(candidates),
         reason=(
             f"{len(tied)} elements tied at {best_tier.name} for {label_raw!r} "
-            "after window/role/enabled/grounding disambiguators; refusing to guess."
+            "after window/role/enabled disambiguators; refusing to guess."
         ),
     )

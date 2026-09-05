@@ -37,9 +37,6 @@ def _build_elements(raw: list[dict]) -> list[AXElement]:
 
 
 def _build_query(raw: dict) -> ResolutionQuery:
-    raw = dict(raw)
-    if "hint_point" in raw and raw["hint_point"] is not None:
-        raw["hint_point"] = tuple(raw["hint_point"])
     return ResolutionQuery(**raw)
 
 
@@ -96,10 +93,14 @@ class ResolverFixtureTests(unittest.TestCase):
     def test_sole_disabled_element_still_matches(self):
         _run_fixture(self, "sole_disabled_still_matches.json")
 
-    def test_grounding_hint_breaks_a_clear_tie(self):
+    def test_grounding_hint_no_longer_breaks_a_tie(self):
+        # T-067 removed the grounding-hint disambiguator from the Rust port;
+        # this fixture used to assert a resolved MATCH via that tiebreak and
+        # now asserts the honest AMBIGUOUS outcome instead (see
+        # docs/ELEMENT-RESOLUTION.md §6).
         _run_fixture(self, "grounding_tiebreak_resolves.json")
 
-    def test_grounding_hint_does_not_force_a_near_tie(self):
+    def test_near_tie_is_ambiguous(self):
         _run_fixture(self, "grounding_tiebreak_still_ambiguous.json")
 
     def test_typo_resolves_via_fuzzy_tier(self):
