@@ -14,19 +14,23 @@
 //!
 //! **Context window, per engine — the live hazard this task flagged:** the
 //! brain is selectable at runtime (`settings.rs`'s `cua_agent_brain`, T-070),
-//! and LFM2.5-VL-3B's configured window (16,384) is 16x smaller than Gemma 4
-//! 12B's native window (256K / 262,144 — `docs/CUA-BRAIN.md`'s hardware
-//! table, row "Gemma 4 12B (unified)"). Compacting a Gemma run at LFM's
-//! threshold would evict context for no reason; the reverse (using Gemma's
-//! window for an LFM run) would let LFM blow its real window before
-//! compaction ever fires. **This is the one place this module deliberately
-//! does NOT port `tokens.py`'s own numbers verbatim**: `tokens.py`'s
-//! `MODEL_CONTEXT_WINDOWS` documents its own values as "guesses at the
-//! model's actual advertised window, not measured" (32768 for LFM, 16384 for
-//! Gemma — backwards from the real relationship). This module instead uses
-//! the figures `docs/CUA-BRAIN.md` actually documents for these two engines:
-//! LFM's *configured* 16,384 (§"real motivation" — a real AX tree already
-//! overflows it) and Gemma's *native* 262,144 (its hardware table).
+//! and each brain has its own real context window. Both numbers below (T-090)
+//! are measured directly from each model's own cached HuggingFace
+//! `config.json` — `text_config.max_position_embeddings` in both cases — not
+//! from any doc or planning note:
+//!
+//! - `LiquidAI/LFM2.5-VL-3B-MLX-4bit` (local HF cache):
+//!   `text_config.max_position_embeddings` = **128000**.
+//! - `mlx-community/gemma-4-12B-it-4bit` (local HF cache):
+//!   `text_config.max_position_embeddings` = **262144**.
+//!
+//! T-088 originally hardcoded LFM's window as 16,384 — that figure traces to
+//! an external planning doc, not to this `config.json` field, and made
+//! compaction fire ~8x too early for LFM runs (0.8 × 16,384 ≈ 13k tokens,
+//! instead of 0.8 × 128,000 ≈ 102k). `tokens.py`'s own `MODEL_CONTEXT_WINDOWS`
+//! documents its values as "guesses at the model's actual advertised window,
+//! not measured" (32768 for LFM, 16384 for Gemma) — this module does not
+//! port those either, for the same reason.
 //!
 //! **No per-engine context-window constant exists anywhere else in this
 //! repo to import instead.** `docs/CUA-BRAIN.md` §6 (T-070 follow-up) already
@@ -35,27 +39,32 @@
 //! own prose — a previous task already spent effort looking for a
 //! context-window knob that turns out not to exist anywhere in the codebase.
 //! Rather than invent one, [`context_window_for`] below is the same kind of
-//! small hardcoded lookup `tokens.py` uses, just with corrected values and a
-//! comment trail back to where those values actually come from.
+//! small hardcoded lookup `tokens.py` uses, just with values measured from
+//! `config.json` and a comment trail back to where those values actually
+//! come from.
 
 use super::engine::{AgentMessage, ToolCallOutcome};
 
 pub const CHARS_PER_TOKEN: usize = 4;
 
 /// Same role as `tokens.py`'s `DEFAULT_CONTEXT_WINDOW`: what an unrecognized
-/// `cua_agent_brain` value falls back to. Matches the smaller of the two
-/// known real windows (LFM's) so an unrecognized brain string fails toward
-/// compacting too eagerly rather than too late.
+/// `cua_agent_brain` value falls back to. Kept deliberately smaller than
+/// either known brain's real window (T-090: both are now measured in the
+/// hundreds of thousands, see below) so an unrecognized brain string fails
+/// toward compacting too eagerly rather than too late.
 pub const DEFAULT_CONTEXT_WINDOW: u64 = 16_384;
 
 /// Per-engine configured/native context window, keyed by the exact
 /// `cua_agent_brain` setting string (`settings.rs::default_cua_agent_brain`,
 /// `manager.rs::start_run`) — see the module doc comment for where these two
-/// numbers come from and why they deliberately differ from `tokens.py`'s own
-/// guesses.
+/// numbers come from (each brain's own cached `config.json`,
+/// `text_config.max_position_embeddings`) and why they deliberately differ
+/// from `tokens.py`'s own guesses.
 pub fn context_window_for(brain: &str) -> u64 {
     match brain {
-        "lfm2.5-vl-3b" => 16_384,
+        // LiquidAI/LFM2.5-VL-3B-MLX-4bit config.json, text_config.max_position_embeddings.
+        "lfm2.5-vl-3b" => 128_000,
+        // mlx-community/gemma-4-12B-it-4bit config.json, text_config.max_position_embeddings.
         "gemma-4-12b-unified" => 262_144,
         _ => DEFAULT_CONTEXT_WINDOW,
     }
@@ -215,14 +224,17 @@ mod tests {
         assert_eq!(count_tokens(&"x".repeat(400)), 100);
     }
 
+    /// T-090: each brain's window must match its own cached HuggingFace
+    /// `config.json` (`text_config.max_position_embeddings`), not a guess
+    /// or a figure copied from an external planning doc. Values here are
+    /// transcribed directly from those two `config.json` files so a future
+    /// edit to `context_window_for` can't silently drift from them again.
     #[test]
-    fn context_window_differs_16x_between_the_two_known_brains() {
-        assert_eq!(context_window_for("lfm2.5-vl-3b"), 16_384);
+    fn context_window_for_matches_each_brains_config_json() {
+        // LiquidAI/LFM2.5-VL-3B-MLX-4bit config.json: text_config.max_position_embeddings.
+        assert_eq!(context_window_for("lfm2.5-vl-3b"), 128_000);
+        // mlx-community/gemma-4-12B-it-4bit config.json: text_config.max_position_embeddings.
         assert_eq!(context_window_for("gemma-4-12b-unified"), 262_144);
-        assert_eq!(
-            context_window_for("gemma-4-12b-unified") / context_window_for("lfm2.5-vl-3b"),
-            16
-        );
     }
 
     #[test]

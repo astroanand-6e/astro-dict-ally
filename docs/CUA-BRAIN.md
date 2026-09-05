@@ -162,6 +162,12 @@ that would be new code, not an existing default to edit — flagging for
 whoever owns `server/vlm/` next, since `server/` is out of this task's
 boundaries.
 
+**T-090 update:** that per-engine constant now does exist as code —
+`src-tauri/src/managers/cua_agent/budget.rs::context_window_for` — and both
+values are measured from each model's own cached `config.json`
+(`text_config.max_position_embeddings`): LFM2.5-VL-3B is 128,000 (not the
+phantom 16,384 above), Gemma 4 12B is 262,144, matching §2's table.
+
 ## References
 
 - [Gemma 4 model card](https://ai.google.dev/gemma/docs/core/model_card_4)
