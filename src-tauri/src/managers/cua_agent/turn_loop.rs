@@ -23,6 +23,7 @@ use super::engine::{
 };
 use super::mcp_client::{McpError, McpToolResult, McpToolSchema};
 use super::policy::{self, LoopObservedState, RejectionReason, ToolCallPolicy};
+use super::retry::{call_with_retry, RetryOutcome, RetryPolicy, Rng};
 use super::transcript::{TranscriptEvent, TranscriptWriter};
 
 /// The subset of `McpClient` the turn loop actually calls — see the module
@@ -52,6 +53,11 @@ pub struct TurnLoopConfig {
     /// Consecutive rejected tool calls before the loop gives up rather than
     /// letting the model retry forever against the same guardrail.
     pub max_consecutive_rejections: u32,
+    /// T-087: exponential-backoff-with-jitter policy for `engine.generate()`
+    /// calls that fail with a retryable (`EngineError::Transport`) error —
+    /// see `retry.rs`. A terminal (`EngineError::Malformed`) error never
+    /// consults this at all.
+    pub retry: RetryPolicy,
 }
 
 impl Default for TurnLoopConfig {
@@ -59,6 +65,7 @@ impl Default for TurnLoopConfig {
         Self {
             max_steps: 20,
             max_consecutive_rejections: 2,
+            retry: RetryPolicy::default(),
         }
     }
 }
@@ -101,6 +108,11 @@ pub struct TurnLoop {
     /// loop's control flow or its `StopReason`, only whether steps are
     /// recorded to disk.
     transcript: Option<TranscriptWriter>,
+    /// T-087: backoff-jitter source for `config.retry`. Wall-clock-seeded by
+    /// default (`Rng::from_entropy`); [`Self::with_retry_rng`] overrides it
+    /// for deterministic tests, the same role `HarnessConfig.seed` plays for
+    /// `policy.py`'s `random.Random`.
+    retry_rng: Rng,
 }
 
 impl TurnLoop {
@@ -118,7 +130,17 @@ impl TurnLoop {
             state: LoopObservedState::new(),
             confirm_gate: None,
             transcript: None,
+            retry_rng: Rng::from_entropy(),
         }
+    }
+
+    /// Overrides the backoff-jitter RNG with a fixed seed — for
+    /// deterministic tests only; production callers get a wall-clock seed
+    /// from [`Self::new`].
+    #[cfg(test)]
+    pub fn with_retry_rng_seed(mut self, seed: u64) -> Self {
+        self.retry_rng = Rng::seeded(seed);
+        self
     }
 
     /// Opts into the confirmation round-trip for destructive actions. Without
@@ -202,9 +224,34 @@ impl TurnLoop {
                 return StopReason::UserAborted;
             }
 
-            let turn = match self.engine.generate(&messages, &tool_schemas).await {
-                Ok(turn) => turn,
-                Err(e) => {
+            let engine = &self.engine;
+            let outcome = call_with_retry(
+                || engine.generate(&messages, &tool_schemas),
+                &self.config.retry,
+                &self.cancel,
+                &mut self.retry_rng,
+                |attempt, delay, e| {
+                    if let Some(writer) = self.transcript.as_mut() {
+                        writer.log(&TranscriptEvent::Retry {
+                            step,
+                            attempt,
+                            delay_ms: delay.as_millis() as u64,
+                            detail: e.to_string(),
+                        });
+                    }
+                },
+            )
+            .await;
+            let turn = match outcome {
+                RetryOutcome::Ok(turn) => turn,
+                RetryOutcome::Cancelled => {
+                    self.log(TranscriptEvent::UserAborted {
+                        step,
+                        ts: Utc::now(),
+                    });
+                    return StopReason::UserAborted;
+                }
+                RetryOutcome::Failed(e) => {
                     let stop = StopReason::TransportError(format!("engine.generate failed: {e}"));
                     self.log_stop(&stop);
                     return stop;
@@ -648,6 +695,7 @@ mod tests {
             TurnLoopConfig {
                 max_steps: 5,
                 max_consecutive_rejections: 100,
+                retry: RetryPolicy::default(),
             },
         )
         .with_confirmation_gate(gate.clone());
@@ -717,6 +765,7 @@ mod tests {
         let config = TurnLoopConfig {
             max_steps: 3,
             max_consecutive_rejections: 100,
+            retry: RetryPolicy::default(),
         };
         let turn_loop = TurnLoop::new(mcp, engine, CancellationToken::new(), config);
         let stop = turn_loop.run("do something concrete".to_string()).await;

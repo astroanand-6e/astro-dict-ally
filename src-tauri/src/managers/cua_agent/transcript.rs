@@ -62,6 +62,17 @@ pub enum TranscriptEvent {
         step: u32,
         approved: bool,
     },
+    /// T-087: `engine.generate()` failed with a retryable
+    /// (`EngineError::Transport`) error and is about to sleep `delay_ms`
+    /// before trying again — see `retry.rs`. Never emitted for a terminal
+    /// (`EngineError::Malformed`) error, which fails the step immediately
+    /// with no retry at all.
+    Retry {
+        step: u32,
+        attempt: u32,
+        delay_ms: u64,
+        detail: String,
+    },
     RunStopped {
         reason: String,
         ts: DateTime<Utc>,

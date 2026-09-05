@@ -20,6 +20,7 @@ pub mod lfm_engine;
 pub mod manager;
 pub mod mcp_client;
 pub mod policy;
+pub mod retry;
 pub mod tool_call_parser;
 pub mod transcript;
 pub mod turn_loop;
@@ -50,6 +51,8 @@ pub use mcp_client::{
 };
 #[allow(unused_imports)]
 pub use policy::{LoopObservedState, RejectionReason, ToolCallPolicy};
+#[allow(unused_imports)]
+pub use retry::{RetryOutcome, RetryPolicy, Rng};
 #[allow(unused_imports)]
 pub use tool_call_parser::{ParseError, ParsedArgValue, ParsedToolCall};
 #[allow(unused_imports)]
