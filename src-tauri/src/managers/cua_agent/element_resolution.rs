@@ -284,7 +284,9 @@ fn total_matching_chars(a: &[char], b: &[char]) -> usize {
     if len == 0 {
         return 0;
     }
-    total_matching_chars(&a[..ai], &b[..bj]) + len + total_matching_chars(&a[ai + len..], &b[bj + len..])
+    total_matching_chars(&a[..ai], &b[..bj])
+        + len
+        + total_matching_chars(&a[ai + len..], &b[bj + len..])
 }
 
 /// Ratcliff/Obershelp similarity ratio, `2*M / (len(a)+len(b))` — the same
@@ -390,7 +392,10 @@ fn cmp_candidates(a: &Candidate, b: &Candidate) -> std::cmp::Ordering {
 }
 
 fn try_grounding_tiebreak(tied: &[Candidate]) -> Option<Candidate> {
-    let with_distance: Vec<&Candidate> = tied.iter().filter(|c| c.distance_to_hint.is_some()).collect();
+    let with_distance: Vec<&Candidate> = tied
+        .iter()
+        .filter(|c| c.distance_to_hint.is_some())
+        .collect();
     if with_distance.len() < tied.len() {
         return None;
     }
@@ -464,7 +469,10 @@ pub fn resolve(elements: &[AXElement], query: &ResolutionQuery) -> ResolutionRes
     if tied.len() == 1 {
         let tier_name = format!("{best_tier:?}");
         let field = tied[0].matched_field;
-        return matched(format!("Unique {tier_name} match on {field}."), tied[0].clone());
+        return matched(
+            format!("Unique {tier_name} match on {field}."),
+            tied[0].clone(),
+        );
     }
 
     // Disambiguator 1: active window.
@@ -490,7 +498,11 @@ pub fn resolve(elements: &[AXElement], query: &ResolutionQuery) -> ResolutionRes
     }
 
     // Disambiguator 2: role (clickable over decorative).
-    let clickable: Vec<Candidate> = tied.iter().filter(|c| c.role_is_clickable).cloned().collect();
+    let clickable: Vec<Candidate> = tied
+        .iter()
+        .filter(|c| c.role_is_clickable)
+        .cloned()
+        .collect();
     if !clickable.is_empty() && clickable.len() < tied.len() {
         tied = clickable;
         if tied.len() == 1 {
@@ -672,9 +684,15 @@ mod tests {
     }
 
     fixture_test!(fx_disabled_tiebreak, "disabled_tiebreak.json");
-    fixture_test!(fx_dissimilar_label_not_found, "dissimilar_label_not_found.json");
+    fixture_test!(
+        fx_dissimilar_label_not_found,
+        "dissimilar_label_not_found.json"
+    );
     fixture_test!(fx_fuzzy_typo_match, "fuzzy_typo_match.json");
-    fixture_test!(fx_grounding_tiebreak_resolves, "grounding_tiebreak_resolves.json");
+    fixture_test!(
+        fx_grounding_tiebreak_resolves,
+        "grounding_tiebreak_resolves.json"
+    );
     fixture_test!(
         fx_grounding_tiebreak_still_ambiguous,
         "grounding_tiebreak_still_ambiguous.json"
@@ -682,13 +700,22 @@ mod tests {
     fixture_test!(fx_icon_only_button, "icon_only_button.json");
     fixture_test!(fx_localized_no_match, "localized_no_match.json");
     fixture_test!(fx_offscreen_excluded, "offscreen_excluded.json");
-    fixture_test!(fx_sole_disabled_still_matches, "sole_disabled_still_matches.json");
-    fixture_test!(fx_three_open_buttons_ambiguous, "three_open_buttons_ambiguous.json");
+    fixture_test!(
+        fx_sole_disabled_still_matches,
+        "sole_disabled_still_matches.json"
+    );
+    fixture_test!(
+        fx_three_open_buttons_ambiguous,
+        "three_open_buttons_ambiguous.json"
+    );
     fixture_test!(
         fx_three_open_buttons_resolved_by_window,
         "three_open_buttons_resolved_by_window.json"
     );
-    fixture_test!(fx_title_vs_description_conflict, "title_vs_description_conflict.json");
+    fixture_test!(
+        fx_title_vs_description_conflict,
+        "title_vs_description_conflict.json"
+    );
     fixture_test!(fx_truncated_label, "truncated_label.json");
     fixture_test!(fx_whitespace_and_case, "whitespace_and_case.json");
 

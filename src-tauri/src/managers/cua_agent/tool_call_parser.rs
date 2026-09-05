@@ -188,7 +188,9 @@ fn split_top_level(s: &str, sep: char) -> Result<Vec<String>, ParseError> {
         return Err(ParseError::UnbalancedBrackets("unclosed '('".to_string()));
     }
     if in_str.is_some() {
-        return Err(ParseError::Syntax("unterminated string literal".to_string()));
+        return Err(ParseError::Syntax(
+            "unterminated string literal".to_string(),
+        ));
     }
     if !cur.trim().is_empty() || out.is_empty() {
         out.push(cur);
@@ -230,7 +232,9 @@ fn parse_single_call(s: &str) -> Result<ParsedToolCall, ParseError> {
             .ok_or_else(|| ParseError::Syntax(format!("argument {pair:?} is not key=value")))?;
         let key = pair[..eq].trim().to_string();
         if key.is_empty() {
-            return Err(ParseError::Syntax(format!("empty argument name in {pair:?}")));
+            return Err(ParseError::Syntax(format!(
+                "empty argument name in {pair:?}"
+            )));
         }
         let value_str = pair[eq + 1..].trim();
         let value = parse_value(value_str)?;
@@ -268,7 +272,9 @@ fn parse_value(v: &str) -> Result<ParsedArgValue, ParseError> {
 }
 
 fn unescape(s: &str) -> String {
-    s.replace("\\'", "'").replace("\\\"", "\"").replace("\\\\", "\\")
+    s.replace("\\'", "'")
+        .replace("\\\"", "\"")
+        .replace("\\\\", "\\")
 }
 
 #[cfg(test)]
@@ -293,10 +299,14 @@ mod tests {
 
     #[test]
     fn multiple_calls_in_one_list_all_parse() {
-        let raw = "<|tool_call_start|>[click(element_id='Submit'), type(text='hello')]<|tool_call_end|>";
+        let raw =
+            "<|tool_call_start|>[click(element_id='Submit'), type(text='hello')]<|tool_call_end|>";
         let calls = parse_tool_calls(raw).unwrap();
         assert_eq!(calls.len(), 2);
-        assert_eq!(call(&calls, "type").arguments.get("text").unwrap().as_str(), Some("hello"));
+        assert_eq!(
+            call(&calls, "type").arguments.get("text").unwrap().as_str(),
+            Some("hello")
+        );
     }
 
     #[test]
@@ -313,7 +323,10 @@ mod tests {
     fn negative_integers_parse() {
         let raw = "<|tool_call_start|>[scroll(delta=-3)]<|tool_call_end|>";
         let calls = parse_tool_calls(raw).unwrap();
-        assert_eq!(calls[0].arguments.get("delta"), Some(&ParsedArgValue::Int(-3)));
+        assert_eq!(
+            calls[0].arguments.get("delta"),
+            Some(&ParsedArgValue::Int(-3))
+        );
     }
 
     #[test]
@@ -387,7 +400,10 @@ mod tests {
     #[test]
     fn a_missing_closing_bracket_is_rejected() {
         let raw = "<|tool_call_start|>[click(element_id='Submit')<|tool_call_end|>";
-        assert!(matches!(parse_tool_calls(raw), Err(ParseError::UnbalancedBrackets(_))));
+        assert!(matches!(
+            parse_tool_calls(raw),
+            Err(ParseError::UnbalancedBrackets(_))
+        ));
     }
 
     #[test]

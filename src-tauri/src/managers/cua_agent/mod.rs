@@ -30,9 +30,16 @@ pub mod turn_loop;
 // intentionally-public surface just to silence a warning would make the next
 // wiring task re-discover each name one compiler error at a time.
 #[allow(unused_imports)]
+pub use element_resolution::{AXElement, Outcome, ResolutionQuery, ResolutionResult};
+#[allow(unused_imports)]
 pub use engine::{
     AgentMessage, EngineError, EngineTurn, InferenceEngine, ToolCallOutcome, ToolCallRequest,
     ToolSchema,
+};
+#[allow(unused_imports)]
+pub use lfm_engine::LfmHttpEngine;
+pub use manager::{
+    CuaAgentConfirmationRequired, CuaAgentManager, CuaAgentRunFinished, CuaAgentRunStatus,
 };
 #[allow(unused_imports)]
 pub use mcp_client::{
@@ -41,13 +48,6 @@ pub use mcp_client::{
 #[allow(unused_imports)]
 pub use policy::{LoopObservedState, RejectionReason, ToolCallPolicy};
 #[allow(unused_imports)]
-pub use turn_loop::{ConfirmationGate, McpToolSource, StopReason, TurnLoop, TurnLoopConfig};
-#[allow(unused_imports)]
-pub use element_resolution::{AXElement, Outcome, ResolutionQuery, ResolutionResult};
-#[allow(unused_imports)]
-pub use lfm_engine::LfmHttpEngine;
-#[allow(unused_imports)]
 pub use tool_call_parser::{ParseError, ParsedArgValue, ParsedToolCall};
-pub use manager::{
-    CuaAgentConfirmationRequired, CuaAgentManager, CuaAgentRunFinished, CuaAgentRunStatus,
-};
+#[allow(unused_imports)]
+pub use turn_loop::{ConfirmationGate, McpToolSource, StopReason, TurnLoop, TurnLoopConfig};

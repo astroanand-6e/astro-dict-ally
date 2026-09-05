@@ -1662,10 +1662,12 @@ pub async fn cua_agent_start(app: AppHandle, goal: String) -> Result<String, Str
     // above and the autostart blocks in `lib.rs` already document.
     let binary_path = settings.cua_driver_binary_path.clone();
     let cua_driver_for_ensure = cua_driver.clone();
-    tauri::async_runtime::spawn_blocking(move || cua_driver_for_ensure.ensure_running(&binary_path))
-        .await
-        .expect("cua_driver ensure_running panicked")
-        .map_err(|e| e.to_string())?;
+    tauri::async_runtime::spawn_blocking(move || {
+        cua_driver_for_ensure.ensure_running(&binary_path)
+    })
+    .await
+    .expect("cua_driver ensure_running panicked")
+    .map_err(|e| e.to_string())?;
 
     let vlm_command = settings.vlm_http_autostart_command.clone();
     let vlm_cwd = settings.vlm_http_autostart_cwd.clone();

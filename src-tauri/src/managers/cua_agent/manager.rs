@@ -153,10 +153,9 @@ impl CuaAgentManager {
         }
 
         let cua_driver = cua_driver.clone();
-        let (stdin, stdout) =
-            tauri::async_runtime::spawn_blocking(move || cua_driver.take_stdio())
-                .await
-                .map_err(|e| anyhow::anyhow!("take_stdio task panicked: {e}"))??;
+        let (stdin, stdout) = tauri::async_runtime::spawn_blocking(move || cua_driver.take_stdio())
+            .await
+            .map_err(|e| anyhow::anyhow!("take_stdio task panicked: {e}"))??;
         let client = Arc::new(McpClient::spawn(stdin, stdout));
         client
             .initialize()
@@ -287,14 +286,11 @@ fn describe_stop_reason(stop: &StopReason) -> (String, Option<String>) {
             ("clarifying_question".to_string(), Some(text.clone()))
         }
         StopReason::StepCapReached => ("step_cap_reached".to_string(), None),
-        StopReason::RepeatedRejection { last_reason } => (
-            "repeated_rejection".to_string(),
-            Some(last_reason.clone()),
-        ),
-        StopReason::UserAborted => ("user_aborted".to_string(), None),
-        StopReason::TransportError(detail) => {
-            ("transport_error".to_string(), Some(detail.clone()))
+        StopReason::RepeatedRejection { last_reason } => {
+            ("repeated_rejection".to_string(), Some(last_reason.clone()))
         }
+        StopReason::UserAborted => ("user_aborted".to_string(), None),
+        StopReason::TransportError(detail) => ("transport_error".to_string(), Some(detail.clone())),
     }
 }
 
@@ -317,8 +313,7 @@ impl ConfirmationGate for CuaAgentManager {
                 // manager started) — deny rather than guess.
                 return false;
             };
-            run.pending_confirmations
-                .insert(call.call_id.clone(), tx);
+            run.pending_confirmations.insert(call.call_id.clone(), tx);
             run.run_id.clone()
         };
 
@@ -331,7 +326,10 @@ impl ConfirmationGate for CuaAgentManager {
         })
         .emit(&self.app_handle)
         {
-            log::error!("Failed to emit cua-agent-confirmation-required event: {}", e);
+            log::error!(
+                "Failed to emit cua-agent-confirmation-required event: {}",
+                e
+            );
         }
 
         let approved = matches!(
