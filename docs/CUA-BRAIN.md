@@ -137,6 +137,31 @@ Astro's ASR model can both be resident simultaneously with room to spare. The ba
   5.18 GB; the on-disk HF cache measured here is 4.8 GB. Used the task's figure per
   above; did not independently re-derive it from the model's own config.
 
+## 6. T-070 follow-up — where the "configured 16,384-token window" actually lives
+
+T-070 (wiring Gemma 4 12B in as the Rust-side CUA brain, `gemma_engine.rs`)
+was told to raise this doc's "configured 16,384-token window" to 65,536.
+**Searched this repo directly for that setting — it does not exist as code
+anywhere in `src-tauri/` or `server/`.** `grep -rn "16384\|16_384\|context_window\|n_ctx\|context_length"` across both trees returns nothing but this
+doc's own prose and `docs/PERCEPTION-DESIGN.md`'s citation of it. The 16,384
+figure traces back to `~/Desktop/Clicky-Astro Integration Plan.md` (Phase
+5's own planning numbers, outside this repo and outside `docs/`) describing
+the *upstream* `cua-driver`/`clicky-astro` skill's assumed context budget,
+not a literal `max_tokens`/`n_ctx`/context-window field either side of this
+codebase declares. `server/vlm/gemma_backend.py`'s `max_tokens` parameter
+(default 128) is output-token budget for `generate`/`stream_generate`, a
+different axis from input context window, and is not this setting either.
+
+**Nothing was changed in `server/` or elsewhere to "raise" this number** —
+there is nothing in this repo to raise. Gemma 4 12B's actual usable window is
+its own native 262,144-token limit (`docs/CUA-BRAIN.md` §2), which
+`server/vlm/gemma_backend.py`'s `mlx_vlm.load`/`generate` calls already use
+by default (no truncating wrapper around it exists in this repo either).
+If a real input-context cap needs to be enforced against Gemma specifically,
+that would be new code, not an existing default to edit — flagging for
+whoever owns `server/vlm/` next, since `server/` is out of this task's
+boundaries.
+
 ## References
 
 - [Gemma 4 model card](https://ai.google.dev/gemma/docs/core/model_card_4)

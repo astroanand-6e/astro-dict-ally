@@ -475,6 +475,16 @@ pub struct AppSettings {
     /// opt-in, never a side effect of upgrading Astro.
     #[serde(default = "default_cua_agent_enabled")]
     pub cua_agent_enabled: bool,
+    /// Which `InferenceEngine` (`managers::cua_agent::engine`) answers the
+    /// CUA agent loop's turns — `"gemma-4-12b-unified"` (default, T-070) or
+    /// `"lfm2.5-vl-3b"` (T-063's original brain, kept selectable as a
+    /// fallback). Named to match `server/vlm/registry.py`'s `BACKENDS` keys
+    /// so the two sides agree on what string means what; an unrecognized
+    /// value falls back to the default rather than erroring, same
+    /// leniency as `clicky_orchestrator`. Only consulted when
+    /// `cua_agent_enabled` is true.
+    #[serde(default = "default_cua_agent_brain")]
+    pub cua_agent_brain: String,
     /// Base URL of the local VLM HTTP server (`server/vlm/serve_http.py`,
     /// T-060). Only consulted when `cua_agent_enabled` is true.
     #[serde(default = "default_vlm_http_base_url")]
@@ -681,6 +691,13 @@ fn default_cua_driver_binary_path() -> String {
 
 fn default_cua_agent_enabled() -> bool {
     false
+}
+
+/// Gemma 4 12B (unified) is the default brain as of T-070 — see
+/// `docs/CUA-BRAIN.md`/`docs/GEMMA-VLM-EVAL.md` for why context size, not
+/// single-shot grounding accuracy, is what this decision turns on.
+fn default_cua_agent_brain() -> String {
+    "gemma-4-12b-unified".to_string()
 }
 
 /// Port 8767, per `docs/VLM-SERVER.md`'s ratified contract — one above ASR's
@@ -1095,6 +1112,7 @@ pub fn get_default_settings() -> AppSettings {
         cua_driver_enabled: default_cua_driver_enabled(),
         cua_driver_binary_path: default_cua_driver_binary_path(),
         cua_agent_enabled: default_cua_agent_enabled(),
+        cua_agent_brain: default_cua_agent_brain(),
         vlm_http_base_url: default_vlm_http_base_url(),
         vlm_http_autostart_command: default_vlm_http_autostart_command(),
         vlm_http_autostart_cwd: default_vlm_http_autostart_cwd(),

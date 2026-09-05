@@ -18,6 +18,35 @@
 //! those were observed in T-055's measurements, and guessing a grammar for
 //! them would be exactly the kind of unverified assumption this task's
 //! brief warns against.
+//!
+//! ## Gemma 4 12B (unified) — T-070
+//!
+//! `parse_gemma_tool_calls` below is a second, independent parser for a
+//! **completely different wire format**, added alongside the LFM parser
+//! above (not replacing it — `gemma_engine.rs` and `lfm_engine.rs` must be
+//! able to coexist so the app can fall back from one brain to the other).
+//! Gemma 4 12B's own `chat_template.jinja` (grepped directly from the cached
+//! snapshot, see `docs/GEMMA-VLM-EVAL.md` §3) emits
+//! `<|tool_call>call:name{key:<|"|>val<|"|>}<tool_call|>` — this is
+//! `mlx_vlm.tool_parsers.gemma4`'s format, not LFM's Pythonic
+//! `<|tool_call_start|>[...]<|tool_call_end|>` list syntax:
+//!
+//! - Start marker: `<|tool_call>call:`, function name immediately after,
+//!   then `{`.
+//! - Arguments: `key:<|"|>string_value<|"|>` for strings — **no quotes
+//!   around the key**, and string values are wrapped in the literal 5-char
+//!   escape token `<|"|>...<|"|>`, not a bare `"`. Non-string values
+//!   (numbers/bools) are bare JSON literals.
+//! - End marker: `<tool_call|>` — an asymmetric pair with the start marker
+//!   (`<|tool_call>` reversed is not `<tool_call|>`), unlike LFM's matched
+//!   `<|tool_call_start|>`/`<|tool_call_end|>`.
+//!
+//! Per T-070's brief, this must **fail closed**: a call whose argument
+//! block never closes (`{` with no matching `}`) is rejected outright
+//! rather than guessed at, even though (mirroring LFM's own leniency) a
+//! missing/truncated *end* marker alone is tolerated — the model's own
+//! streaming output can be cut off before it emits `<tool_call|>`, and that
+//! by itself is not evidence the call itself is malformed.
 
 use std::collections::HashMap;
 
@@ -25,6 +54,10 @@ use serde_json::Value;
 
 const START_TOKEN: &str = "<|tool_call_start|>";
 const END_TOKEN: &str = "<|tool_call_end|>";
+
+const GEMMA_START_TOKEN: &str = "<|tool_call>call:";
+const GEMMA_END_TOKEN: &str = "<tool_call|>";
+const GEMMA_STR_ESCAPE: &str = "<|\"|>";
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ParsedArgValue {
@@ -277,6 +310,158 @@ fn unescape(s: &str) -> String {
         .replace("\\\\", "\\")
 }
 
+/// Parses Gemma 4 12B's `<|tool_call>call:name{...}<tool_call|>` wire
+/// format. See module doc comment "Gemma 4 12B (unified) — T-070" for the
+/// exact shape and the fail-closed rules this follows. Scans for every
+/// occurrence of the start marker so a response with more than one call
+/// concatenated back to back still parses (not observed in
+/// `docs/GEMMA-VLM-EVAL.md`'s samples, all single-call, but nothing about
+/// the format rules it out).
+pub fn parse_gemma_tool_calls(raw: &str) -> Result<Vec<ParsedToolCall>, ParseError> {
+    let mut calls = Vec::new();
+    let mut rest = raw;
+    while let Some(start_idx) = rest.find(GEMMA_START_TOKEN) {
+        let after_start = &rest[start_idx + GEMMA_START_TOKEN.len()..];
+        let (call_text, remainder) = match after_start.find(GEMMA_END_TOKEN) {
+            Some(end_idx) => (
+                &after_start[..end_idx],
+                &after_start[end_idx + GEMMA_END_TOKEN.len()..],
+            ),
+            // Lenient on the *end* marker only — a streamed response can be
+            // cut off before `<tool_call|>` renders; the argument block's
+            // own closing `}` (checked below) is what actually proves the
+            // call is intact, not this wrapper token.
+            None => (after_start, ""),
+        };
+        calls.push(parse_single_gemma_call(call_text)?);
+        if remainder.is_empty() {
+            break;
+        }
+        rest = remainder;
+    }
+    if calls.is_empty() {
+        return Err(ParseError::EmptyCallList);
+    }
+    Ok(calls)
+}
+
+fn parse_single_gemma_call(call_text: &str) -> Result<ParsedToolCall, ParseError> {
+    let call_text = call_text.trim();
+    let open = call_text
+        .find('{')
+        .ok_or_else(|| ParseError::Syntax(format!("no '{{' found in call {call_text:?}")))?;
+    let name = call_text[..open].trim();
+    let mut name_chars = name.chars();
+    let valid_name = match name_chars.next() {
+        Some(first) if first.is_alphabetic() || first == '_' => {
+            name_chars.all(|c| c.is_alphanumeric() || c == '_')
+        }
+        _ => false,
+    };
+    if !valid_name {
+        return Err(ParseError::Syntax(format!(
+            "invalid tool name in {call_text:?}"
+        )));
+    }
+    // The closing '}' is NOT optional/lenient — per module docs, this is
+    // the actual evidence the argument block is intact, unlike the
+    // trailing `<tool_call|>` wrapper.
+    let rest = call_text[open + 1..].trim_end();
+    let args_str = rest.strip_suffix('}').ok_or_else(|| {
+        ParseError::UnbalancedBrackets(format!("call {call_text:?} missing closing '}}'"))
+    })?;
+
+    let mut arguments = HashMap::new();
+    for pair in split_gemma_args(args_str) {
+        let pair = pair.trim();
+        if pair.is_empty() {
+            continue;
+        }
+        let colon = pair
+            .find(':')
+            .ok_or_else(|| ParseError::Syntax(format!("argument {pair:?} is not key:value")))?;
+        let key = pair[..colon].trim().to_string();
+        if key.is_empty() {
+            return Err(ParseError::Syntax(format!(
+                "empty argument name in {pair:?}"
+            )));
+        }
+        let value_str = pair[colon + 1..].trim();
+        arguments.insert(key, parse_gemma_value(value_str)?);
+    }
+
+    Ok(ParsedToolCall {
+        name: name.to_string(),
+        arguments,
+    })
+}
+
+/// Splits a Gemma argument block on top-level commas — one not inside a
+/// `<|"|>...<|"|>`-wrapped string value. Matches on the whole 5-char escape
+/// token (not a bare `"`), since the token itself contains a literal `"`
+/// character that would otherwise confuse a naive quote-toggle scan.
+fn split_gemma_args(s: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let mut in_str = false;
+    let mut i = 0usize;
+    while i < s.len() {
+        if s[i..].starts_with(GEMMA_STR_ESCAPE) {
+            in_str = !in_str;
+            cur.push_str(GEMMA_STR_ESCAPE);
+            i += GEMMA_STR_ESCAPE.len();
+            continue;
+        }
+        let ch = s[i..].chars().next().expect("i < s.len()");
+        if !in_str && ch == ',' {
+            out.push(std::mem::take(&mut cur));
+        } else {
+            cur.push(ch);
+        }
+        i += ch.len_utf8();
+    }
+    if !cur.trim().is_empty() || out.is_empty() {
+        out.push(cur);
+    }
+    out
+}
+
+/// Parses one Gemma argument value: either a `<|"|>...<|"|>`-wrapped string,
+/// or a bare JSON literal (int/float/bool). Per module docs, the format also
+/// allows a bare `null`, but `ParsedArgValue` has no variant for it — rather
+/// than inventing one to fabricate a value this crate can't represent, an
+/// unparseable/null value is rejected outright (fail closed).
+fn parse_gemma_value(v: &str) -> Result<ParsedArgValue, ParseError> {
+    if let Some(inner) = v
+        .strip_prefix(GEMMA_STR_ESCAPE)
+        .and_then(|rest| rest.strip_suffix(GEMMA_STR_ESCAPE))
+    {
+        return Ok(ParsedArgValue::Str(inner.to_string()));
+    }
+    if v.contains(GEMMA_STR_ESCAPE) {
+        // Started or ended a string escape without a matching partner —
+        // malformed, not a bare literal either.
+        return Err(ParseError::Syntax(format!(
+            "unterminated string value {v:?}"
+        )));
+    }
+    if v == "true" {
+        return Ok(ParsedArgValue::Bool(true));
+    }
+    if v == "false" {
+        return Ok(ParsedArgValue::Bool(false));
+    }
+    if let Ok(i) = v.parse::<i64>() {
+        return Ok(ParsedArgValue::Int(i));
+    }
+    if let Ok(f) = v.parse::<f64>() {
+        return Ok(ParsedArgValue::Float(f));
+    }
+    Err(ParseError::Syntax(format!(
+        "could not parse Gemma value {v:?}"
+    )))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -451,5 +636,137 @@ mod tests {
         assert!(ParsedArgValue::Float(1.5).is_non_integer());
         assert!(ParsedArgValue::Bool(true).is_non_integer());
         assert!(!ParsedArgValue::Int(7).is_non_integer());
+    }
+
+    // --- Gemma 4 12B (unified) — T-070 ---
+    // The 3 fixtures below are verbatim from `docs/GEMMA-VLM-EVAL.md` §3
+    // ("Raw tool-call output — verbatim, for the Rust follow-up"), captured
+    // directly against the real model, not invented for this test.
+
+    #[test]
+    fn gemma_fixture_close_button() {
+        let raw =
+            "<|tool_call>call:click{element_id:<|\"|>close_button_top_left<|\"|>}<tool_call|>";
+        let calls = parse_gemma_tool_calls(raw).unwrap();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].name, "click");
+        assert_eq!(
+            calls[0].arguments.get("element_id"),
+            Some(&ParsedArgValue::Str("close_button_top_left".to_string()))
+        );
+    }
+
+    #[test]
+    fn gemma_fixture_checkbox() {
+        let raw =
+            "<|tool_call>call:click{element_id:<|\"|>checkbox_to_agree_to_terms<|\"|>}<tool_call|>";
+        let calls = parse_gemma_tool_calls(raw).unwrap();
+        assert_eq!(
+            calls[0].arguments.get("element_id"),
+            Some(&ParsedArgValue::Str(
+                "checkbox_to_agree_to_terms".to_string()
+            ))
+        );
+    }
+
+    #[test]
+    fn gemma_fixture_reload_icon() {
+        let raw = "<|tool_call>call:click{element_id:<|\"|>reload_icon<|\"|>}<tool_call|>";
+        let calls = parse_gemma_tool_calls(raw).unwrap();
+        assert_eq!(calls[0].name, "click");
+        assert_eq!(
+            calls[0].arguments.get("element_id"),
+            Some(&ParsedArgValue::Str("reload_icon".to_string()))
+        );
+    }
+
+    #[test]
+    fn gemma_tolerates_a_missing_end_marker() {
+        // A streamed response cut off before `<tool_call|>` renders — the
+        // closing '}' still proves the call itself is intact.
+        let raw = "<|tool_call>call:click{element_id:<|\"|>reload_icon<|\"|>}";
+        let calls = parse_gemma_tool_calls(raw).unwrap();
+        assert_eq!(calls[0].name, "click");
+    }
+
+    #[test]
+    fn gemma_rejects_a_missing_closing_brace() {
+        // Truncated mid-call — no '}' at all. Must fail closed, not guess.
+        let raw = "<|tool_call>call:click{element_id:<|\"|>reload_icon<|\"|>";
+        assert!(matches!(
+            parse_gemma_tool_calls(raw),
+            Err(ParseError::UnbalancedBrackets(_))
+        ));
+    }
+
+    #[test]
+    fn gemma_rejects_an_unterminated_string_escape() {
+        // Only one half of the `<|"|>...<|"|>` pair present.
+        let raw = "<|tool_call>call:click{element_id:<|\"|>reload_icon}<tool_call|>";
+        assert!(matches!(
+            parse_gemma_tool_calls(raw),
+            Err(ParseError::Syntax(_))
+        ));
+    }
+
+    #[test]
+    fn gemma_rejects_a_missing_open_brace() {
+        let raw = "<|tool_call>call:click<tool_call|>";
+        assert!(matches!(
+            parse_gemma_tool_calls(raw),
+            Err(ParseError::Syntax(_))
+        ));
+    }
+
+    #[test]
+    fn gemma_rejects_empty_model_output() {
+        assert_eq!(parse_gemma_tool_calls(""), Err(ParseError::EmptyCallList));
+        assert_eq!(
+            parse_gemma_tool_calls("I don't see a submit button"),
+            Err(ParseError::EmptyCallList)
+        );
+    }
+
+    #[test]
+    fn gemma_parses_int_bool_and_float_arguments() {
+        let raw = "<|tool_call>call:scroll{amount:3,smooth:true,ratio:1.5}<tool_call|>";
+        let calls = parse_gemma_tool_calls(raw).unwrap();
+        let args = &calls[0].arguments;
+        assert_eq!(args.get("amount"), Some(&ParsedArgValue::Int(3)));
+        assert_eq!(args.get("smooth"), Some(&ParsedArgValue::Bool(true)));
+        assert_eq!(args.get("ratio"), Some(&ParsedArgValue::Float(1.5)));
+    }
+
+    #[test]
+    fn gemma_rejects_a_bare_null_value_rather_than_fabricating_one() {
+        // The wire format allows `null` per docs/GEMMA-VLM-EVAL.md, but
+        // `ParsedArgValue` has no variant for it — fail closed rather than
+        // silently dropping or fabricating a value.
+        let raw = "<|tool_call>call:click{element_id:null}<tool_call|>";
+        assert!(matches!(
+            parse_gemma_tool_calls(raw),
+            Err(ParseError::Syntax(_))
+        ));
+    }
+
+    #[test]
+    fn gemma_a_comma_inside_a_string_value_does_not_split_the_argument_list() {
+        let raw = "<|tool_call>call:type{text:<|\"|>hello, world<|\"|>}<tool_call|>";
+        let calls = parse_gemma_tool_calls(raw).unwrap();
+        assert_eq!(
+            calls[0].arguments.get("text").unwrap().as_str(),
+            Some("hello, world")
+        );
+    }
+
+    #[test]
+    fn gemma_multiple_calls_back_to_back_all_parse() {
+        let raw = "<|tool_call>call:click{element_id:<|\"|>a<|\"|>}<tool_call|><|tool_call>call:click{element_id:<|\"|>b<|\"|>}<tool_call|>";
+        let calls = parse_gemma_tool_calls(raw).unwrap();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(
+            calls[1].arguments.get("element_id").unwrap().as_str(),
+            Some("b")
+        );
     }
 }

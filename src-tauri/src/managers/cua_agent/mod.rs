@@ -15,6 +15,7 @@
 
 pub mod element_resolution;
 pub mod engine;
+pub mod gemma_engine;
 pub mod lfm_engine;
 pub mod manager;
 pub mod mcp_client;
@@ -36,6 +37,8 @@ pub use engine::{
     AgentMessage, EngineError, EngineTurn, InferenceEngine, ToolCallOutcome, ToolCallRequest,
     ToolSchema,
 };
+#[allow(unused_imports)]
+pub use gemma_engine::GemmaHttpEngine;
 #[allow(unused_imports)]
 pub use lfm_engine::LfmHttpEngine;
 pub use manager::{

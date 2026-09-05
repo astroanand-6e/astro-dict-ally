@@ -45,6 +45,7 @@ use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
 
 use super::engine::{InferenceEngine, ToolCallRequest};
+use super::gemma_engine::GemmaHttpEngine;
 use super::lfm_engine::LfmHttpEngine;
 use super::mcp_client::McpClient;
 use super::turn_loop::{ConfirmationGate, McpToolSource, StopReason, TurnLoop, TurnLoopConfig};
@@ -205,7 +206,17 @@ impl CuaAgentManager {
             inner.last_stop_reason = None;
         }
 
-        let engine: Arc<dyn InferenceEngine> = Arc::new(LfmHttpEngine::new(vlm.clone()));
+        // T-070: which brain answers this run is a setting
+        // (`cua_agent_brain`, default `"gemma-4-12b-unified"`), named to
+        // match `server/vlm/registry.py`'s `BACKENDS` keys so the two sides
+        // agree on what string means what. An unrecognized value falls back
+        // to the default rather than erroring, same leniency
+        // `clicky_orchestrator` already has.
+        let brain = crate::settings::get_settings(&self.app_handle).cua_agent_brain;
+        let engine: Arc<dyn InferenceEngine> = match brain.as_str() {
+            "lfm2.5-vl-3b" => Arc::new(LfmHttpEngine::new(vlm.clone())),
+            _ => Arc::new(GemmaHttpEngine::new(vlm.clone())),
+        };
         let mcp_source: Arc<dyn McpToolSource> = mcp;
         let gate: Arc<dyn ConfirmationGate> = Arc::new(self.clone());
         let mut turn_loop = TurnLoop::new(mcp_source, engine, cancel, TurnLoopConfig::default())
