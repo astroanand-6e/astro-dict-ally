@@ -11,6 +11,7 @@ import { ModelStateEvent, RecordingErrorEvent } from "./lib/types/events";
 import "./App.css";
 import AccessibilityPermissions from "./components/AccessibilityPermissions";
 import SecureInputWarning from "./components/SecureInputWarning";
+import { CuaAgentConfirmationDialog } from "./components/cua-agent/CuaAgentConfirmationDialog";
 import Footer from "./components/footer";
 import Onboarding, {
   AccessibilityOnboarding,
@@ -318,6 +319,9 @@ function App() {
         className="h-screen flex flex-col select-none cursor-default"
       >
         <WhatsNewGate />
+        {/* Global — a destructive action can be proposed while any settings
+            page is open, not just Settings → Computer Use. */}
+        <CuaAgentConfirmationDialog />
         {/* Main content area that takes remaining space */}
         <div className="flex-1 flex overflow-hidden">
           <Sidebar

@@ -18,6 +18,7 @@
     "history": "History",
     "activity": "Activity",
     "agent": "Agent",
+    "computerUse": "Computer Use",
     "debug": "Debug",
     "about": "About"
   },
@@ -496,6 +497,84 @@
           "responding": "Responding"
         },
         "unavailable": "Not connected"
+      }
+    },
+    "computerUse": {
+      "title": "Computer Use",
+      "groups": {
+        "driver": "cua-driver",
+        "agent": "Agent Loop",
+        "run": "Run a Goal"
+      },
+      "driver": {
+        "enabled": {
+          "label": "Autostart cua-driver",
+          "description": "Lets Astro launch cua-driver mcp on startup. Off by default — starting it can trigger the macOS Accessibility/Screen Recording permission prompt."
+        },
+        "binaryPath": {
+          "label": "Binary Path",
+          "description": "Path to the cua-driver binary. Leave empty to auto-resolve.",
+          "placeholder": "/usr/local/bin/cua-driver"
+        },
+        "status": {
+          "running": "Running",
+          "notRunning": "Not running",
+          "startButton": "Start cua-driver",
+          "starting": "Starting..."
+        }
+      },
+      "agent": {
+        "enabled": {
+          "label": "Enable Computer-Use Agent",
+          "description": "Experimental. Lets Astro drive your mouse and keyboard to complete a typed goal. Off by default — turn this on only if you understand it will click things on your screen."
+        },
+        "warning": "This feature moves your mouse and types on your behalf. Every destructive action (close, quit, delete, etc.) pauses for your explicit approval before it happens, and a step you don't answer within 120 seconds is automatically denied.",
+        "vlmBaseUrl": {
+          "label": "VLM Base URL",
+          "description": "Address the local vision-language-model HTTP server listens on.",
+          "placeholder": "http://127.0.0.1:5556"
+        },
+        "vlmAutostartCommand": {
+          "label": "VLM Autostart Command",
+          "description": "Shell command that starts the VLM server if it isn't already running. Leave empty to disable autostart.",
+          "placeholder": "e.g. python -m server.vlm.serve_http"
+        },
+        "vlmAutostartCwd": {
+          "label": "VLM Autostart Working Directory",
+          "description": "Working directory the autostart command runs in.",
+          "placeholder": "/path/to/astro"
+        }
+      },
+      "run": {
+        "goal": {
+          "label": "Goal",
+          "placeholder": "e.g. open the Downloads folder and delete the file named draft.txt"
+        },
+        "startButton": "Start",
+        "starting": "Starting...",
+        "abortButton": "Abort",
+        "status": {
+          "idle": "No run active",
+          "running": "Running (run {{runId}})",
+          "lastStopReason": "Last stop reason: {{reason}}"
+        },
+        "outcome": {
+          "title": "Run finished",
+          "status": "Status: {{status}}"
+        },
+        "disabledNotice": "Enable the computer-use agent above to start a run."
+      },
+      "confirmation": {
+        "title": "Confirm action",
+        "description": "The agent wants to perform an action that looks destructive. Nothing happens until you decide.",
+        "tool": "Tool: {{tool}}",
+        "reason": "Why this needs confirmation: {{summary}}",
+        "argumentsLabel": "Arguments",
+        "timeRemaining": "Auto-deny in {{seconds}}s",
+        "approve": "Approve",
+        "deny": "Deny",
+        "autoDenied": "No response in time — automatically denied.",
+        "closeLabel": "Close"
       }
     },
     "postProcessing": {

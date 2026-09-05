@@ -9,6 +9,7 @@ import {
   Info,
   Sparkles,
   Cpu,
+  MousePointerClick,
 } from "lucide-react";
 import AstroLogo from "./icons/AstroLogo";
 import AstroMark from "./icons/AstroMark";
@@ -22,6 +23,7 @@ import {
   PostProcessingSettings,
   ModelsSettings,
   AgentSettings,
+  ComputerUseSettings,
   ActivitySettings,
 } from "./settings";
 
@@ -86,6 +88,15 @@ export const SECTIONS_CONFIG = {
     // Always visible, unlike postprocessing, because this section *contains*
     // its own enable toggle. Gating it on clicky_enabled hid the only control
     // that can set clicky_enabled, so the agent could never be turned on.
+    enabled: () => true,
+  },
+  computerUse: {
+    labelKey: "sidebar.computerUse",
+    icon: MousePointerClick,
+    component: ComputerUseSettings,
+    // Always visible, same reasoning as `agent` above: this section
+    // contains the only controls that can turn `cua_driver_enabled`/
+    // `cua_agent_enabled` on in the first place.
     enabled: () => true,
   },
   debug: {
