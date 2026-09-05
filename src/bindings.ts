@@ -1329,6 +1329,10 @@ cua_driver_binary_path?: string;
  */
 cua_agent_enabled?: boolean;
 /**
+ * Which local inference engine answers the CUA agent loop.
+ */
+cua_agent_brain?: string;
+/**
  * Base URL of the locally-run VLM HTTP server (`server/vlm/serve_http.py`).
  * Only consulted when `cua_agent_enabled` is true.
  */
