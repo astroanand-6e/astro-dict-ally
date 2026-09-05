@@ -182,3 +182,11 @@ drive an agent loop is not proven by this smoke test; the one grounding probe
 run here failed, and a proper evaluation (multiple targets, the model's
 actual expected coordinate convention, more than one image) is the natural
 next step before committing to LFM as the CUA brain.**
+
+**Update, T-057:** that follow-up evaluation was done — see
+`docs/LFM-GROUNDING.md`. Verdict: **coordinate convention**, not a blind
+model or a harness bug. The model correctly describes the same synthetic UI
+it "failed" to ground (control probe), and re-asking with its own documented
+normalized-[0,1000]-bbox format (vs. this doc's naive raw-pixel `'x,y'`
+prompt) took in-box accuracy from 0/4 to 3/4 across all four buttons, same
+weights, same image.
