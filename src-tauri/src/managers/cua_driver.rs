@@ -1,10 +1,17 @@
 use anyhow::{anyhow, Result};
 use std::io::Read;
 use std::path::PathBuf;
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::process::Stdio;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tauri::{AppHandle, Manager};
+// `tokio::process`, not `std::process` — `cua_agent::mcp_client::McpClient`
+// needs `AsyncRead`/`AsyncWrite` pipes (see `docs/MCP-SURFACE.md` §4). Every
+// method below keeps the same sync signature it had under `std::process`;
+// `tokio::process::Child` exposes the same `try_wait()`/`id()` as sync calls,
+// so no caller (`shortcut::cua_driver_status`/`cua_driver_start`, both of
+// which already run this client inside `spawn_blocking`) needs to change.
+use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 
 /// Only stderr lands here. stdin/stdout are the MCP JSON-RPC transport
 /// itself — see the struct doc comment — so unlike `HttpAsrClient`'s and
@@ -238,20 +245,26 @@ impl Drop for CuaDriverClient {
     /// Recording hooks. `Arc<Mutex<..>>` means every clone of this client
     /// runs this on drop, but `.take()` guarantees only the clone that drops
     /// last (the one that actually empties the `Option`) sends the kill.
+    ///
+    /// `tokio::process::Child::kill()` is `async` (it calls `start_kill()`
+    /// then `.wait()`s for the exit), which `Drop::drop` cannot await. Use
+    /// `start_kill()` — the sync, fire-the-signal-now half — instead, and
+    /// skip the explicit reap: tokio's Unix process driver reaps any child
+    /// whose handle is dropped without being waited on via its own
+    /// SIGCHLD-driven orphan queue, so this does not leak a zombie the way a
+    /// bare `libc::kill` without a `waitpid` would.
     fn drop(&mut self) {
         if let Ok(mut guard) = self.child.lock() {
             if let Some(mut child) = guard.take() {
                 let pid = child.id();
-                if let Err(e) = child.kill() {
-                    log::warn!("Failed to kill cua-driver process {}: {}", pid, e);
+                if let Err(e) = child.start_kill() {
+                    log::warn!("Failed to kill cua-driver process {:?}: {}", pid, e);
                 } else {
                     log::info!(
-                        "Killed cua-driver process {} (Accessibility/Screen Recording hooks released)",
+                        "Killed cua-driver process {:?} (Accessibility/Screen Recording hooks released)",
                         pid
                     );
                 }
-                // Reap so it doesn't linger as a zombie.
-                let _ = child.wait();
             }
         }
     }

@@ -552,3 +552,123 @@ aborts (that would be a confusing indirect failure mode for the actual UX).
   assumes the latter shape (event out + `oneshot` awaited by the loop, resolved by a
   new inbound command) but no existing manager in this codebase does exactly this
   pattern today, so it wasn't cross-checked against a working precedent.
+
+## Addendum — T-046: what actually got built
+
+Implemented in `src-tauri/src/managers/cua_agent/{mcp_client,engine,policy,turn_loop,
+transcript,mod}.rs`, plus the `cua_driver.rs`/`lib.rs` sync→async fix this design's §1
+flagged as unmade. Everything below is unit-tested (`cargo test --lib cua` under
+`HANDY_FORCE_AI_STUB=1`, 23 tests, all passing) against mocks — **the real `cua-driver`
+binary was never invoked; it isn't on this machine.** End-to-end verification against
+a live binary and a real TCC (Accessibility/Screen Recording) grant remains blocked on
+the human providing both.
+
+**Confirmed as designed, no changes:**
+- Stdio framing: newline-delimited JSON-RPC 2.0, exactly as `docs/MCP-SURFACE.md` §1
+  found. `McpClient` writes one line + `\n` per request/notification, flushing every
+  time, and parses stdout line-by-line via `tokio::io::BufReader::lines()`.
+- The `id`-present-vs-absent routing (response → pending map, notification →
+  broadcast channel), the `initialize` → `notifications/initialized` handshake
+  sequence, and a per-request timeout (`DEFAULT_REQUEST_TIMEOUT = 30s`) that fails a
+  wedged request instead of hanging the caller — all landed as sketched.
+- `InferenceEngine`/`ToolSchema`/`AgentMessage`/`EngineTurn`/`ToolCallRequest` (§2)
+  landed with the exact shape sketched. `docs/MCP-SURFACE.md` §5's prediction (the
+  trait doesn't need to change to absorb an engine-specific tool-call syntax) held —
+  the stub `ScriptedEngine` (test-only, behind `#[cfg(test)]`) proves the seam by
+  driving `turn_loop.rs`'s tests with zero knowledge of any real model.
+- Policy layer 1 (`filter_exposed_tools`, denylist) and layer 2 rules 1/3/4/6
+  (unknown-tool rejection, hard coordinate-key rejection, stale-`element_index`
+  rejection, a label-based destructive-action classifier) all landed and have a
+  dedicated rejection-path test each.
+- Step cap (20) and consecutive-rejection cap (2) as `TurnLoopConfig` defaults,
+  enforced in `TurnLoop::run`'s per-step loop.
+- `async-trait 0.1.89` and `tokio-util 0.7.18` (for `CancellationToken`) were added as
+  direct dependencies at the exact versions `docs/MCP-SURFACE.md` §4 found already
+  resolved transitively — `cargo check`/`cargo test` confirm this resolved cleanly
+  with no version conflicts, closing that doc's "what I could not verify" item.
+
+**Corrections to this design, made while implementing:**
+
+1. **§1's sync/async fix was made, and it rippled further than `cua_driver.rs`
+   alone.** `cua_driver.rs` now imports `tokio::process::{Child, ChildStdin,
+   ChildStdout, Command}` instead of `std::process`'s. That, in turn, required
+   changing `lib.rs`'s cua-driver autostart block from a bare `std::thread::spawn`
+   to `tauri::async_runtime::spawn` + `spawn_blocking`, because
+   `tokio::process::Command::spawn()` requires a Tokio runtime context
+   (`Handle::current()`) that a bare OS thread does not have — it would have
+   panicked on the very first autostart attempt. This design's §4 correction (in
+   `docs/MCP-SURFACE.md`, not this file originally) didn't flag that ripple; it's
+   recorded here now. `CuaDriverClient`'s `Drop` impl also changed: `tokio::process::
+   Child::kill()` is `async` (can't be called from `Drop::drop`), so it now calls the
+   sync `start_kill()` and relies on tokio's own SIGCHLD-driven orphan reaper instead
+   of an explicit `.wait()`.
+2. **`TurnLoop` holds `Arc<dyn McpToolSource>`, not `Arc<McpClient>`.** A small trait
+   (`list_tools`/`call_tool`) that `McpClient` implements, added purely so
+   `turn_loop.rs`'s tests can run against an in-process mock with no transport at all,
+   independent of `mcp_client.rs`'s own duplex-pipe-based tests. Nothing about the
+   loop's logic changes; this is a testability seam, not a design change.
+3. **The structural perceive/verify re-snapshot (§2 steps 1 and 4) was not
+   implemented as a loop-driven, forced call.** The design has the loop itself call
+   `get_window_state` before every `generate()` and after every mutating call. This
+   implementation instead lets the model drive perception via ordinary tool calls
+   (`get_window_state`/`list_windows`/`launch_app`), and folds a best-effort parse of
+   those results into `LoopObservedState` (`turn_loop::try_update_state_from_tool_
+   result`). This was a deliberate simplification, not an oversight: `docs/MCP-
+   SURFACE.md` §2 confirms the actual `get_window_state` result shape is
+   still-unknown (no live binary to observe it against), so hand-writing a
+   loop-forced perceive step against a guessed shape risked being confidently wrong
+   in a way that's worse than making the model ask for it explicitly. A follow-up
+   task that can run the real binary should confirm the result shape and then
+   promote this to the structural, loop-forced version §2 specifies.
+4. **Policy rule 5 (`UnobservedTarget`) is scoped to element-addressed tools
+   (`click`/`right_click`) only, not every tool call carrying `pid`/`window_id`.**
+   Applying it universally creates a chicken-and-egg problem: `get_window_state`
+   itself carries `pid`/`window_id` and is *how* a window becomes observed in the
+   first place, so gating it on prior observation would make the first perception of
+   any window impossible. This was caught by a failing test
+   (`a_valid_tool_call_is_forwarded_to_mcp_and_a_second_turn_can_finish`) during
+   implementation, not reasoned out in advance — recorded here so the eventual
+   loop-forced-perceive follow-up (item 3) doesn't reintroduce it.
+5. **The destructive-action classifier (§3 rule 6) takes an observed *label* looked
+   up from `LoopObservedState`, not `(tool_name, arguments)` as the sketch's
+   `destructive_classifier: fn(&str, &Value) -> Option<String>` signature implied.**
+   The sketch's own prose already says the classifier looks up "the target element's
+   accessible role/label from the last snapshot, not from the call itself" — the
+   type signature just didn't reflect that. `LoopObservedState` gained an
+   `element_labels` map (populated by the same best-effort perception parse as item
+   3) to make this possible; it is empty unless a caller's `get_window_state` result
+   actually included a `label` field per element, which is unconfirmed to be real
+   (item 3 again).
+6. **§4's full confirmation-gate round trip (Tauri event out, `oneshot` awaited by
+   the loop, a new inbound command resolving it) was not implemented.**
+   `RejectionReason::DestructiveActionNeedsConfirmation` exists and is raised, and
+   there is no code path from it to `mcp.call_tool()` (matching §4's guarantee), but
+   today that rejection just becomes an ordinary `ToolCallOutcome::Rejected` fed back
+   to the model — there is no frontend event/command pair yet for a human to actually
+   approve or deny it. This is explicitly out of `cua_agent/`'s scope as delivered:
+   §5's `CuaAgentManager`/`cua_agent_abort()` Tauri-command wiring into `lib.rs` was
+   also not done for the same reason — this task's boundaries were the protocol
+   layer, not the frontend-facing wiring, and no `cua-driver` binary exists here to
+   test that wiring against anyway.
+7. **`thiserror` was deliberately not added.** `EngineError` and `McpError` use
+   hand-rolled `Display`/`Error` impls instead. `docs/MCP-SURFACE.md` §4 only vetted
+   `async-trait`/`tokio-util` against the lockfile; `thiserror` is present solely
+   transitively, at two conflicting versions (1.0.69 and 2.0.18), so declaring it
+   directly here would have been exactly the kind of unverified-dependency risk that
+   doc warned against introducing casually.
+8. **No `jsonschema`-crate-based validation.** Layer 2 rule 2 ("`arguments` must
+   validate against that tool's JSON Schema") is implemented as targeted structural
+   checks (coordinate-key rejection, required-field presence for `element_index`
+   calls) rather than a general JSON Schema validator, for the same
+   unverified-dependency reason as item 7 — no JSON Schema crate is present in the
+   lockfile at all, transitively or otherwise. A follow-up that wants full JSON
+   Schema conformance checking should evaluate and add one deliberately, not as a
+   side effect of this task.
+
+**Still blocked, unchanged from before this task:** everything in this design that
+requires actually running `cua-driver` — confirming the real `tools/list` schema
+shapes, the real `get_window_state`/`tools/call` result shapes (items 3/5 above), and
+any behavior under a live TCC grant. The binary is not present on this machine
+(checked: no `/Applications/CuaDriver.app`, nothing in `src-tauri/resources/`, not on
+`PATH`) and this task's boundaries forbid installing it or invoking it even if it
+were.
