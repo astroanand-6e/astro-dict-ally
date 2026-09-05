@@ -18,20 +18,48 @@ KNOWN LIMITS (do not paper over — repeated from the task brief):
     is STALE. Quality is unverified by anyone on this team, so Hindi stays
     OFF by default here, gated by `allow_hindi_voices`.
 
-VERIFICATION STATUS: `mlx-audio` is not installed in this environment and no
-model weights have been downloaded (T-085's boundaries forbid downloading
-weights without saying so — this file does not do that; `load()` triggers
-`mlx_audio`'s own on-demand download from Hugging Face the first time it
-runs, same as `mlx-vlm` already does for the ASR backends in this repo).
-Nothing in this file has been executed end-to-end. The word-timing
-extraction below is written against Kokoro's own duration-predictor
-mechanism (StyleTTS2-style: the model predicts a phoneme/frame duration
-before vocoding, which is what makes non-autoregressive, real-time-safe
-synthesis possible in the first place) and against `mlx-audio`'s public
-`generate_audio` API shape, but the exact attribute names on its result
-object are UNVERIFIED against a running install. `_extract_word_timings`
-isolates that risk: if the expected fields are absent, it degrades to
-`timings_are_estimated=True` rather than crashing or fabricating silently.
+VERIFICATION STATUS (T-089 — confirmed against a real `mlx-audio==0.5.1`
+install on this machine, model `prince-canuma/Kokoro-82M`, see
+`docs/TTS-KOKORO-MEASURED.md`):
+
+  * The `mlx_audio.tts.utils.load_model` import path IS correct — it returns
+    an `mlx.nn.Module` (`mlx_audio.tts.models.kokoro.kokoro.Model`), not a
+    "pipeline" object, despite this file's `self._pipeline` name (kept
+    as-is to minimize churn; it is misleadingly named, not wrong).
+  * `Model.generate(...)` is a GENERATOR of `mlx_audio.tts.models.base.
+    GenerationResult`, one per text chunk/segment — NOT a single result
+    object. The original code (`result = self._pipeline.generate(...)`
+    then `getattr(result, "audio", None)`) was calling `getattr` on a
+    generator, which silently always returned `None` — the single most
+    important bug T-089 fixes; every previous call would have "succeeded"
+    with `audio=None`. Fixed by consuming the generator and concatenating
+    each chunk's audio.
+  * `GenerationResult` has no `word_timings` or `tokens` field (confirmed:
+    its dataclass fields are `audio, samples, sample_rate, segment_idx,
+    token_count, audio_duration, real_time_factor, prompt, audio_samples,
+    processing_time_seconds, peak_memory_usage, is_streaming_chunk,
+    is_final_chunk`). `_extract_word_timings`'s guess at those attribute
+    names was wrong, so it ALWAYS degrades to `timings_are_estimated=True`
+    today — confirmed, not hypothetical. Real per-word timing does exist
+    one layer down (`KokoroPipeline.Result.pred_dur`, the StyleTTS2
+    duration-predictor output, plus per-token info from `misaki`'s `MToken`)
+    but is not exposed through the generic `Model.generate()` API this
+    adapter uses; wiring that up is future work, not done here — this file
+    keeps the honest degrade rather than reaching past the public API.
+  * `generate()`'s `lang_code` defaults to `"a"` (American English) and is
+    NOT inferred from `voice` — passing a British voice (`bm_george`)
+    without `lang_code="b"` runs American-accent G2P against a British
+    voice. Fixed: `speak()` now derives `lang_code` from the voice's first
+    letter (`"b"` for `bm_george`, `"h"` for the Hindi voices), matching
+    `read-aloud`'s `kokoro.js` adapter's documented `voice.at(0)` rule for
+    the same model family.
+  * Kokoro's English G2P (`misaki`) needs the `espeak-ng` system binary
+    (via `misaki`'s `EspeakFallback`) for out-of-dictionary words (e.g.
+    "Kokoro" itself is not in misaki's built-in dictionary); without it,
+    OOD words silently get `phonemes=None` and synthesis crashes with a
+    `TypeError` inside `misaki/en.py`. `espeak-ng` is a system library
+    (installed via `brew install espeak-ng` here, not a Python package) —
+    see `docs/TTS-KOKORO-MEASURED.md` for exactly what this required.
 """
 
 from __future__ import annotations
@@ -94,8 +122,17 @@ class KokoroMLXAdapter(TTSAdapter):
             )
 
         voice = self.hindi_voice if language == "hi" else self.voice
+        # Kokoro's G2P/accent is picked by lang_code, not inferred from
+        # voice (see module docstring) — "bm_george"[0] == "b" (British),
+        # "hf_alpha"[0] == "h" (Hindi, espeak-only G2P, no misaki dict).
+        lang_code = voice[0]
         try:
-            result = self._pipeline.generate(text=text, voice=voice)
+            # generate() is a generator of GenerationResult, one per text
+            # chunk — must be consumed in full and concatenated, not treated
+            # as a single result object (see module docstring).
+            segments = list(
+                self._pipeline.generate(text=text, voice=voice, speed=1.0, lang_code=lang_code)
+            )
         except Exception as exc:  # noqa: BLE001 — a synthesis failure must
             # degrade to a result, never propagate. This is the single most
             # important line in this file per T-085's test requirement #4:
@@ -108,11 +145,22 @@ class KokoroMLXAdapter(TTSAdapter):
                 error=f"{self.name} synthesis failed: {exc}",
             )
 
-        timings, estimated = _extract_word_timings(result, text, self.sample_rate)
+        if not segments:
+            return SynthesisResult(
+                success=False,
+                provider=self.name,
+                language=language,
+                error=f"{self.name} produced no audio segments for {text!r}",
+            )
+
+        sample_rate = getattr(segments[0], "sample_rate", self.sample_rate)
+        audio_bytes = b"".join(_segment_to_pcm16(seg) for seg in segments)
+
+        timings, estimated = _extract_word_timings(segments, text, audio_bytes, sample_rate)
         return SynthesisResult(
             success=True,
-            audio=getattr(result, "audio", None),
-            sample_rate=getattr(result, "sample_rate", self.sample_rate),
+            audio=audio_bytes,
+            sample_rate=sample_rate,
             provider=self.name,
             language=language,
             word_timings=timings,
@@ -123,32 +171,47 @@ class KokoroMLXAdapter(TTSAdapter):
         self._pipeline = None
 
 
-def _extract_word_timings(result, text: str, sample_rate: int) -> tuple[list[WordTiming], bool]:
+def _segment_to_pcm16(segment) -> bytes:
+    """One `GenerationResult`'s float32 `mx.array` audio ([-1, 1], mono) to
+    16-bit PCM bytes — the format `SynthesisResult.audio`/`router.py` assume
+    (see router.py's "16-bit PCM assumption" comment)."""
+    import numpy as np
+
+    samples = np.clip(np.asarray(segment.audio, dtype=np.float32), -1.0, 1.0)
+    return (samples * 32767.0).astype("<i2").tobytes()
+
+
+def _extract_word_timings(segments, text: str, audio_bytes: bytes, sample_rate: int) -> tuple[list[WordTiming], bool]:
     """Prefer real per-word timing from the synthesizer; degrade honestly.
 
-    UNVERIFIED (see module docstring): tries a couple of attribute shapes
-    `mlx-audio`/Kokoro forks are documented to expose word- or token-level
-    duration info under, in descending order of specificity. If none match,
-    returns an evenly-divided estimate AND flags it as such — this function
-    must never return `estimated=False` for numbers it made up.
+    CONFIRMED (see module docstring): `GenerationResult` — what `Model.
+    generate()` actually yields — has neither a `word_timings` nor a
+    `tokens` field, so this always falls through to the evenly-divided
+    estimate today. Kept as a real attempt (rather than deleted) because a
+    future `mlx-audio` release, or wiring this adapter to
+    `KokoroPipeline.Result.pred_dur` directly, could add one — see the
+    module docstring's "future work" note. Must never return
+    `estimated=False` for numbers it made up.
     """
     for attr in ("word_timings", "tokens"):
-        payload = getattr(result, attr, None)
-        if payload:
-            try:
-                return (
-                    [
-                        WordTiming(word=t.get("word", t.get("text", "")), start_ms=t["start_ms"], end_ms=t["end_ms"])
-                        for t in payload
-                    ],
-                    False,
-                )
-            except (KeyError, TypeError, AttributeError):
-                pass  # shape didn't match what we hoped; fall through
+        for seg in segments:
+            payload = getattr(seg, attr, None)
+            if payload:
+                try:
+                    return (
+                        [
+                            WordTiming(
+                                word=t.get("word", t.get("text", "")), start_ms=t["start_ms"], end_ms=t["end_ms"]
+                            )
+                            for t in payload
+                        ],
+                        False,
+                    )
+                except (KeyError, TypeError, AttributeError):
+                    pass  # shape didn't match what we hoped; fall through
 
     words = text.split()
-    audio = getattr(result, "audio", None)
-    total_ms = (len(audio) / sample_rate * 1000.0) if audio else 0.0
+    total_ms = (len(audio_bytes) / 2 / sample_rate * 1000.0) if audio_bytes else 0.0  # 16-bit PCM assumption
     if not words or total_ms == 0.0:
         return [], True
     per_word = total_ms / len(words)

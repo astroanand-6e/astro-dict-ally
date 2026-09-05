@@ -21,3 +21,31 @@ indic-transliteration==2.3.82
 # dies at startup with "apply_chat_template requires jinja2" — which is why
 # this was missed until server/setup.sh was first run end to end.
 jinja2==3.1.6
+
+# T-089 (Kokoro TTS, server/tts/engines/kokoro_mlx.py). mlx-vlm==0.6.17 above
+# already pulls mlx-audio in transitively (unpinned) — pinned explicitly here
+# on purpose: an unpinned transitive mlx-* version is exactly what silently
+# broke image attachment in T-074 (12/68 replies scored as misses before
+# anyone noticed). Verified against a real install, not guessed.
+mlx-audio==0.5.1
+# Kokoro's English G2P. Not a declared dependency of mlx-audio itself (it is
+# imported lazily and raises a helpful ImportError if missing) — needed for
+# any English synthesis to work at all.
+misaki==0.7.4
+# misaki's English G2P chain needs these at import/runtime, none of them
+# declared as misaki's own dependencies either (all confirmed by running the
+# actual import, not from misaki's docs):
+num2words==0.5.14
+spacy==3.8.16
+phonemizer==3.4.0
+# spaCy's small English model — misaki's g2p uses it for POS-tagging OOD
+# words. Not on PyPI's normal index; installed via spaCy's own release URL
+# (this is what `pip install` resolves to when spaCy's downloader picks it).
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+# Test runner. T-085/T-089's tests ran fine under `python -m unittest`
+# without this, but installing it makes server/.venv the one complete
+# environment (previously: server/.venv had mlx-vlm but no pytest;
+# ~/miniconda3/envs/torch-mps had pytest but not indic_transliteration, so
+# server/tts's tests failed to COLLECT there with a misleading
+# ModuleNotFoundError). No conflicts with anything above.
+pytest==9.1.1

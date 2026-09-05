@@ -27,6 +27,16 @@ echo "==> creating venv in server/.venv"
 echo "==> installing dependencies (a few minutes; mlx and transformers are large)"
 ./.venv/bin/python -m pip install --quiet -r requirements.txt
 
+# T-089: Kokoro TTS (server/tts/engines/kokoro_mlx.py) needs the espeak-ng
+# system binary, not a Python package — misaki's English G2P falls back to
+# it for out-of-dictionary words (e.g. "Kokoro" itself isn't in its built-in
+# dictionary). Without it, synthesizing any text with an OOD word crashes;
+# checked here rather than left to a confusing runtime TypeError later.
+if ! command -v espeak-ng >/dev/null 2>&1; then
+    echo "==> espeak-ng not found; installing via Homebrew (required for Kokoro TTS)"
+    brew install espeak-ng
+fi
+
 echo
 echo "done."
 echo
