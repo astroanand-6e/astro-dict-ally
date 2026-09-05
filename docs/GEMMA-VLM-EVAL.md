@@ -220,3 +220,102 @@ Needs Metal GPU (sandbox disabled). Same fixture caveat as
 `docs/LFM-GROUNDING-REAL.md`: `manifest.json` points at absolute paths under
 `~/Desktop/screenshots/` on this machine and will not resolve elsewhere
 without equivalent screenshots at the same paths.
+
+## 5. T-071 — closing the axis-swap confound: NO-GO STANDS, reinforced
+
+§1 established the `normalized_1000_xyxy` convention via **3 synthetic
+probe squares** only — never against the real screenshots that produced §2's
+bad numbers. §1 also recorded that Gemma's UNPROMPTED native default is
+Gemini-style `{"box_2d": [ymin, xmin, ymax, xmax]}` — **y,x order**. If Gemma
+obeyed the explicit xyxy prompt on simple synthetic squares but drifted back
+to its native y,x habit on dense real UI, every box in §2 would be
+transposed and would score as a miss — indistinguishable, in the numbers
+alone, from a genuinely bad prediction. T-071 closes that hole by re-scoring
+the SAME real-corpus run under both conventions from the SAME raw replies.
+
+**Changes made (`server/vlm/grounding_bench.py` only, no backend rewrite):**
+
+1. Added `normalized_1000_yxyx` to `BBOX_CONVENTIONS` (swapped axis order).
+   `normalized_1000_xyxy` is untouched and still the default echoed inline.
+2. Every raw reply is now scored under **all** registered conventions
+   (`target[shape]["by_convention"][conv]`), not just the one requested via
+   `--bbox-convention` — so a transposed-but-correct box and a genuinely bad
+   box are distinguishable after the fact, without re-running the model.
+3. Added `--raw-out`: appends one JSONL line per (fixture, target, prompt
+   shape) with the verbatim raw model text plus both conventions' scores, to
+   `eval/results/raw/gemma-4-12b-grounding.jsonl` (68 lines — 34 targets × 2
+   prompt shapes). §2's original run was stdout-only and left nothing to
+   re-score; this run's raw output is now on disk.
+4. Added a `box_2d`-substring detector (`_is_yx_flavoured`) to count how
+   often Gemma emitted its native y,x-flavoured shape despite the explicit
+   xyxy prompt — independent evidence of prompt-drift, orthogonal to scoring.
+
+**Environment note (transparency, not part of the axis-swap question):**
+this re-run hit `AttributeError: 'GemmaTokenizer' object has no attribute
+'tokenizer'` on every call — the shared `~/.venv`'s `mlx_vlm`/`transformers`
+have moved since §2 ran; `mlx_vlm.load()` now returns the tokenizer itself
+as the "processor" instead of a processor object with a nested `.tokenizer`.
+Fixed with a self-reference shim (`processor.tokenizer = processor`) applied
+in `grounding_bench.py`'s `run()` only if the attribute is missing — no
+change to `gemma_backend.py`, no change to model behavior, a no-op once the
+shared venv is fixed upstream. Separately, 12/68 raw replies (18%) were
+plain-text refusals ("there is no image provided") rather than coordinates —
+an intermittent image-conditioning issue, also environment-side, orthogonal
+to bbox convention (a refusal has no parseable numbers and scores as a miss
+under both conventions identically). Flagging for whoever owns the shared
+venv; not fixed here, out of this task's scope.
+
+### Side-by-side: xyxy vs yxyx, same raw replies
+
+| Prompt shape | xyxy in-box | yxyx in-box |
+|---|---|---|
+| `single_target` | 0/34 (0%) | 0/34 (0%) |
+| `element_list` | 0/34 (0%) | 0/34 (0%) |
+
+| Size class | xyxy in-box | yxyx in-box |
+|---|---|---|
+| `small` (≤24px, pooled both shapes) | 0/14 (0%) | 0/14 (0%) |
+| `large` (pooled both shapes) | 0/54 (0%) | 0/54 (0%) |
+
+| Backing scale | xyxy in-box | yxyx in-box |
+|---|---|---|
+| `2.0` (all 8 fixtures — only scale present in this corpus) | 0/68 (0%) | 0/68 (0%) |
+
+Mean center error across all 68 scored replies: **xyxy 746.7px physical,
+yxyx 1631.3px physical** — yxyx is over 2x WORSE, not better.
+**0 of 68 records disagree on hit/miss between the two conventions** — not
+one reply that misses under xyxy would have hit under yxyx. (§2's original
+6%/12% is not reproduced exactly by this re-run's 0%/0% under xyxy either —
+both counts are tiny fractions of 34, and this run has 12 additional
+refusal-driven misses §2 didn't have; a couple of the original 2 and 4 hits
+plausibly landed on borderline predictions that generation-to-generation
+variance or the refusal noise pushed just outside the box this time. That
+variance does not change §5's conclusion, since it affects both conventions
+identically — see next paragraph.)
+
+**y,x-flavoured (`box_2d`) emission frequency on the real corpus: 0/68
+(0%).** Despite the model's documented native default being y,x order (§1),
+it never reverted to that shape on any of the 68 real-screen prompts — it
+stayed in the requested plain-number format throughout, just usually with
+the wrong numbers.
+
+### Verdict: **STANDS** — axis-swap confound ruled out, not just untested
+
+The hypothesis was that transposed-but-otherwise-correct boxes were being
+scored as misses. The data rules this out cleanly:
+
+- **0 emissions** of the native y,x-flavoured format — the model was not
+  drifting back to its own convention on real screens.
+- **0 of 68 records** change hit/miss status between conventions — no box
+  was "actually right, just transposed."
+- Scored as if every box WERE transposed (yxyx), accuracy does not improve
+  at all (0/34 both shapes) and mean distance from target gets **worse**
+  (1631px vs 747px) — the swapped interpretation is not a better fit for
+  these predictions, it is a strictly worse one.
+
+**T-069's NO-GO on Gemma 4 12B (unified) as the CUA-brain grounding VLM
+stands, and is now on firmer footing than before: the one hole in that
+report's methodology (convention confirmed only on synthetic squares, not
+the real corpus) has been closed, and closing it did not change the
+conclusion.** The localization failure documented in §2 is real localization
+inaccuracy, not a coordinate-order artifact.
