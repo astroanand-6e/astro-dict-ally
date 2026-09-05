@@ -1,0 +1,9 @@
+{
+  "description": "A duplicate-labeled element exists but is off-screen (a background tab / minimized pane still mounted in the AX tree). Default on-screen filtering must exclude it so the visible one resolves cleanly rather than reporting a false ambiguity.",
+  "elements": [
+    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "Cancel", "on_screen": true},
+    {"element_index": 2, "role": "AXButton", "window_id": "win-B", "ax_title": "Cancel", "on_screen": false}
+  ],
+  "query": {"label": "Cancel"},
+  "expected": {"outcome": "match", "element_index": 1}
+}

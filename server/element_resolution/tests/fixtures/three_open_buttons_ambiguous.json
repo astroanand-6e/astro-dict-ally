@@ -1,0 +1,10 @@
+{
+  "description": "Three windows each have an 'Open' button; no active-window hint given. Must refuse, not guess.",
+  "elements": [
+    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "Open"},
+    {"element_index": 2, "role": "AXButton", "window_id": "win-B", "ax_title": "Open"},
+    {"element_index": 3, "role": "AXButton", "window_id": "win-C", "ax_title": "Open"}
+  ],
+  "query": {"label": "Open"},
+  "expected": {"outcome": "ambiguous"}
+}
