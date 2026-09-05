@@ -1,0 +1,17 @@
+{
+  "run_id": "20260905T203211022137Z-stub-babda7",
+  "model": "stub",
+  "task": "noop",
+  "started_at": "2026-09-05T20:32:11.022456+00:00",
+  "status": "ok",
+  "step_cap": 20,
+  "token_budget": null,
+  "seed": 0,
+  "wall_clock_timeout_s": 120.0,
+  "context_window": 16384,
+  "retry_max_attempts": 3,
+  "ended_at": "2026-09-05T20:32:11.022825+00:00",
+  "steps_used": 1,
+  "tokens_total": 70,
+  "stop_reason": "ok"
+}

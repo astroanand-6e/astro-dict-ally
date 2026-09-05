@@ -1,0 +1,17 @@
+{
+  "run_id": "20260905T203251976388Z-lfm2.5-vl-3b-8f5a49",
+  "model": "lfm2.5-vl-3b",
+  "task": "summarize-codeswitch",
+  "started_at": "2026-09-05T20:32:51.976690+00:00",
+  "status": "aborted",
+  "step_cap": 6,
+  "token_budget": null,
+  "seed": 0,
+  "wall_clock_timeout_s": 90.0,
+  "context_window": 32768,
+  "retry_max_attempts": 3,
+  "ended_at": "2026-09-05T20:33:00.180293+00:00",
+  "steps_used": 6,
+  "tokens_total": 16077,
+  "stop_reason": "step_cap"
+}
