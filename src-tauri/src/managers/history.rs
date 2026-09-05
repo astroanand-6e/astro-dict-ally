@@ -62,7 +62,126 @@ pub(crate) static LATE_MIGRATIONS: &[M] = &[
          ALTER TABLE transcription_history ADD COLUMN backend TEXT;
          ALTER TABLE transcription_history ADD COLUMN language TEXT;",
     ),
+    // Migration 8 — the harness spine (ASTRO-HARNESS-PLAN §2.1/§4.2,
+    // docs/CORPUS-PLAN.md §3). Four new tables, all `CREATE TABLE IF NOT
+    // EXISTS`/`CREATE INDEX IF NOT EXISTS` so this is a no-op if it is ever
+    // re-run. Nothing here touches an existing row or column — purely
+    // additive, per the same append-only-at-the-tail rule as above.
+    //
+    // `edits` is the D3 corpus: `(prior_text, spoken_command, edited_text)`
+    // triples captured from real corrections, the asset
+    // `docs/CORPUS-PLAN.md` §3 calls "the centrepiece". `utterance_receipts`
+    // is the broader per-utterance object (§2.1) that makes every claim
+    // about the corpus attributable via `lexicon_version`/`policy_version`.
+    // `lexicon_versions` and `task_state` round out the harness spine but
+    // are not populated by this change; the tables exist now so the columns
+    // that reference them (`edits.script_mode`, `utterance_receipts.
+    // lexicon_version`) have somewhere to point once later work populates
+    // them.
+    M::up(
+        "CREATE TABLE IF NOT EXISTS utterance_receipts (
+            id TEXT PRIMARY KEY,
+            ts INTEGER NOT NULL,
+            history_id INTEGER,
+            mode TEXT NOT NULL,
+            bundle_id TEXT,
+            final_model TEXT,
+            lexicon_version TEXT,
+            policy_version TEXT,
+            endpoint_ms INTEGER,
+            final_ms INTEGER,
+            cloud_calls INTEGER NOT NULL DEFAULT 0,
+            pasted INTEGER NOT NULL DEFAULT 0,
+            edited_within_30s INTEGER NOT NULL DEFAULT 0,
+            payload TEXT NOT NULL,
+            FOREIGN KEY (history_id) REFERENCES transcription_history(id) ON DELETE SET NULL
+         );
+         CREATE INDEX IF NOT EXISTS idx_receipts_ts ON utterance_receipts(ts);
+
+         CREATE TABLE IF NOT EXISTS edits (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            utterance_id TEXT,
+            ts INTEGER NOT NULL,
+            prior_text TEXT NOT NULL,
+            spoken_command TEXT,
+            edited_text TEXT NOT NULL,
+            source TEXT NOT NULL,
+            bundle_id TEXT,
+            script_mode TEXT,
+            accepted INTEGER NOT NULL DEFAULT 0
+         );
+         CREATE INDEX IF NOT EXISTS idx_edits_ts ON edits(ts);
+
+         CREATE TABLE IF NOT EXISTS lexicon_versions (
+            version TEXT PRIMARY KEY, ts INTEGER NOT NULL,
+            sha256 TEXT NOT NULL, entries INTEGER NOT NULL, note TEXT
+         );
+
+         CREATE TABLE IF NOT EXISTS task_state (
+            task_id TEXT PRIMARY KEY, ts INTEGER NOT NULL, contract TEXT NOT NULL,
+            current_step TEXT, artifacts TEXT, decisions TEXT, failures TEXT,
+            pending TEXT, status TEXT NOT NULL
+         );",
+    ),
 ];
+
+/// Where a captured `edits` row came from — the four capture paths named in
+/// `docs/CORPUS-PLAN.md` §3.1. Stored in the `source` column as this exact
+/// string, not an integer, so the row is self-describing when queried
+/// directly with `sqlite3 history.db`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EditSource {
+    /// "Astro, change *stock* to *inventory*" while the last commit is still
+    /// in scope — a full D3 triple with a real `spoken_command`.
+    VoiceEdit,
+    /// Re-reading a focused field via AX some time after paste, diffed
+    /// against what was pasted. Never populated from `AXSecureTextField` or a
+    /// blocklisted bundle id — that check lives in the sidecar, not here.
+    AxDiff,
+    /// `escape` mid-transcribe — a negative example (mode confusion or a
+    /// false trigger), not a correction. `edited_text` is empty.
+    Cancel,
+    /// The existing `custom_words` correction path already changed the text;
+    /// captured here as a D3 triple with no `spoken_command`.
+    CustomWord,
+}
+
+impl EditSource {
+    fn as_str(self) -> &'static str {
+        match self {
+            EditSource::VoiceEdit => "voice_edit",
+            EditSource::AxDiff => "ax_diff",
+            EditSource::Cancel => "cancel",
+            EditSource::CustomWord => "custom_word",
+        }
+    }
+}
+
+/// One D3 triple — `(prior_text, spoken_command, edited_text)` — plus the
+/// provenance a corpus needs to be more than an unlabelled pile of strings.
+/// This is the row shape `docs/CORPUS-PLAN.md` §3.1 specifies; see that doc
+/// before changing it, since the learning tiers (L1/L2/L3, §3.2) and the
+/// edit-replay gate (§3.4 in ASTRO-HARNESS-PLAN) are written against this
+/// exact schema.
+#[derive(Clone, Debug)]
+pub struct EditRecord {
+    /// Joins back to the receipt/utterance this correction came from, when
+    /// one exists. `None` for capture paths that do not (yet) run inside an
+    /// utterance context.
+    pub utterance_id: Option<String>,
+    pub prior_text: String,
+    /// The voice command that produced the edit, e.g. "change stock to
+    /// inventory". `None` for non-voice sources (`ax_diff`, `custom_word`).
+    pub spoken_command: Option<String>,
+    pub edited_text: String,
+    pub source: EditSource,
+    pub bundle_id: Option<String>,
+    pub script_mode: Option<String>,
+    /// Whether the correction should count toward L1 rule induction (§3.2's
+    /// promotion rule). A capture path may record an edit without asserting
+    /// it should be learned from.
+    pub accepted: bool,
+}
 
 /// What produced a transcription, recorded alongside it so a clip can later be
 /// attributed to a specific engine and model version.
@@ -653,6 +772,74 @@ impl HistoryManager {
         Ok(())
     }
 
+    /// Persists one D3 triple to the `edits` table (migration 8,
+    /// `docs/CORPUS-PLAN.md` §3).
+    ///
+    /// **Capture is strictly best-effort.** Every call site of this method
+    /// MUST treat `Err` as non-fatal — log it and move on, exactly like
+    /// `save_entry`'s existing callers do. A capture failure must never
+    /// surface to the user or abort a dictation; the `edits` table is a
+    /// bonus asset, not part of the user-facing path.
+    pub fn record_edit(&self, record: &EditRecord) -> Result<i64> {
+        let conn = self.get_connection()?;
+        Self::record_edit_with_conn(&conn, record)
+    }
+
+    fn record_edit_with_conn(conn: &Connection, record: &EditRecord) -> Result<i64> {
+        let ts = Utc::now().timestamp();
+        conn.execute(
+            "INSERT INTO edits (
+                utterance_id, ts, prior_text, spoken_command, edited_text,
+                source, bundle_id, script_mode, accepted
+            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            params![
+                &record.utterance_id,
+                ts,
+                &record.prior_text,
+                &record.spoken_command,
+                &record.edited_text,
+                record.source.as_str(),
+                &record.bundle_id,
+                &record.script_mode,
+                record.accepted,
+            ],
+        )?;
+
+        Ok(conn.last_insert_rowid())
+    }
+
+    #[cfg(test)]
+    fn get_edit_by_id_with_conn(conn: &Connection, id: i64) -> Result<Option<EditRecord>> {
+        let record = conn
+            .query_row(
+                "SELECT utterance_id, prior_text, spoken_command, edited_text,
+                        source, bundle_id, script_mode, accepted
+                 FROM edits WHERE id = ?1",
+                params![id],
+                |row| {
+                    let source: String = row.get("source")?;
+                    let source = match source.as_str() {
+                        "voice_edit" => EditSource::VoiceEdit,
+                        "ax_diff" => EditSource::AxDiff,
+                        "cancel" => EditSource::Cancel,
+                        _ => EditSource::CustomWord,
+                    };
+                    Ok(EditRecord {
+                        utterance_id: row.get("utterance_id")?,
+                        prior_text: row.get("prior_text")?,
+                        spoken_command: row.get("spoken_command")?,
+                        edited_text: row.get("edited_text")?,
+                        source,
+                        bundle_id: row.get("bundle_id")?,
+                        script_mode: row.get("script_mode")?,
+                        accepted: row.get("accepted")?,
+                    })
+                },
+            )
+            .optional()?;
+        Ok(record)
+    }
+
     pub fn get_audio_file_path(&self, file_name: &str) -> PathBuf {
         self.recordings_dir.join(file_name)
     }
@@ -805,5 +992,148 @@ mod tests {
 
         assert_eq!(entry.timestamp, 100);
         assert_eq!(entry.transcription_text, "completed");
+    }
+
+    /// Reproduces an existing, populated install upgrading forward: history's
+    /// migrations plus `agent_store`'s plus the pre-migration-8 `LATE_MIGRATIONS`
+    /// (i.e. everything up to and including the provenance columns, but not
+    /// yet the edits tables), with a real transcription row already in place —
+    /// then applies the full, current combined list on top.
+    ///
+    /// Forward-only and non-destructive is the hard constraint (this task's
+    /// brief): the pre-existing row must survive byte-for-byte, and the new
+    /// tables must exist and be usable afterward.
+    #[test]
+    fn migration_8_reaches_an_already_migrated_database() {
+        let mut conn = Connection::open_in_memory().expect("open in-memory db");
+
+        // Simulate a database that predates migration 8: history + agent_store
+        // + only the first LATE_MIGRATIONS entry (provenance columns).
+        let mut pre_migration_8: Vec<M> = MIGRATIONS.to_vec();
+        pre_migration_8.extend(crate::managers::agent_store::agent_store_migrations_for_test());
+        pre_migration_8.push(LATE_MIGRATIONS[0].clone());
+        rusqlite_migration::Migrations::new(pre_migration_8)
+            .to_latest(&mut conn)
+            .expect("pre-migration-8 migrations apply");
+
+        conn.execute(
+            "INSERT INTO transcription_history
+                (file_name, timestamp, saved, title, transcription_text, model, backend, language)
+             VALUES ('handy-1.wav', 1, 0, 'Recording 1', 'an old clip', 'gemma-e4b', 'http-asr', 'en')",
+            [],
+        )
+        .expect("insert a pre-migration-8 row");
+
+        // Upgrade: the full, current combined list (includes migration 8).
+        let migrations = crate::managers::agent_store::build_migrations();
+        migrations
+            .to_latest(&mut conn)
+            .expect("migration 8 applies to an already-migrated, populated database");
+
+        // The pre-existing row is untouched.
+        let (text, model): (String, Option<String>) = conn
+            .query_row(
+                "SELECT transcription_text, model FROM transcription_history WHERE file_name = 'handy-1.wav'",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .expect("pre-migration-8 row still readable");
+        assert_eq!(text, "an old clip");
+        assert_eq!(model.as_deref(), Some("gemma-e4b"));
+
+        // The new tables exist and are usable.
+        for table in [
+            "utterance_receipts",
+            "edits",
+            "lexicon_versions",
+            "task_state",
+        ] {
+            let exists: bool = conn
+                .query_row(
+                    "SELECT COUNT(*) > 0 FROM sqlite_master WHERE type='table' AND name=?1",
+                    params![table],
+                    |row| row.get(0),
+                )
+                .unwrap_or(false);
+            assert!(exists, "migration 8 must create table {table}");
+        }
+
+        // Running the combined list again (as every subsequent launch does)
+        // must no-op rather than error.
+        crate::managers::agent_store::build_migrations()
+            .to_latest(&mut conn)
+            .expect("combined list must no-op on an already-migrated database");
+    }
+
+    fn setup_conn_with_migrations() -> Connection {
+        let mut conn = Connection::open_in_memory().expect("open in-memory db");
+        crate::managers::agent_store::build_migrations()
+            .to_latest(&mut conn)
+            .expect("run migrations");
+        conn
+    }
+
+    /// The D3 triple round-trips: what is written is exactly what is read
+    /// back, including the optional fields and the `source` enum's string
+    /// encoding.
+    #[test]
+    fn edit_record_round_trips() {
+        let conn = setup_conn_with_migrations();
+
+        let record = EditRecord {
+            utterance_id: Some("u_1".to_string()),
+            prior_text: "the stock report".to_string(),
+            spoken_command: Some("change stock to inventory".to_string()),
+            edited_text: "the inventory report".to_string(),
+            source: EditSource::VoiceEdit,
+            bundle_id: Some("com.microsoft.VSCode".to_string()),
+            script_mode: Some("roman".to_string()),
+            accepted: true,
+        };
+
+        let id = HistoryManager::record_edit_with_conn(&conn, &record).expect("record edit triple");
+        let fetched = HistoryManager::get_edit_by_id_with_conn(&conn, id)
+            .expect("fetch edit")
+            .expect("edit exists");
+
+        assert_eq!(fetched.utterance_id, record.utterance_id);
+        assert_eq!(fetched.prior_text, record.prior_text);
+        assert_eq!(fetched.spoken_command, record.spoken_command);
+        assert_eq!(fetched.edited_text, record.edited_text);
+        assert_eq!(fetched.source, record.source);
+        assert_eq!(fetched.bundle_id, record.bundle_id);
+        assert_eq!(fetched.script_mode, record.script_mode);
+        assert_eq!(fetched.accepted, record.accepted);
+    }
+
+    /// A capture path with no `spoken_command`/`bundle_id`/`script_mode`
+    /// (e.g. the `custom_word` source) must round-trip its `None`s as `NULL`,
+    /// not as empty strings or an error.
+    #[test]
+    fn edit_record_round_trips_with_optional_fields_absent() {
+        let conn = setup_conn_with_migrations();
+
+        let record = EditRecord {
+            utterance_id: None,
+            prior_text: "stock report".to_string(),
+            spoken_command: None,
+            edited_text: "inventory report".to_string(),
+            source: EditSource::CustomWord,
+            bundle_id: None,
+            script_mode: None,
+            accepted: false,
+        };
+
+        let id = HistoryManager::record_edit_with_conn(&conn, &record).expect("record edit triple");
+        let fetched = HistoryManager::get_edit_by_id_with_conn(&conn, id)
+            .expect("fetch edit")
+            .expect("edit exists");
+
+        assert_eq!(fetched.utterance_id, None);
+        assert_eq!(fetched.spoken_command, None);
+        assert_eq!(fetched.bundle_id, None);
+        assert_eq!(fetched.script_mode, None);
+        assert_eq!(fetched.source, EditSource::CustomWord);
+        assert!(!fetched.accepted);
     }
 }

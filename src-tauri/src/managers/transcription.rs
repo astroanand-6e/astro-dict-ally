@@ -1215,6 +1215,9 @@ impl TranscriptionManager {
         };
 
         let settings = get_settings(&self.app_handle);
+        // Best-effort D3 capture, computed independently of the transform
+        // below so a capture bug can never change what gets pasted.
+        capture_custom_word_edit(&self.app_handle, &raw, &settings, false);
         // Streaming models do not receive a decode prompt, so custom words
         // always go through the shared fuzzy post-correction path.
         let filtered = post_process_transcription_text(raw, &settings, false);
@@ -1550,6 +1553,9 @@ impl TranscriptionManager {
         // family). We don't pass a prompt to non-whisper models (it requires the
         // whisper-kind run extension), so they still get fuzzy correction here,
         // same as the ONNX engines.
+        // Best-effort D3 capture, computed independently of the transform
+        // below so a capture bug can never change what gets pasted.
+        capture_custom_word_edit(&self.app_handle, &result, &settings, model_is_whisper);
         let filtered_result = post_process_transcription_text(result, &settings, model_is_whisper);
 
         let et = std::time::Instant::now();
@@ -1779,6 +1785,84 @@ fn post_process_transcription_text(
             &settings.custom_filler_words,
         )
     })
+}
+
+/// Computes the same custom-word decision `post_process_transcription_text`
+/// makes, purely for capture — this never feeds back into what gets pasted.
+/// Returns `Some((prior, edited))` only when the correction actually changed
+/// the text, matching the "custom_word" D3 capture path
+/// (`docs/CORPUS-PLAN.md` §3.1, HARNESS-PLAN §4.1).
+///
+/// Kept independent of `post_process_transcription_text` rather than
+/// threading a return value through it: a bug in capture computation must
+/// never have a code path back into the text that actually gets pasted, and
+/// duplicating one cheap, pure, deterministic call is a better trade than
+/// coupling the two.
+fn custom_word_edit_candidate(
+    raw: &str,
+    settings: &AppSettings,
+    custom_words_already_prompted: bool,
+) -> Option<(String, String)> {
+    if settings.custom_words.is_empty() || custom_words_already_prompted {
+        return None;
+    }
+    let corrected = apply_custom_words(
+        raw,
+        &settings.custom_words,
+        settings.word_correction_threshold,
+    );
+    if corrected == raw {
+        None
+    } else {
+        Some((raw.to_string(), corrected))
+    }
+}
+
+/// Best-effort capture of a `custom_word` D3 triple. Never surfaces an error
+/// to the user and never affects the dictation path — see
+/// `HistoryManager::record_edit`'s doc comment for the contract this
+/// upholds. Swallows a panic in the (pure, otherwise-well-tested)
+/// `apply_custom_words` recomputation too, since a capture-only code path
+/// crashing the app would be a strictly worse outcome than a lost row.
+fn capture_custom_word_edit(
+    app_handle: &AppHandle,
+    raw: &str,
+    settings: &AppSettings,
+    custom_words_already_prompted: bool,
+) {
+    let candidate = match catch_unwind(AssertUnwindSafe(|| {
+        custom_word_edit_candidate(raw, settings, custom_words_already_prompted)
+    })) {
+        Ok(candidate) => candidate,
+        Err(payload) => {
+            error!(
+                "edits capture (custom_word) panicked, skipping this row: {}",
+                panic_payload_message(payload.as_ref())
+            );
+            return;
+        }
+    };
+    let Some((prior_text, edited_text)) = candidate else {
+        return;
+    };
+    let Some(hm) = app_handle.try_state::<Arc<crate::managers::history::HistoryManager>>() else {
+        return;
+    };
+    if let Err(err) = hm.record_edit(&crate::managers::history::EditRecord {
+        utterance_id: None,
+        prior_text,
+        spoken_command: None,
+        edited_text,
+        source: crate::managers::history::EditSource::CustomWord,
+        bundle_id: None,
+        script_mode: None,
+        accepted: true,
+    }) {
+        error!(
+            "edits capture (custom_word) failed, dropping this row: {}",
+            err
+        );
+    }
 }
 
 /// Optional text cleanup must never discard a successful model result. The
@@ -2125,6 +2209,53 @@ mod tests {
 
     fn languages(codes: &[&str]) -> Vec<String> {
         codes.iter().map(|code| (*code).to_string()).collect()
+    }
+
+    #[test]
+    fn custom_word_edit_candidate_none_when_no_custom_words() {
+        let settings = AppSettings::default();
+        assert_eq!(
+            custom_word_edit_candidate("the stock report", &settings, false),
+            None
+        );
+    }
+
+    #[test]
+    fn custom_word_edit_candidate_none_when_already_prompted() {
+        let mut settings = AppSettings::default();
+        settings.custom_words = vec!["inventory".to_string()];
+        // Whisper models already got the words as an initial prompt, so the
+        // fuzzy post-correction path (and its capture) is skipped.
+        assert_eq!(
+            custom_word_edit_candidate("the stock report", &settings, true),
+            None
+        );
+    }
+
+    #[test]
+    fn custom_word_edit_candidate_none_when_text_unchanged() {
+        let mut settings = AppSettings::default();
+        settings.custom_words = vec!["inventory".to_string()];
+        // No fuzzy match against "inventory" anywhere in this sentence.
+        assert_eq!(
+            custom_word_edit_candidate("completely unrelated text", &settings, false),
+            None
+        );
+    }
+
+    #[test]
+    fn custom_word_edit_candidate_some_when_correction_applied() {
+        let mut settings = AppSettings::default();
+        settings.custom_words = vec!["ChargeBee".to_string()];
+        settings.word_correction_threshold = 0.5;
+
+        let raw = "il cui nome è Charge B, che permette";
+        let candidate = custom_word_edit_candidate(raw, &settings, false);
+
+        let (prior, edited) = candidate.expect("a correction should have been made");
+        assert_eq!(prior, raw);
+        assert_ne!(edited, prior);
+        assert!(edited.contains("ChargeBee"));
     }
 
     #[test]

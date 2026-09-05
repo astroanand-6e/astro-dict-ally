@@ -88,6 +88,15 @@ static AGENT_STORE_MIGRATIONS: &[M] = &[
 /// the agent tables exist, is every subsequent launch. Construction order
 /// does not save it: ordering only helps the very first run, while the
 /// version is still below history's own count.
+/// Exposes [`AGENT_STORE_MIGRATIONS`] to `history.rs`'s tests, which need to
+/// reconstruct a pre-migration-8 database (history + agent_store, but not yet
+/// the `edits`/`utterance_receipts` tables) without depending on this file's
+/// private static directly.
+#[cfg(test)]
+pub(crate) fn agent_store_migrations_for_test() -> Vec<M<'static>> {
+    AGENT_STORE_MIGRATIONS.to_vec()
+}
+
 pub(crate) fn build_migrations() -> Migrations<'static> {
     let mut all: Vec<M> = super::history::MIGRATIONS.to_vec();
     all.extend(AGENT_STORE_MIGRATIONS.to_vec());
