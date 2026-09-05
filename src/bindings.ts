@@ -565,6 +565,14 @@ async changeCuaDriverBinaryPathSetting(binaryPath: string) : Promise<Result<null
     else return { status: "error", error: e  as any };
 }
 },
+async changeCuaAgentBrainSetting(brain: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_cua_agent_brain_setting", { brain }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 /**
  * Reports whether `cua-driver mcp` is currently running under this manager.
  * Never spawns it — a passive read for the settings UI, same spirit as

@@ -543,6 +543,12 @@
           "label": "VLM Autostart Working Directory",
           "description": "Working directory the autostart command runs in.",
           "placeholder": "/path/to/astro"
+        },
+        "brain": {
+          "label": "Brain",
+          "description": "Select the vision-language model to use for the agent.",
+          "gemma": "Gemma 4 12B (default)",
+          "lfm": "LFM 2.5 VL 3B"
         }
       },
       "run": {

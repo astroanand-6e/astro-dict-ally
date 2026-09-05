@@ -1517,6 +1517,15 @@ pub fn change_cua_driver_binary_path_setting(
     Ok(())
 }
 
+#[tauri::command]
+#[specta::specta]
+pub fn change_cua_agent_brain_setting(app: AppHandle, brain: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.cua_agent_brain = brain;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
 /// Result of checking whether this manager currently holds a live
 /// `cua-driver mcp` child, surfaced to the settings UI. See
 /// `CuaDriverClient::is_running` for why this is a state read, not a probe —

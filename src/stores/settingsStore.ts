@@ -176,6 +176,8 @@ const settingUpdaters: {
     commands.changeClickyAutostartCwdSetting(value as string),
   clicky_orchestrator: (value) =>
     commands.changeClickyOrchestratorSetting(value as string),
+  cua_agent_brain: (value) =>
+    commands.changeCuaAgentBrainSetting(value as string),
 };
 
 export const useSettingsStore = create<SettingsStore>()(

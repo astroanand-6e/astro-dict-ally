@@ -835,6 +835,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::clicky_request_permissions,
             shortcut::change_cua_driver_enabled_setting,
             shortcut::change_cua_driver_binary_path_setting,
+            shortcut::change_cua_agent_brain_setting,
             shortcut::cua_driver_status,
             shortcut::cua_driver_start,
             shortcut::change_cua_agent_enabled_setting,

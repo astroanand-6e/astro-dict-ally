@@ -6,6 +6,7 @@ import { SettingContainer } from "../../ui/SettingContainer";
 import { ToggleSwitch } from "../../ui/ToggleSwitch";
 import { Input } from "../../ui/Input";
 import { Button } from "../../ui/Button";
+import { Select, type SelectOption } from "../../ui/Select";
 import { useSettings } from "../../../hooks/useSettings";
 import {
   commands,
@@ -26,6 +27,7 @@ export const ComputerUseSettings: React.FC = () => {
   const driverEnabled = getSetting("cua_driver_enabled") ?? false;
   const driverBinaryPath = getSetting("cua_driver_binary_path") ?? "";
   const agentEnabled = getSetting("cua_agent_enabled") ?? false;
+  const agentBrain = getSetting("cua_agent_brain") ?? "gemma-4-12b-unified";
   const vlmBaseUrl = getSetting("vlm_http_base_url") ?? "";
   const vlmAutostartCommand = getSetting("vlm_http_autostart_command") ?? "";
   const vlmAutostartCwd = getSetting("vlm_http_autostart_cwd") ?? "";
@@ -289,6 +291,35 @@ export const ComputerUseSettings: React.FC = () => {
                   "settings.computerUse.agent.vlmAutostartCwd.placeholder",
                 )}
                 disabled={isUpdating("vlm_http_autostart_cwd")}
+                className="w-full"
+              />
+            </SettingContainer>
+            <SettingContainer
+              title={t("settings.computerUse.agent.brain.label")}
+              description={t("settings.computerUse.agent.brain.description")}
+              descriptionMode="tooltip"
+              grouped={true}
+              layout="stacked"
+            >
+              <Select
+                value={agentBrain}
+                options={[
+                  {
+                    value: "gemma-4-12b-unified",
+                    label: t("settings.computerUse.agent.brain.gemma"),
+                  },
+                  {
+                    value: "lfm2.5-vl-3b",
+                    label: t("settings.computerUse.agent.brain.lfm"),
+                  },
+                ] as SelectOption[]}
+                onChange={(value) => {
+                  if (value !== null) {
+                    updateSetting("cua_agent_brain", value);
+                  }
+                }}
+                disabled={isUpdating("cua_agent_brain")}
+                isClearable={false}
                 className="w-full"
               />
             </SettingContainer>
