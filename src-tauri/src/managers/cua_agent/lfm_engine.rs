@@ -28,14 +28,18 @@
 //!      `tool_call` bbox object (`center_px`) plus a self-labeled entry in
 //!      the model's raw text (`"label": "Save"`, per `docs/VLM-SERVER.md`'s
 //!      measured example). [`implicit_click_from_bbox_response`] builds a
-//!      synthetic `click(element_id=<label>)` call from this and threads the
-//!      bbox center through as a resolver *hint point*, never as the click's
-//!      actual coordinates (`policy.rs` hard-rejects a raw coordinate
-//!      argument on any real call; the hint only breaks a tie between
-//!      same-label candidates, per `element_resolution`'s own grounding
-//!      tiebreak). This assumes the caller always wants "click" — `/describe`
-//!      has no field naming the intended action, so that assumption is
-//!      disclosed in `docs/CUA-INTEGRATION.md`, not hidden here.
+//!      synthetic `click(element_id=<label>)` call from this; the bbox
+//!      center is extracted only to confirm the response is bbox-shaped —
+//!      it is never used as the click's actual coordinates
+//!      (`policy.rs` hard-rejects a raw coordinate argument on any real
+//!      call) and, since T-067, is no longer threaded into
+//!      `element_resolution` as a tiebreak hint either — T-064 measured that
+//!      hint at 32% in-box / 0-of-14 on small targets
+//!      (`docs/LFM-GROUNDING-REAL.md`), so the disambiguator that consumed
+//!      it was removed outright (`docs/ELEMENT-RESOLUTION.md`). This assumes
+//!      the caller always wants "click" — `/describe` has no field naming
+//!      the intended action, so that assumption is disclosed in
+//!      `docs/CUA-INTEGRATION.md`, not hidden here.
 //!    A response with neither shape present is treated as prose — folded
 //!    into `EngineTurn::FinalAnswer`/`ClarifyingQuestion` by the crude
 //!    "ends with '?'" heuristic in [`classify_plain_text`], **not measured
@@ -112,12 +116,15 @@ impl LfmHttpEngine {
     }
 }
 
-/// One resolved parse attempt: the call(s) the response implies, plus an
-/// optional resolver hint point (only ever populated by the bbox fallback
-/// path — see module docs item 3b). `None` means "no actionable call found
-/// this turn" (a plain-text response).
+/// One resolved parse attempt: the call(s) the response implies, plus the
+/// bbox center point the fallback path (item 3b) validated the response
+/// against — kept for now as parse-provenance/debugging context only; since
+/// T-067 nothing downstream feeds it into `element_resolution` as a
+/// disambiguator hint anymore (see module docs item 3b). `None` calls means
+/// "no actionable call found this turn" (a plain-text response).
 struct ParsedResponse {
     calls: Vec<ParsedToolCall>,
+    #[allow(dead_code)]
     hint_point: Option<(f64, f64)>,
 }
 
@@ -233,13 +240,7 @@ impl InferenceEngine for LfmHttpEngine {
         let mut tool_calls = Vec::with_capacity(parsed.calls.len());
         for (index, call) in parsed.calls.into_iter().enumerate() {
             let call_id = format!("{step}-{index}");
-            let resolved = resolve_call(
-                &call,
-                &elements,
-                &window,
-                call_id.clone(),
-                parsed.hint_point,
-            );
+            let resolved = resolve_call(&call, &elements, &window, call_id.clone());
             match resolved {
                 Ok(request) => tool_calls.push(request),
                 Err(ResolveOutcome::Ambiguous(candidates_summary)) => {
@@ -301,7 +302,7 @@ impl LfmHttpEngine {
             let mut still_ambiguous = None;
             for (index, call) in parsed.calls.into_iter().enumerate() {
                 let call_id = format!("{step}-{index}");
-                match resolve_call(&call, &elements, &window, call_id, parsed.hint_point) {
+                match resolve_call(&call, &elements, &window, call_id) {
                     Ok(request) => tool_calls.push(request),
                     Err(ResolveOutcome::Ambiguous(next_summary)) => {
                         still_ambiguous = Some(next_summary);
@@ -335,7 +336,6 @@ fn resolve_call(
     elements: &[AXElement],
     window: &FrontmostWindow,
     call_id: String,
-    hint_point: Option<(f64, f64)>,
 ) -> Result<ToolCallRequest, ResolveOutcome> {
     let mut arguments = serde_json::Map::new();
     for (key, value) in &call.arguments {
@@ -347,11 +347,16 @@ fn resolve_call(
                     call.name
                 )));
             }
-            let mut query = ResolutionQuery::new(label).with_active_window(window.window_id_str());
-            // Only ever a *tiebreak hint* (per `element_resolution`'s own
-            // grounding-tiebreak disambiguator) — never used as the click's
-            // actual coordinates. See module docs item 3b.
-            query.hint_point = hint_point;
+            let query = ResolutionQuery::new(label).with_active_window(window.window_id_str());
+            // `ResolutionQuery` no longer has a grounding hint-point field at
+            // all (T-067 removed `element_resolution`'s grounding-based
+            // disambiguator — see docs/ELEMENT-RESOLUTION.md — after T-064
+            // measured it at 32% in-box / 0-of-14 on small targets). The bbox
+            // center this module parses out of `/describe`'s response
+            // (`ParsedResponse::hint_point`, below) is no longer threaded
+            // into element resolution at all; it now only proves the
+            // response was bbox-shaped en route to the synthesized `click`
+            // call's label. See module docs item 3b.
             let result = element_resolution::resolve(elements, &query);
             match result.outcome {
                 Outcome::Match => {
@@ -689,7 +694,7 @@ mod tests {
             pid: None,
             window_id: None,
         };
-        let request = resolve_call(&call, &[], &window, "0-0".to_string(), None).unwrap();
+        let request = resolve_call(&call, &[], &window, "0-0".to_string()).unwrap();
         assert_eq!(request.arguments["amount"], serde_json::json!(3));
     }
 
@@ -715,7 +720,7 @@ mod tests {
             pid: Some(1),
             window_id: Some(2),
         };
-        let request = resolve_call(&call, &elements, &window, "0-0".to_string(), None).unwrap();
+        let request = resolve_call(&call, &elements, &window, "0-0".to_string()).unwrap();
         // Index 1, not 0 — `flatten_native_ax_tree` assigns index 0 to the
         // tree's root node (the window itself) and walks children from there.
         assert_eq!(request.arguments["element_index"], serde_json::json!(1));
@@ -743,7 +748,7 @@ mod tests {
             pid: None,
             window_id: None,
         };
-        let err = resolve_call(&call, &[], &window, "0-0".to_string(), None).unwrap_err();
+        let err = resolve_call(&call, &[], &window, "0-0".to_string()).unwrap_err();
         assert!(matches!(err, ResolveOutcome::Failed(_)));
     }
 
@@ -770,7 +775,7 @@ mod tests {
             pid: None,
             window_id: None,
         };
-        let err = resolve_call(&call, &elements, &window, "0-0".to_string(), None).unwrap_err();
+        let err = resolve_call(&call, &elements, &window, "0-0".to_string()).unwrap_err();
         assert!(matches!(err, ResolveOutcome::Ambiguous(_)));
     }
 }

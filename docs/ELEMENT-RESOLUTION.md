@@ -256,3 +256,55 @@ asserted by `tests/test_resolver.py` (17 tests, `python -m unittest discover
   implementation/spec for one, per the task brief — algorithmic fidelity
   (tiers, disambiguator order, AMBIGUOUS contract) is what should port, not
   this file's Python idioms.
+
+## 6. T-067 amendment — the Rust port dropped disambiguator #4 (grounding)
+
+**This section documents a deliberate divergence between the Rust port
+(`src-tauri/src/managers/cua_agent/element_resolution.rs`) and the Python
+reference described above.** The Python reference in `server/` is unchanged
+and still documents disambiguator #4 as designed by T-062; the Rust port no
+longer implements it, for a measured reason this section records.
+
+§3 above justified keeping the grounding tiebreak "as a free bonus signal"
+because `docs/LFM-GROUNDING.md` (T-057-era) measured LFM2.5-VL-3B's grounding
+at **3/4 in-box on a four-button synthetic UI** — large, evenly-spaced,
+800x500 flat buttons. That was the only evidence available when §2's
+disambiguator order was designed, and it directly motivated placing grounding
+last in the chain as a "weak but sometimes decisive" tiebreaker.
+
+**T-064 then measured the same grounding path against 8 real macOS
+screenshots (34 targets, both Retina/non-Retina backing-scale families) —
+see `docs/LFM-GROUNDING-REAL.md`. Result: 32% in-box overall, and 0/14 (zero)
+on small targets** (≤24px: menu-bar items, toolbar icons, window controls),
+on both prompt shapes tested and both scale families. The coordinate pipeline
+itself was cleared (`error_physical/error_point ≈ 1.999` mean across 68
+measurements — exactly the backing-scale factor, no drift); the failure is
+the model's small-target localization, not a units/coordinate-space bug.
+
+This inverts §2's design rationale rather than merely weakening it: small,
+visually-similar controls (icons, toolbar buttons, duplicate menu items) are
+*exactly* where AX-text disambiguators #1-3 tie and disambiguator #4 gets
+invoked — and that is exactly the regime T-064 measured at 0%. A tiebreaker
+that is 0% accurate precisely where it's used does not just fail to help: it
+converts a would-be AMBIGUOUS refusal into a confident wrong click, which
+§3's own premise ("a wrong click is worse than a refusal") already ranks as
+the single worst outcome available to a system driving the real mouse.
+
+**Disposition:** disambiguator #4 was removed outright from the Rust port
+(not gated behind a flag) — `try_grounding_tiebreak`, `distance_to_hint`,
+`GROUNDING_TIEBREAK_RADIUS_PX`, and `ResolutionQuery::hint_point` are all
+gone from `element_resolution.rs`; the disambiguator chain there is now
+window → role → enabled, full stop. Anything still tied after those three is
+`AMBIGUOUS`, matching §3's contract exactly — no replacement tiebreaker was
+added to fill the gap, and ties do not fall through to "first match wins."
+The expected effect is a *higher* AMBIGUOUS rate than before, which is the
+intended outcome, not a regression: every case that used to be silently
+resolved by a 0%-accurate signal now correctly re-prompts instead.
+`lfm_engine.rs` (the one other consumer of the VLM's bbox hint point) still
+parses it to confirm a bbox-shaped response, but no longer threads it into
+`element_resolution` at all.
+
+The Python reference in `server/` is intentionally left as-is by this
+amendment (out of this task's boundaries) — a future task reconciling the
+two should either port this removal into `resolver.py` too or explicitly
+decide the two are allowed to diverge on this point.

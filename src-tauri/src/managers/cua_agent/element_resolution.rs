@@ -57,9 +57,6 @@ pub const CLICKABLE_ROLES: &[&str] = &[
 /// Mirrors Python's `FUZZY_MIN_RATIO` in `resolver.py`.
 const FUZZY_MIN_RATIO: f64 = 0.82;
 
-/// Mirrors Python's `_GROUNDING_TIEBREAK_RADIUS_PX`.
-const GROUNDING_TIEBREAK_RADIUS_PX: f64 = 60.0;
-
 fn default_true() -> bool {
     true
 }
@@ -98,10 +95,6 @@ impl AXElement {
             ("ax_help", self.ax_help.as_deref()),
         ]
     }
-
-    pub fn center(&self) -> Option<(f64, f64)> {
-        self.frame.map(|(x, y, w, h)| (x + w / 2.0, y + h / 2.0))
-    }
 }
 
 /// Match quality, best (lowest) to worst — mirrors Python's `Tier` enum.
@@ -139,7 +132,6 @@ pub struct Candidate {
     pub matched_field: &'static str,
     pub fuzzy_ratio: f64,
     pub role_is_clickable: bool,
-    pub distance_to_hint: Option<f64>,
 }
 
 /// What the model asked for, plus whatever disambiguating context Astro
@@ -151,8 +143,6 @@ pub struct ResolutionQuery {
     pub active_window_id: Option<String>,
     #[serde(default = "default_true")]
     pub require_enabled: bool,
-    #[serde(default)]
-    pub hint_point: Option<(f64, f64)>,
     #[serde(default = "default_true")]
     pub require_on_screen: bool,
 }
@@ -163,7 +153,6 @@ impl ResolutionQuery {
             label: label.into(),
             active_window_id: None,
             require_enabled: true,
-            hint_point: None,
             require_on_screen: true,
         }
     }
@@ -335,12 +324,7 @@ fn field_tier(label_raw: &str, label_norm: &str, field_value: Option<&str>) -> O
     None
 }
 
-fn score_element(
-    element: &AXElement,
-    label_raw: &str,
-    label_norm: &str,
-    hint_point: Option<(f64, f64)>,
-) -> Option<Candidate> {
+fn score_element(element: &AXElement, label_raw: &str, label_norm: &str) -> Option<Candidate> {
     let mut best: Option<(Tier, f64, &'static str)> = None;
     for (field_name, value) in element.text_fields() {
         let Some((tier, ratio)) = field_tier(label_raw, label_norm, value) else {
@@ -358,11 +342,6 @@ fn score_element(
     }
 
     let (tier, ratio, matched_field) = best?;
-    let distance_to_hint = hint_point.and_then(|hint| {
-        element
-            .center()
-            .map(|center| ((center.0 - hint.0).powi(2) + (center.1 - hint.1).powi(2)).sqrt())
-    });
 
     Some(Candidate {
         element: element.clone(),
@@ -370,7 +349,6 @@ fn score_element(
         matched_field,
         fuzzy_ratio: ratio,
         role_is_clickable: CLICKABLE_ROLES.contains(&element.role.as_str()),
-        distance_to_hint,
     })
 }
 
@@ -384,39 +362,6 @@ fn cmp_candidates(a: &Candidate, b: &Candidate) -> std::cmp::Ordering {
                 .partial_cmp(&(-b.fuzzy_ratio))
                 .unwrap_or(Ordering::Equal)
         })
-        .then_with(|| {
-            let ad = a.distance_to_hint.unwrap_or(f64::INFINITY);
-            let bd = b.distance_to_hint.unwrap_or(f64::INFINITY);
-            ad.partial_cmp(&bd).unwrap_or(Ordering::Equal)
-        })
-}
-
-fn try_grounding_tiebreak(tied: &[Candidate]) -> Option<Candidate> {
-    let with_distance: Vec<&Candidate> = tied
-        .iter()
-        .filter(|c| c.distance_to_hint.is_some())
-        .collect();
-    if with_distance.len() < tied.len() {
-        return None;
-    }
-    let mut ranked = with_distance;
-    ranked.sort_by(|a, b| {
-        a.distance_to_hint
-            .unwrap()
-            .partial_cmp(&b.distance_to_hint.unwrap())
-            .unwrap()
-    });
-    let nearest = ranked[0];
-    let runner_up = ranked.get(1)?;
-    let nearest_d = nearest.distance_to_hint.unwrap();
-    let runner_up_d = runner_up.distance_to_hint.unwrap();
-    if nearest_d > GROUNDING_TIEBREAK_RADIUS_PX {
-        return None;
-    }
-    if runner_up_d - nearest_d < GROUNDING_TIEBREAK_RADIUS_PX / 2.0 {
-        return None;
-    }
-    Some(nearest.clone())
 }
 
 /// Resolve `query.label` against `elements`. Never "guesses" on ambiguity or
@@ -433,7 +378,7 @@ pub fn resolve(elements: &[AXElement], query: &ResolutionQuery) -> ResolutionRes
 
     let mut candidates: Vec<Candidate> = pool
         .iter()
-        .filter_map(|e| score_element(e, label_raw, &label_norm, query.hint_point))
+        .filter_map(|e| score_element(e, label_raw, &label_norm))
         .collect();
     candidates.sort_by(cmp_candidates);
 
@@ -529,27 +474,26 @@ pub fn resolve(elements: &[AXElement], query: &ResolutionQuery) -> ResolutionRes
         }
     }
 
-    // Disambiguator 4 (last resort, weak): grounding hint point.
-    if tied.len() > 1 && query.hint_point.is_some() {
-        if let Some(winner) = try_grounding_tiebreak(&tied) {
-            return matched(
-                format!(
-                    "{} elements tied after AX disambiguators; broken by grounding hint point \
-                     (weak tiebreaker, docs/LFM-GROUNDING.md).",
-                    tied.len()
-                ),
-                winner,
-            );
-        }
-    }
-
+    // There used to be a fourth disambiguator here that broke remaining ties
+    // using a VLM grounding hint point (nearest-candidate-within-radius).
+    // T-064 measured that hint at 32% in-box across 8 real macOS
+    // screenshots/34 targets, and **0/14 (zero) on small targets** — menu-bar
+    // items, toolbar icons, window controls — on both prompt shapes and both
+    // backing-scale families (`docs/LFM-GROUNDING-REAL.md`). Small,
+    // visually-similar controls are exactly where label ties happen, so a
+    // 0%-accurate tiebreaker there doesn't just fail to help: it converts a
+    // would-be AMBIGUOUS refusal into a confident wrong click, the worst
+    // outcome available to a system driving the real mouse. T-067 removed it
+    // outright rather than gating it off, so a later change can't silently
+    // re-enable it without re-deriving this number. See
+    // `docs/ELEMENT-RESOLUTION.md` for the full account.
     ResolutionResult {
         outcome: Outcome::Ambiguous,
         query_label: label_raw.to_string(),
         best: None,
         candidates,
         reason: format!(
-            "{} elements tied at {best_tier:?} for {label_raw:?} after window/role/enabled/grounding \
+            "{} elements tied at {best_tier:?} for {label_raw:?} after window/role/enabled \
              disambiguators; refusing to guess.",
             tied.len()
         ),
@@ -689,10 +633,15 @@ mod tests {
         "dissimilar_label_not_found.json"
     );
     fixture_test!(fx_fuzzy_typo_match, "fuzzy_typo_match.json");
-    fixture_test!(
-        fx_grounding_tiebreak_resolves,
-        "grounding_tiebreak_resolves.json"
-    );
+    // NOTE: `grounding_tiebreak_resolves.json` (the Python-side reference
+    // fixture that asserted the grounding hint *resolving* a tie) is
+    // deliberately no longer wired up here — T-067 removed the grounding
+    // disambiguator this crate ported, and that scenario now belongs to
+    // `grounding_tie_now_stays_ambiguous` below, which asserts the opposite
+    // outcome inline (not via the shared `server/` fixture, which this
+    // task's boundaries leave untouched). `grounding_tiebreak_still_ambiguous.json`
+    // still passes unmodified: it always asserted AMBIGUOUS and needed no
+    // change.
     fixture_test!(
         fx_grounding_tiebreak_still_ambiguous,
         "grounding_tiebreak_still_ambiguous.json"
@@ -732,6 +681,90 @@ mod tests {
             (ratio - 0.8333).abs() < 0.01,
             "expected ~0.8333, got {ratio}"
         );
+    }
+
+    /// T-064 measured the grounding hint at 32% in-box overall and **0/14 on
+    /// small targets** (`docs/LFM-GROUNDING-REAL.md`); T-067 removed the
+    /// disambiguator that used it. This is the exact scenario the old
+    /// `grounding_tiebreak_resolves.json` fixture asserted a confident
+    /// `Match` for (a hint point landing squarely inside one of two
+    /// same-label buttons, far from the other) — reproduced inline (rather
+    /// than by editing the shared `server/` fixture, out of this task's
+    /// boundaries) to prove the outcome flipped to AMBIGUOUS, not silently
+    /// dropped.
+    #[test]
+    fn grounding_tie_now_stays_ambiguous() {
+        fn open_button(element_index: u64, frame: (f64, f64, f64, f64)) -> AXElement {
+            AXElement {
+                element_index,
+                role: "AXButton".to_string(),
+                window_id: "win-A".to_string(),
+                pid: 0,
+                ax_title: Some("Open".to_string()),
+                ax_description: None,
+                ax_value: None,
+                ax_help: None,
+                enabled: true,
+                on_screen: true,
+                frame: Some(frame),
+            }
+        }
+        let elements = vec![
+            open_button(1, (50.0, 50.0, 80.0, 30.0)),
+            open_button(2, (600.0, 400.0, 80.0, 30.0)),
+        ];
+        // Old fixture's `hint_point` (95, 68) sat inside element 1's frame
+        // and far from element 2's — it used to resolve this tie via
+        // grounding. `ResolutionQuery` no longer even has a hint-point field
+        // to accept it (removed, not just ignored — see module doc comment),
+        // so there is nothing left that could promote either candidate.
+        let query = ResolutionQuery::new("Open").with_active_window("win-A");
+        let result = resolve(&elements, &query);
+        assert_eq!(
+            result.outcome,
+            Outcome::Ambiguous,
+            "expected AMBIGUOUS now that grounding can't break the tie, got {:?} ({})",
+            result.outcome,
+            result.reason
+        );
+        assert_eq!(result.candidates.len(), 2);
+    }
+
+    /// Item 3 of T-067's brief: prove the small-target/duplicate-label case
+    /// — exactly where T-064 measured grounding at 0/14 — refuses rather
+    /// than guessing once window/role/enabled are exhausted.
+    #[test]
+    fn small_target_duplicate_label_refuses_rather_than_guessing() {
+        fn small_icon_button(element_index: u64, x: f64) -> AXElement {
+            AXElement {
+                element_index,
+                role: "AXButton".to_string(),
+                window_id: "toolbar".to_string(),
+                pid: 0,
+                ax_title: Some("Save".to_string()),
+                ax_description: None,
+                ax_value: None,
+                ax_help: None,
+                enabled: true,
+                on_screen: true,
+                frame: Some((x, 0.0, 20.0, 20.0)), // 20px: a small-target toolbar icon
+            }
+        }
+        let elements = vec![small_icon_button(1, 0.0), small_icon_button(2, 24.0)];
+        let query = ResolutionQuery::new("Save").with_active_window("toolbar");
+        let result = resolve(&elements, &query);
+        assert_eq!(
+            result.outcome,
+            Outcome::Ambiguous,
+            "expected AMBIGUOUS refusal on tied small-target duplicate labels, got {:?} ({})",
+            result.outcome,
+            result.reason
+        );
+        assert!(
+            result.best.is_none(),
+            "AMBIGUOUS must never carry a `best` — refusing to guess"
+        );
+        assert_eq!(result.candidates.len(), 2);
     }
 
     #[test]
