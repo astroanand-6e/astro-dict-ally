@@ -1,11 +1,11 @@
 [package]
-name = "handy"
+name = "astro"
 version = "0.0.1"
 description = "Astro"
 authors = ["cjpais"]
 edition = "2021"
 license = "MIT"
-default-run = "handy"
+default-run = "astro"
 
 [profile.dev]
 incremental = true # Compile your binary in smaller steps.
