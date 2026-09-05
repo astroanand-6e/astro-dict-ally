@@ -208,8 +208,27 @@ impl CuaAgentManager {
         let engine: Arc<dyn InferenceEngine> = Arc::new(LfmHttpEngine::new(vlm.clone()));
         let mcp_source: Arc<dyn McpToolSource> = mcp;
         let gate: Arc<dyn ConfirmationGate> = Arc::new(self.clone());
-        let turn_loop = TurnLoop::new(mcp_source, engine, cancel, TurnLoopConfig::default())
+        let mut turn_loop = TurnLoop::new(mcp_source, engine, cancel, TurnLoopConfig::default())
             .with_confirmation_gate(gate);
+
+        // Best-effort audit trail (`docs/AGENT-LOOP.md` §6, `transcript.rs`):
+        // a run still executes without one if the app data dir can't be
+        // resolved or the file can't be opened — logging is never itself a
+        // reason to refuse a run.
+        match crate::portable::app_data_dir(&self.app_handle) {
+            Ok(dir) => {
+                let path = dir.join("cua_agent_runs").join(format!("{run_id}.jsonl"));
+                match super::transcript::TranscriptWriter::new(&path) {
+                    Ok(writer) => turn_loop = turn_loop.with_transcript(writer),
+                    Err(e) => log::warn!(
+                        "cua-agent: failed to open transcript file {}: {}",
+                        path.display(),
+                        e
+                    ),
+                }
+            }
+            Err(e) => log::warn!("cua-agent: failed to resolve app data dir for transcript: {e}"),
+        }
 
         let manager = self.clone();
         let run_id_for_task = run_id.clone();

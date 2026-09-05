@@ -14,6 +14,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use chrono::Utc;
 use serde_json::Value;
 use tokio_util::sync::CancellationToken;
 
@@ -22,6 +23,7 @@ use super::engine::{
 };
 use super::mcp_client::{McpError, McpToolResult, McpToolSchema};
 use super::policy::{self, LoopObservedState, RejectionReason, ToolCallPolicy};
+use super::transcript::{TranscriptEvent, TranscriptWriter};
 
 /// The subset of `McpClient` the turn loop actually calls — see the module
 /// doc comment for why this is a trait rather than the concrete type.
@@ -93,6 +95,12 @@ pub struct TurnLoop {
     config: TurnLoopConfig,
     state: LoopObservedState,
     confirm_gate: Option<Arc<dyn ConfirmationGate>>,
+    /// The on-disk JSONL audit trail (`docs/AGENT-LOOP.md` §6). `None` in
+    /// every existing unit test in this module — logging is opt-in via
+    /// [`Self::with_transcript`], and its absence changes nothing about the
+    /// loop's control flow or its `StopReason`, only whether steps are
+    /// recorded to disk.
+    transcript: Option<TranscriptWriter>,
 }
 
 impl TurnLoop {
@@ -109,6 +117,7 @@ impl TurnLoop {
             config,
             state: LoopObservedState::new(),
             confirm_gate: None,
+            transcript: None,
         }
     }
 
@@ -123,20 +132,52 @@ impl TurnLoop {
         self
     }
 
+    /// Opts into writing every step of this run to `writer` — see
+    /// `transcript.rs`'s module doc comment: it existed, unit-tested, and
+    /// unwired until this call site. Whoever constructs a real `TurnLoop`
+    /// (`CuaAgentManager::start_run`) is responsible for choosing the path
+    /// (`app_data_dir(app)?.join("cua_agent_runs").join(run_id)`); this
+    /// method just takes the already-opened writer.
+    pub fn with_transcript(mut self, writer: TranscriptWriter) -> Self {
+        self.transcript = Some(writer);
+        self
+    }
+
+    /// Best-effort append to the transcript, per `transcript.rs`'s own
+    /// "logging is best-effort and never a stopping condition" contract — a
+    /// missing/failed writer just means no line gets written, never a
+    /// changed `StopReason`.
+    fn log(&mut self, event: TranscriptEvent) {
+        if let Some(writer) = self.transcript.as_mut() {
+            writer.log(&event);
+        }
+    }
+
     /// Runs to completion or to one of `StopReason`'s terminal conditions.
     /// `goal` is the user's natural-language instruction.
     pub async fn run(mut self, goal: String) -> StopReason {
+        self.log(TranscriptEvent::RunStarted {
+            goal: goal.clone(),
+            ts: Utc::now(),
+        });
+
         // Pre-loop gate (§2, probe C): an open-ended goal never reaches
         // `list_tools`/`generate` at all.
         if !policy::goal_is_concrete(&goal) {
-            return StopReason::ClarifyingQuestion(format!(
+            let stop = StopReason::ClarifyingQuestion(format!(
                 "'{goal}' doesn't name a concrete target and outcome — what exactly should I do?"
             ));
+            self.log_stop(&stop);
+            return stop;
         }
 
         let raw_tools = match self.mcp.list_tools().await {
             Ok(tools) => tools,
-            Err(e) => return StopReason::TransportError(format!("tools/list failed: {e}")),
+            Err(e) => {
+                let stop = StopReason::TransportError(format!("tools/list failed: {e}"));
+                self.log_stop(&stop);
+                return stop;
+            }
         };
         let filtered_tools = policy::filter_exposed_tools(raw_tools);
         let tool_policy = ToolCallPolicy::new(&filtered_tools);
@@ -154,27 +195,41 @@ impl TurnLoop {
 
         for step in 0..self.config.max_steps {
             if self.cancel.is_cancelled() {
+                self.log(TranscriptEvent::UserAborted {
+                    step,
+                    ts: Utc::now(),
+                });
                 return StopReason::UserAborted;
             }
 
             let turn = match self.engine.generate(&messages, &tool_schemas).await {
                 Ok(turn) => turn,
                 Err(e) => {
-                    return StopReason::TransportError(format!("engine.generate failed: {e}"))
+                    let stop = StopReason::TransportError(format!("engine.generate failed: {e}"));
+                    self.log_stop(&stop);
+                    return stop;
                 }
             };
 
             match turn {
-                EngineTurn::FinalAnswer { text } => return StopReason::FinalAnswer(text),
+                EngineTurn::FinalAnswer { text } => {
+                    let stop = StopReason::FinalAnswer(text);
+                    self.log_stop(&stop);
+                    return stop;
+                }
                 EngineTurn::ClarifyingQuestion { text } => {
-                    return StopReason::ClarifyingQuestion(text)
+                    let stop = StopReason::ClarifyingQuestion(text);
+                    self.log_stop(&stop);
+                    return stop;
                 }
                 EngineTurn::ToolCalls(calls) => {
                     if calls.is_empty() {
                         // A model that emits an empty tool-call list without
                         // a final answer or question is treated as done —
                         // there is nothing left for the loop to act on.
-                        return StopReason::FinalAnswer(String::new());
+                        let stop = StopReason::FinalAnswer(String::new());
+                        self.log_stop(&stop);
+                        return stop;
                     }
 
                     messages.push(AgentMessage::Assistant {
@@ -184,23 +239,46 @@ impl TurnLoop {
 
                     for call in calls {
                         if self.cancel.is_cancelled() {
+                            self.log(TranscriptEvent::UserAborted {
+                                step,
+                                ts: Utc::now(),
+                            });
                             return StopReason::UserAborted;
                         }
 
+                        self.log(TranscriptEvent::ToolCallRequested {
+                            step,
+                            call_id: call.call_id.clone(),
+                            name: call.name.clone(),
+                            arguments: call.arguments.clone(),
+                        });
+
                         let mut decision = tool_policy.validate_before_call(&call, &self.state);
-                        if let (
-                            Err(RejectionReason::DestructiveActionNeedsConfirmation { summary }),
-                            Some(gate),
-                        ) = (&decision, &self.confirm_gate)
+                        if let Err(RejectionReason::DestructiveActionNeedsConfirmation {
+                            summary,
+                        }) = &decision
                         {
-                            if gate.request_confirmation(&call, summary).await {
-                                decision = Ok(());
+                            if let Some(gate) = self.confirm_gate.clone() {
+                                self.log(TranscriptEvent::ConfirmationRequested {
+                                    step,
+                                    summary: summary.clone(),
+                                });
+                                let approved = gate.request_confirmation(&call, summary).await;
+                                self.log(TranscriptEvent::ConfirmationResolved { step, approved });
+                                if approved {
+                                    decision = Ok(());
+                                }
                             }
                         }
 
                         match decision {
                             Err(reason) => {
                                 consecutive_rejections += 1;
+                                self.log(TranscriptEvent::ToolCallRejected {
+                                    step,
+                                    call_id: call.call_id.clone(),
+                                    reason: reason.to_string(),
+                                });
                                 messages.push(AgentMessage::Tool {
                                     call_id: call.call_id.clone(),
                                     result: ToolCallOutcome::Rejected {
@@ -209,9 +287,11 @@ impl TurnLoop {
                                 });
                                 if consecutive_rejections >= self.config.max_consecutive_rejections
                                 {
-                                    return StopReason::RepeatedRejection {
+                                    let stop = StopReason::RepeatedRejection {
                                         last_reason: reason.to_string(),
                                     };
+                                    self.log_stop(&stop);
+                                    return stop;
                                 }
                             }
                             Ok(()) => {
@@ -223,14 +303,25 @@ impl TurnLoop {
                                             &call,
                                             &result,
                                         );
+                                        let summary = summarize_tool_result(&result);
+                                        self.log(TranscriptEvent::ToolCallResult {
+                                            step,
+                                            call_id: call.call_id.clone(),
+                                            ok: true,
+                                            summary: summary.clone(),
+                                        });
                                         messages.push(AgentMessage::Tool {
                                             call_id: call.call_id.clone(),
-                                            result: ToolCallOutcome::Ok {
-                                                summary: summarize_tool_result(&result),
-                                            },
+                                            result: ToolCallOutcome::Ok { summary },
                                         });
                                     }
                                     Err(e) => {
+                                        self.log(TranscriptEvent::ToolCallResult {
+                                            step,
+                                            call_id: call.call_id.clone(),
+                                            ok: false,
+                                            summary: e.to_string(),
+                                        });
                                         messages.push(AgentMessage::Tool {
                                             call_id: call.call_id.clone(),
                                             result: ToolCallOutcome::Err {
@@ -244,11 +335,36 @@ impl TurnLoop {
                     }
                 }
             }
-
-            let _ = step; // step index kept for future transcript logging
         }
 
-        StopReason::StepCapReached
+        let stop = StopReason::StepCapReached;
+        self.log_stop(&stop);
+        stop
+    }
+
+    /// Maps a terminal `StopReason` to the transcript's `RunStopped` event.
+    /// Separate from `manager.rs`'s `describe_stop_reason` (which produces
+    /// the `CuaAgentRunFinished` event's wire-facing `status`/`detail`
+    /// strings) — this module stays Tauri-free per its own doc comment, so
+    /// it does not depend on `manager.rs`, even though the two mappings are
+    /// deliberately similar.
+    fn log_stop(&mut self, stop: &StopReason) {
+        let reason = match stop {
+            StopReason::FinalAnswer(text) => format!("final_answer: {text}"),
+            StopReason::ClarifyingQuestion(text) => format!("clarifying_question: {text}"),
+            StopReason::StepCapReached => "step_cap_reached".to_string(),
+            StopReason::RepeatedRejection { last_reason } => {
+                format!("repeated_rejection: {last_reason}")
+            }
+            // `UserAborted` is logged as its own `TranscriptEvent` variant at
+            // each cancellation check above, not here.
+            StopReason::UserAborted => return,
+            StopReason::TransportError(detail) => format!("transport_error: {detail}"),
+        };
+        self.log(TranscriptEvent::RunStopped {
+            reason,
+            ts: Utc::now(),
+        });
     }
 }
 
