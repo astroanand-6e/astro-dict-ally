@@ -1,38 +1,51 @@
 //! Produces a screenshot as PNG bytes, for handing to the VLM client
 //! (`vlm_client.rs`).
 //!
-//! Two routes, tried in this order:
+//! Three routes, tried in this order (T-059 added route 2 and demoted the
+//! former route 2 — the `screencapture` shell-out — to a last resort; see
+//! `docs/SCREEN-CONTEXT.md`'s native-path section for the full rationale):
 //!
 //! 1. **File-backed fixture** (`HANDY_SCREEN_CONTEXT_FIXTURE_PNG`): reads a PNG
 //!    straight off disk. This is not a "for tests only" carve-out bolted on
 //!    the side — it is the *primary* way this whole capture-to-VLM wire gets
-//!    exercised in this repo today, because live capture (route 2) requires a
-//!    Screen Recording TCC grant this task is explicitly forbidden from
-//!    triggering (see `docs/SCREEN-CONTEXT.md`). Any caller — a test, a CLI
-//!    smoke run, a future settings override — that wants a deterministic,
+//!    exercised in this repo today, because live capture (routes 2 and 3)
+//!    requires a Screen Recording TCC grant this task is explicitly
+//!    forbidden from triggering. Any caller — a test, a CLI smoke run, a
+//!    future settings override — that wants a deterministic,
 //!    zero-permission-prompt image gets one by pointing this env var at a
 //!    PNG on disk.
-//! 2. **Live capture** via macOS's own `/usr/sbin/screencapture` binary,
-//!    invoked to a temp file and read back. Deliberately *not* a
-//!    ScreenCaptureKit/CGWindowListCreateImage crate dependency and not a
-//!    Swift bridge: `screencapture` is already present on every Mac Astro
-//!    runs on, needs no new dependency, and — critically — does not depend
-//!    on `cua-driver` being installed or `cua_driver_enabled` being true
-//!    (which defaults to `false`, see `settings.rs`). Screen context must be
-//!    obtainable whether or not the agent runtime is turned on; making it
-//!    depend on `cua-driver`'s own `screenshot` MCP tool would silently break
-//!    for the (default) majority of installs where that runtime is off.
+//! 2. **Native capture via ScreenCaptureKit** (`native_screen_capture.rs` ->
+//!    `swift/native_screen_capture.swift`, T-059). Beyond pixels, this route
+//!    also returns `SCShareableContent`'s free structured window/app context
+//!    and a best-effort `AXUIElement` tree of the frontmost app — neither of
+//!    which the shell-out below can provide. Macos-version-gated
+//!    (`native_screen_capture_available()`, macOS 14+) and permission-gated
+//!    (`CGPreflightScreenCaptureAccess`, preflight-only — never a request);
+//!    on an older OS, a stub-linked build, or a denied/ungranted permission,
+//!    this route returns a typed error and capture falls through to route 3
+//!    rather than failing outright.
+//! 3. **Live capture** via macOS's own `/usr/sbin/screencapture` binary,
+//!    invoked to a temp file and read back. Demoted, not deleted: it is
+//!    still the correct fallback on macOS < 14, on a build linked against
+//!    the native-capture stub (no ScreenCaptureKit SDK at build time /
+//!    `HANDY_FORCE_AI_STUB=1`), or if the native route fails for any other
+//!    reason — it needs no new dependency and does not depend on
+//!    `cua-driver` being installed or `cua_driver_enabled` being true
+//!    (defaults to `false`, see `settings.rs`).
 //!
-//! Neither route is invoked automatically by anything in this module — it is
-//! a plain function, called by whatever wants a screenshot. Calling
-//! `capture_screen_png` with no fixture env var set WILL invoke
-//! `screencapture` and WILL prompt macOS for Screen Recording permission the
-//! first time a process does so; per this task's boundaries, nothing in this
+//! No route is invoked automatically by anything in this module — these are
+//! plain functions, called by whatever wants a screenshot. Calling
+//! `capture_screen_png` with no fixture env var set WILL attempt a live
+//! capture and WILL prompt macOS for Screen Recording permission the first
+//! time any process does so; per this task's boundaries, nothing in this
 //! codebase calls that path yet.
 
 use anyhow::{anyhow, Context, Result};
 use std::path::PathBuf;
 use std::process::Command;
+
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+use crate::native_screen_capture::{self, NativeCaptureError};
 
 /// When set, `capture_screen_png` reads this file instead of invoking
 /// `screencapture`. This is the whole reason the wire is testable with ZERO
@@ -55,7 +68,72 @@ pub fn capture_screen_png() -> Result<Vec<u8>> {
             )
         });
     }
-    capture_screen_png_live()
+    Ok(capture_screen_with_context()?.png)
+}
+
+/// Screenshot bytes plus whatever structured context the capture route was
+/// able to provide alongside them. `capture_screen_png` above is the
+/// pixels-only convenience wrapper; call this directly when the free
+/// `SCShareableContent`/`AXUIElement` context (native route only) matters to
+/// the caller.
+pub struct ScreenCaptureContext {
+    pub png: Vec<u8>,
+    /// `Some` only on the native route (T-059): raw JSON,
+    /// `{"windows": [...], "applications": [...]}`. `None` on the fixture or
+    /// shell-out routes, neither of which has anything structured to offer.
+    pub shareable_content_json: Option<String>,
+    /// `Some` only on the native route, and only when Accessibility
+    /// permission was granted (see `NativeCaptureResult::ax_tree_json`).
+    pub ax_tree_json: Option<String>,
+}
+
+/// Same fixture -> native -> shell-out priority as `capture_screen_png`, but
+/// preserves whatever structured context the winning route produced instead
+/// of discarding it.
+pub fn capture_screen_with_context() -> Result<ScreenCaptureContext> {
+    if let Ok(fixture_path) = std::env::var(FIXTURE_PNG_ENV) {
+        let png = std::fs::read(&fixture_path).with_context(|| {
+            format!(
+                "{} is set to {:?} but that file could not be read",
+                FIXTURE_PNG_ENV, fixture_path
+            )
+        })?;
+        return Ok(ScreenCaptureContext {
+            png,
+            shareable_content_json: None,
+            ax_tree_json: None,
+        });
+    }
+
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    {
+        match native_screen_capture::capture_screen_native(Default::default()) {
+            Ok(native) => {
+                return Ok(ScreenCaptureContext {
+                    png: native.png,
+                    shareable_content_json: Some(native.shareable_content_json),
+                    ax_tree_json: native.ax_tree_json,
+                });
+            }
+            // Not fatal — fall through to the screencapture shell-out below,
+            // per the module doc comment's route-3-is-a-fallback contract.
+            // `PermissionDenied`/`Unavailable`/`Other` are all handled the
+            // same way here: whatever the reason the native route didn't
+            // produce an image, the shell-out is still worth trying (it may
+            // succeed even when the native route reports Unavailable on an
+            // older macOS, and it surfaces its own clear error otherwise).
+            Err(NativeCaptureError::PermissionDenied(_))
+            | Err(NativeCaptureError::Unavailable(_))
+            | Err(NativeCaptureError::Other(_)) => {}
+        }
+    }
+
+    let png = capture_screen_png_live()?;
+    Ok(ScreenCaptureContext {
+        png,
+        shareable_content_json: None,
+        ax_tree_json: None,
+    })
 }
 
 /// Live capture via the system `screencapture` binary: `-x` (no sound, no UI

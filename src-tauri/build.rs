@@ -2,6 +2,9 @@ fn main() {
     #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
     build_apple_intelligence_bridge();
 
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    build_native_screen_capture_bridge();
+
     generate_tray_translations();
 
     // Linux ships transcribe-cpp as a shared libtranscribe + loadable ggml
@@ -549,6 +552,168 @@ fn build_apple_intelligence_bridge() {
         // Use weak linking so the app can launch on systems without FoundationModels
         println!("cargo:rustc-link-arg=-weak_framework");
         println!("cargo:rustc-link-arg=FoundationModels");
+    }
+
+    println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/swift");
+}
+
+/// Compiles the ScreenCaptureKit + Accessibility bridge (T-059), mirroring
+/// `build_apple_intelligence_bridge` above exactly: real Swift file when the
+/// SDK has what's needed, `native_screen_capture_stub.swift` otherwise —
+/// same stub/real split, same reason (`cargo check`/`tauri dev` must work
+/// without a full Xcode install, and `HANDY_FORCE_AI_STUB=1` — the one flag
+/// this repo's `cargo check` recipe already sets — forces the stub here too,
+/// so no second env var is needed to keep that recipe working).
+///
+/// Unlike the AI bridge, this one does not need `FoundationModelsMacros`
+/// (no `@Generable` macro use), so a Command-Line-Tools-only `swiftc` can
+/// build the real path — `ScreenCaptureKit.framework` existing in the SDK is
+/// suffient here, no separate CLT-only detection.
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+fn build_native_screen_capture_bridge() {
+    use std::env;
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+
+    const REAL_SWIFT_FILE: &str = "swift/native_screen_capture.swift";
+    const STUB_SWIFT_FILE: &str = "swift/native_screen_capture_stub.swift";
+    const BRIDGE_HEADER: &str = "swift/native_screen_capture_bridge.h";
+
+    println!("cargo:rerun-if-changed={REAL_SWIFT_FILE}");
+    println!("cargo:rerun-if-changed={STUB_SWIFT_FILE}");
+    println!("cargo:rerun-if-changed={BRIDGE_HEADER}");
+
+    let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR not set"));
+    let object_path = out_dir.join("native_screen_capture.o");
+    let static_lib_path = out_dir.join("libnative_screen_capture.a");
+
+    let sdk_path = env::var("SDKROOT").unwrap_or_else(|_| {
+        String::from_utf8(
+            Command::new("xcrun")
+                .args(["--sdk", "macosx", "--show-sdk-path"])
+                .output()
+                .expect("Failed to locate macOS SDK")
+                .stdout,
+        )
+        .expect("SDK path is not valid UTF-8")
+        .trim()
+        .to_string()
+    });
+
+    // Same escape hatch as the AI bridge, deliberately reusing the SAME env
+    // var: this repo's documented `cargo check` recipe already sets
+    // HANDY_FORCE_AI_STUB=1, and this bridge should not need a second,
+    // undocumented flag to keep that recipe working.
+    let force_stub = env::var("HANDY_FORCE_AI_STUB").as_deref() == Ok("1");
+
+    let framework_path =
+        Path::new(&sdk_path).join("System/Library/Frameworks/ScreenCaptureKit.framework");
+    let has_screen_capture_kit = framework_path.exists() && !force_stub;
+
+    let source_file = if has_screen_capture_kit {
+        println!("cargo:warning=Building with native ScreenCaptureKit capture support.");
+        REAL_SWIFT_FILE
+    } else {
+        if framework_path.exists() {
+            println!("cargo:warning=Building native screen capture with stubs (forced).");
+        } else {
+            println!("cargo:warning=ScreenCaptureKit SDK not found. Building native screen capture with stubs.");
+        }
+        STUB_SWIFT_FILE
+    };
+
+    if !Path::new(source_file).exists() {
+        panic!("Source file {} is missing!", source_file);
+    }
+
+    let swiftc_path = env::var("SWIFTC").unwrap_or_else(|_| {
+        String::from_utf8(
+            Command::new("xcrun")
+                .args(["--find", "swiftc"])
+                .output()
+                .expect("Failed to locate swiftc")
+                .stdout,
+        )
+        .expect("swiftc path is not valid UTF-8")
+        .trim()
+        .to_string()
+    });
+
+    let toolchain_swift_lib = Path::new(&swiftc_path)
+        .parent()
+        .and_then(|p| p.parent())
+        .map(|root| root.join("lib/swift/macosx"))
+        .expect("Unable to determine Swift toolchain lib directory");
+    let sdk_swift_lib = Path::new(&sdk_path).join("usr/lib/swift");
+
+    // Deployment target 11.0 for the same reason as the AI bridge: the
+    // `@available(macOS 14.0, *)` guards inside native_screen_capture.swift
+    // handle the actual runtime gate, and ScreenCaptureKit is weak-linked
+    // below so the binary still loads (with native_screen_capture_available()
+    // reporting 0) on an OS older than ScreenCaptureKit itself (12.3) or
+    // older than captureImage (14.0).
+    let status = Command::new(&swiftc_path)
+        .args([
+            "-parse-as-library",
+            "-target",
+            "arm64-apple-macosx11.0",
+            "-sdk",
+            &sdk_path,
+            "-O",
+            "-import-objc-header",
+            BRIDGE_HEADER,
+            "-c",
+            source_file,
+            "-o",
+            object_path
+                .to_str()
+                .expect("Failed to convert object path to string"),
+        ])
+        .status()
+        .expect("Failed to invoke swiftc for native screen capture bridge");
+
+    if !status.success() {
+        panic!("swiftc failed to compile {source_file}");
+    }
+
+    let status = Command::new("libtool")
+        .args([
+            "-static",
+            "-o",
+            static_lib_path
+                .to_str()
+                .expect("Failed to convert static lib path to string"),
+            object_path
+                .to_str()
+                .expect("Failed to convert object path to string"),
+        ])
+        .status()
+        .expect("Failed to create static library for native screen capture bridge");
+
+    if !status.success() {
+        panic!("libtool failed for native screen capture bridge");
+    }
+
+    println!("cargo:rustc-link-search=native={}", out_dir.display());
+    println!("cargo:rustc-link-lib=static=native_screen_capture");
+    println!(
+        "cargo:rustc-link-search=native={}",
+        toolchain_swift_lib.display()
+    );
+    println!("cargo:rustc-link-search=native={}", sdk_swift_lib.display());
+    println!("cargo:rustc-link-lib=framework=Foundation");
+    println!("cargo:rustc-link-lib=framework=AppKit");
+    println!("cargo:rustc-link-lib=framework=ApplicationServices");
+    println!("cargo:rustc-link-lib=framework=CoreGraphics");
+    println!("cargo:rustc-link-lib=framework=ImageIO");
+
+    if has_screen_capture_kit {
+        // Weak-link: deployment target (11.0) predates ScreenCaptureKit
+        // (12.3) and captureImage (14.0) — the framework must load lazily so
+        // the binary still runs (with native_screen_capture_available()
+        // returning 0) on an older system rather than failing to launch.
+        println!("cargo:rustc-link-arg=-weak_framework");
+        println!("cargo:rustc-link-arg=ScreenCaptureKit");
     }
 
     println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/swift");
