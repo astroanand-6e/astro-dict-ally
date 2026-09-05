@@ -239,12 +239,26 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     // explicitly opted in via settings — see `docs/CUA-WIRING.md` for why
     // that deliberateness matters here (this binary can prompt for
     // Accessibility/Screen Recording).
+    // NOTE: unlike the Clicky block above, this cannot be a bare
+    // `std::thread::spawn` any more. `cua_driver.rs` now spawns via
+    // `tokio::process::Command` (see `cua_agent/mcp_client.rs`'s need for
+    // async-capable stdio pipes), and `tokio::process::Command::spawn()`
+    // requires a Tokio runtime context (`Handle::current()`) on the calling
+    // thread — a bare OS thread has none and would panic. Route through
+    // `tauri::async_runtime` (which does carry that context into its
+    // blocking-pool threads) instead; `ensure_running` itself is unchanged
+    // and still blocks synchronously (the 300ms startup-health sleep), so
+    // this still must not run on the async reactor thread proper.
     {
         let settings = settings::get_settings(app_handle);
         if settings.cua_driver_enabled {
             let cua_driver_client = cua_driver_client.clone();
-            std::thread::spawn(move || {
-                if let Err(e) = cua_driver_client.ensure_running(&settings.cua_driver_binary_path) {
+            tauri::async_runtime::spawn(async move {
+                let result = tauri::async_runtime::spawn_blocking(move || {
+                    cua_driver_client.ensure_running(&settings.cua_driver_binary_path)
+                })
+                .await;
+                if let Err(e) = result.unwrap_or_else(|e| Err(anyhow::anyhow!("{}", e))) {
                     log::warn!("cua-driver did not start at launch: {}", e);
                 }
             });

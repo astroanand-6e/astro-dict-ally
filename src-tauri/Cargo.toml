@@ -57,7 +57,16 @@ rubato = "0.16.2"
 hound = "3.5.1"
 log = "0.4.25"
 env_filter = "0.1.0"
-tokio = "1.43.0"
+# `process`/`io-util`/`rt`/`sync`/`time` are needed directly by `cua_agent`
+# (tokio::process for cua-driver's child pipes, tokio::io for the MCP
+# reader/writer tasks); declared explicitly rather than relying on feature
+# unification with whatever tauri/reqwest happen to enable transitively.
+tokio = { version = "1.43.0", features = ["process", "io-util", "rt", "sync", "time", "macros"] }
+# Both already present transitively (pulled in by e.g. `zbus`) at these exact
+# versions per `docs/MCP-SURFACE.md` §4 — declaring them directly should
+# resolve to the existing lockfile entries with no new version conflicts.
+async-trait = "0.1.89"
+tokio-util = { version = "0.7.18", features = ["rt"] }
 vad-rs = { git = "https://github.com/cjpais/vad-rs", default-features = false }
 enigo = "0.6.1"
 rodio = { git = "https://github.com/cjpais/rodio.git" }
@@ -67,7 +76,9 @@ rustfft = "6.4.0"
 strsim = "0.11.0"
 natural = "0.5.0"
 regex = "1"
-chrono = "0.4"
+# `serde` feature added for `cua_agent::transcript`'s `TranscriptEvent` JSONL
+# log, which serializes `DateTime<Utc>` timestamps directly.
+chrono = { version = "0.4", features = ["serde"] }
 rusqlite = { version = "0.37", features = ["bundled"] }
 tar = "0.4.44"
 flate2 = "1.0"

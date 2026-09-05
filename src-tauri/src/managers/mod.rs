@@ -1,6 +1,7 @@
 pub mod agent_store;
 pub mod audio;
 pub mod clicky_client;
+pub mod cua_agent;
 pub mod cua_driver;
 pub mod gguf_meta;
 pub mod history;
