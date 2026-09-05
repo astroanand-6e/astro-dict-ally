@@ -1579,6 +1579,158 @@ pub async fn cua_driver_start(app: AppHandle) -> Result<(), String> {
 }
 
 // ============================================================================
+// CUA agent loop (T-065) — settings + run control
+// ============================================================================
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_cua_agent_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.cua_agent_enabled = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_vlm_http_base_url_setting(app: AppHandle, base_url: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.vlm_http_base_url = base_url;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_vlm_http_autostart_command_setting(
+    app: AppHandle,
+    command: String,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.vlm_http_autostart_command = command;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_vlm_http_autostart_cwd_setting(app: AppHandle, cwd: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.vlm_http_autostart_cwd = cwd;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// Starts a new cua-agent run against `goal`, returning its `run_id`
+/// immediately — the run's eventual outcome arrives via the
+/// `cua-agent-run-finished` event, not this call's return value (see
+/// `managers::cua_agent::manager`'s doc comment). Refuses outright (without
+/// touching `cua-driver`/the VLM server at all) unless `cua_agent_enabled`
+/// is on — this is the one path that can start a run that clicks around the
+/// user's real screen, so it must stay gated the same deliberate way
+/// `cua_driver_enabled` gates `cua_driver_start`.
+#[tauri::command]
+#[specta::specta]
+pub async fn cua_agent_start(app: AppHandle, goal: String) -> Result<String, String> {
+    let settings = settings::get_settings(&app);
+    if !settings.cua_agent_enabled {
+        return Err(
+            "The CUA agent loop is disabled. Enable it in Settings → Computer Use first."
+                .to_string(),
+        );
+    }
+
+    let cua_driver = app
+        .state::<std::sync::Arc<crate::managers::cua_driver::CuaDriverClient>>()
+        .inner()
+        .clone();
+    let vlm = app
+        .state::<std::sync::Arc<crate::managers::vlm_client::HttpVlmClient>>()
+        .inner()
+        .clone();
+    let manager = app
+        .state::<std::sync::Arc<crate::managers::cua_agent::CuaAgentManager>>()
+        .inner()
+        .clone();
+
+    // `cua-driver` and the VLM server must both actually be running before
+    // a run can do anything — neither autostarts on app launch unless the
+    // user opted in (see `lib.rs`'s two autostart blocks), so a run started
+    // right after flipping `cua_agent_enabled` on (before restarting Astro)
+    // still needs both ensured here. Both `ensure_running` calls block, so
+    // both go through `spawn_blocking` — the same reasoning `cua_driver_start`
+    // above and the autostart blocks in `lib.rs` already document.
+    let binary_path = settings.cua_driver_binary_path.clone();
+    let cua_driver_for_ensure = cua_driver.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        cua_driver_for_ensure.ensure_running(&binary_path)
+    })
+    .await
+    .expect("cua_driver ensure_running panicked")
+    .map_err(|e| e.to_string())?;
+
+    let vlm_command = settings.vlm_http_autostart_command.clone();
+    let vlm_cwd = settings.vlm_http_autostart_cwd.clone();
+    let vlm_for_ensure = vlm.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        vlm_for_ensure.ensure_running(&vlm_command, &vlm_cwd)
+    })
+    .await
+    .expect("vlm ensure_running panicked")
+    .map_err(|e| e.to_string())?;
+
+    manager
+        .start_run(&cua_driver, &vlm, goal)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// Signals the active run's cancellation token. See
+/// `CuaAgentManager::abort_active_run` for what this does and does not stop.
+#[tauri::command]
+#[specta::specta]
+pub fn cua_agent_abort(app: AppHandle) -> Result<(), String> {
+    let manager = app
+        .state::<std::sync::Arc<crate::managers::cua_agent::CuaAgentManager>>()
+        .inner()
+        .clone();
+    manager.abort_active_run().map_err(|e| e.to_string())
+}
+
+/// Passive read of whether a run is active — never starts or touches
+/// anything, mirroring `cua_driver_status`.
+#[tauri::command]
+#[specta::specta]
+pub fn cua_agent_status(app: AppHandle) -> crate::managers::cua_agent::CuaAgentRunStatus {
+    let manager = app
+        .state::<std::sync::Arc<crate::managers::cua_agent::CuaAgentManager>>()
+        .inner()
+        .clone();
+    manager.status()
+}
+
+/// The "command in" half of the confirmation-gate round trip
+/// (`docs/AGENT-LOOP.md` §4): resolves a pending `CuaAgentConfirmationRequired`
+/// event for `call_id` within `run_id`. A mismatched `run_id`/unknown
+/// `call_id` is a silent no-op — see `CuaAgentManager::resolve_confirmation`'s
+/// doc comment for why that is deliberate, not an error worth surfacing.
+#[tauri::command]
+#[specta::specta]
+pub fn cua_agent_resolve_confirmation(
+    app: AppHandle,
+    run_id: String,
+    call_id: String,
+    approved: bool,
+) -> Result<(), String> {
+    let manager = app
+        .state::<std::sync::Arc<crate::managers::cua_agent::CuaAgentManager>>()
+        .inner()
+        .clone();
+    manager.resolve_confirmation(&run_id, &call_id, approved);
+    Ok(())
+}
+
+// ============================================================================
 // Agent Session Audit Trail Commands
 // ============================================================================
 

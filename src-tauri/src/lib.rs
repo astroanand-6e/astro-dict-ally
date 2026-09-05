@@ -198,6 +198,27 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         app_handle.clone(),
     ));
 
+    // The VLM HTTP server (`server/vlm/serve_http.py`) is the sibling of
+    // `HttpAsrClient`, for screen context instead of speech — see
+    // `managers::vlm_client`'s module doc comment for the wire contract.
+    // Seeded from settings at startup, same as `clicky_client`/`cua_driver_client`
+    // above; changing `vlm_http_base_url` afterwards takes effect on the next
+    // Astro launch.
+    let vlm_client = Arc::new(managers::vlm_client::HttpVlmClient::new(
+        settings::get_settings(app_handle).vlm_http_base_url,
+    ));
+
+    // The MCP client + turn-loop layer (`managers::cua_agent`) that drives
+    // `cua-driver` and the VLM server together — see
+    // `managers::cua_agent::manager`'s module doc comment. App-scoped like
+    // the two clients above; gated on `cua_agent_enabled` at the Tauri
+    // command layer (`shortcut::cua_agent_start`), not here — constructing
+    // the manager itself does nothing (spawns nothing, opens nothing) until
+    // a run is actually requested.
+    let cua_agent_manager = Arc::new(managers::cua_agent::CuaAgentManager::new(
+        app_handle.clone(),
+    ));
+
     // Initialize the transcribe-cpp native backend (logging + backend module
     // registration) once, before any whisper model is loaded.
     managers::transcription::init_transcribe_backend();
@@ -213,6 +234,8 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(agent_store.clone());
     app_handle.manage(clicky_client.clone());
     app_handle.manage(cua_driver_client.clone());
+    app_handle.manage(vlm_client.clone());
+    app_handle.manage(cua_agent_manager.clone());
     app_handle.manage(tray::CurrentTrayIconState::new());
 
     // If the user has opted into the Clicky agent integration, adopt-or-spawn
@@ -262,6 +285,39 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                 .await;
                 if let Err(e) = result.unwrap_or_else(|e| Err(anyhow::anyhow!("{}", e))) {
                     log::warn!("cua-driver did not start at launch: {}", e);
+                }
+            });
+        }
+    }
+
+    // Same shape again, for the VLM server, gated on `cua_agent_enabled`
+    // (not `cua_driver_enabled` — the two are independent knobs: a user
+    // could run `cua-driver` standalone via Clicky without ever enabling
+    // Astro's own agent loop). Off by default for the same reason
+    // `cua_driver_enabled` is: this stack drives real clicks on the user's
+    // screen, so autostarting a model server that feeds it must stay an
+    // explicit opt-in, never a side effect of upgrading Astro.
+    // `HttpVlmClient::ensure_running` is a plain blocking call (uses
+    // `reqwest::blocking` internally via its own `run_off_tokio` helper), so
+    // this needs the same `spawn_blocking` treatment as `HttpAsrClient`'s
+    // autostart elsewhere in this file — no async-runtime-context concern
+    // here since `HttpVlmClient` spawns via `std::process::Command`, not
+    // `tokio::process`, but running a blocking call on the async reactor
+    // thread would still stall it.
+    {
+        let settings = settings::get_settings(app_handle);
+        if settings.cua_agent_enabled {
+            let vlm_client = vlm_client.clone();
+            tauri::async_runtime::spawn(async move {
+                let result = tauri::async_runtime::spawn_blocking(move || {
+                    vlm_client.ensure_running(
+                        &settings.vlm_http_autostart_command,
+                        &settings.vlm_http_autostart_cwd,
+                    )
+                })
+                .await;
+                if let Err(e) = result.unwrap_or_else(|e| Err(anyhow::anyhow!("{}", e))) {
+                    log::warn!("VLM server did not start at launch: {}", e);
                 }
             });
         }
@@ -781,6 +837,14 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_cua_driver_binary_path_setting,
             shortcut::cua_driver_status,
             shortcut::cua_driver_start,
+            shortcut::change_cua_agent_enabled_setting,
+            shortcut::change_vlm_http_base_url_setting,
+            shortcut::change_vlm_http_autostart_command_setting,
+            shortcut::change_vlm_http_autostart_cwd_setting,
+            shortcut::cua_agent_start,
+            shortcut::cua_agent_abort,
+            shortcut::cua_agent_status,
+            shortcut::cua_agent_resolve_confirmation,
             shortcut::agent_sessions_list,
             shortcut::agent_session_get,
             shortcut::agent_session_cancel,
@@ -848,6 +912,8 @@ pub fn run(cli_args: CliArgs) {
             managers::transcription::StreamTextEvent,
             managers::transcription::StreamPhaseEvent,
             managers::agent_store::AgentSessionStatusEvent,
+            managers::cua_agent::CuaAgentConfirmationRequired,
+            managers::cua_agent::CuaAgentRunFinished,
         ]);
 
     #[cfg(debug_assertions)] // <- Only export on non-release builds

@@ -65,7 +65,9 @@ use crate::managers::screen_capture::{self, ScreenCaptureContext};
 use crate::managers::vlm_client::{DescribeResponse, HttpVlmClient};
 
 use super::element_resolution::{self, AXElement, Outcome, ResolutionQuery};
-use super::engine::{AgentMessage, EngineError, EngineTurn, InferenceEngine, ToolCallRequest, ToolSchema};
+use super::engine::{
+    AgentMessage, EngineError, EngineTurn, InferenceEngine, ToolCallRequest, ToolSchema,
+};
 use super::tool_call_parser::{self, ParsedArgValue, ParsedToolCall};
 
 /// How many times a single `generate()` call will re-prompt the VLM after
@@ -145,14 +147,17 @@ fn extract_parsed_response(response: &DescribeResponse) -> Option<ParsedResponse
 /// missing — a bbox with no recoverable label can't be resolved against the
 /// AX tree by name, and per this crate's own rule (`policy.rs`), a raw pixel
 /// point is never itself a valid click argument.
-fn implicit_click_from_bbox_response(response: &DescribeResponse) -> Option<(ParsedToolCall, (f64, f64))> {
+fn implicit_click_from_bbox_response(
+    response: &DescribeResponse,
+) -> Option<(ParsedToolCall, (f64, f64))> {
     let tool_call = response.tool_call.as_ref()?;
     let center = tool_call.get("center_px")?.as_array()?;
     let (x, y) = match center.as_slice() {
         [x, y] => (x.as_f64()?, y.as_f64()?),
         _ => return None,
     };
-    let label = extract_label_field(&response.raw).or_else(|| extract_label_field(&response.text))?;
+    let label =
+        extract_label_field(&response.raw).or_else(|| extract_label_field(&response.text))?;
 
     let mut arguments = std::collections::HashMap::new();
     arguments.insert("element_id".to_string(), ParsedArgValue::Str(label));
@@ -213,7 +218,8 @@ impl InferenceEngine for LfmHttpEngine {
             return Ok(classify_plain_text(&response.raw));
         };
 
-        let window = FrontmostWindow::from_shareable_content(context.shareable_content_json.as_deref());
+        let window =
+            FrontmostWindow::from_shareable_content(context.shareable_content_json.as_deref());
         let elements = match &context.ax_tree_json {
             Some(json) => {
                 let tree: Value = serde_json::from_str(json).map_err(|e| {
@@ -227,7 +233,13 @@ impl InferenceEngine for LfmHttpEngine {
         let mut tool_calls = Vec::with_capacity(parsed.calls.len());
         for (index, call) in parsed.calls.into_iter().enumerate() {
             let call_id = format!("{step}-{index}");
-            let resolved = resolve_call(&call, &elements, &window, call_id.clone(), parsed.hint_point);
+            let resolved = resolve_call(
+                &call,
+                &elements,
+                &window,
+                call_id.clone(),
+                parsed.hint_point,
+            );
             match resolved {
                 Ok(request) => tool_calls.push(request),
                 Err(ResolveOutcome::Ambiguous(candidates_summary)) => {
@@ -273,7 +285,8 @@ impl LfmHttpEngine {
             let Some(parsed) = extract_parsed_response(&response) else {
                 return Ok(classify_plain_text(&response.raw));
             };
-            let window = FrontmostWindow::from_shareable_content(context.shareable_content_json.as_deref());
+            let window =
+                FrontmostWindow::from_shareable_content(context.shareable_content_json.as_deref());
             let elements = match &context.ax_tree_json {
                 Some(json) => {
                     let tree: Value = serde_json::from_str(json).map_err(|e| {
@@ -294,7 +307,9 @@ impl LfmHttpEngine {
                         still_ambiguous = Some(next_summary);
                         break;
                     }
-                    Err(ResolveOutcome::Failed(detail)) => return Err(EngineError::Malformed(detail)),
+                    Err(ResolveOutcome::Failed(detail)) => {
+                        return Err(EngineError::Malformed(detail))
+                    }
                 }
             }
             match still_ambiguous {
@@ -341,7 +356,10 @@ fn resolve_call(
             match result.outcome {
                 Outcome::Match => {
                     let best = result.best.expect("Match outcome always carries `best`");
-                    arguments.insert("element_index".to_string(), serde_json::json!(best.element.element_index));
+                    arguments.insert(
+                        "element_index".to_string(),
+                        serde_json::json!(best.element.element_index),
+                    );
                     if let Some(pid) = window.pid {
                         arguments.insert("pid".to_string(), serde_json::json!(pid));
                     }
@@ -481,7 +499,10 @@ fn build_prompt(messages: &[AgentMessage], tools: &[ToolSchema]) -> String {
                     out.push_str(&format!("Assistant: {text}\n"));
                 }
                 for call in tool_calls {
-                    out.push_str(&format!("Assistant called: {}({})\n", call.name, call.arguments));
+                    out.push_str(&format!(
+                        "Assistant called: {}({})\n",
+                        call.name, call.arguments
+                    ));
                 }
             }
             AgentMessage::Tool { result, .. } => match result {
@@ -596,7 +617,8 @@ mod tests {
             })),
             raw: r#"[{"bbox_2d": [55, 65, 227, 164], "label": "Save"}]"#.to_string(),
         };
-        let (call, hint) = implicit_click_from_bbox_response(&response).expect("should synthesize a call");
+        let (call, hint) =
+            implicit_click_from_bbox_response(&response).expect("should synthesize a call");
         assert_eq!(call.name, "click");
         assert_eq!(
             call.arguments.get("element_id"),
@@ -656,9 +678,12 @@ mod tests {
     fn resolve_call_leaves_integer_arguments_untouched() {
         let call = ParsedToolCall {
             name: "scroll".to_string(),
-            arguments: [("amount".to_string(), tool_call_parser::ParsedArgValue::Int(3))]
-                .into_iter()
-                .collect(),
+            arguments: [(
+                "amount".to_string(),
+                tool_call_parser::ParsedArgValue::Int(3),
+            )]
+            .into_iter()
+            .collect(),
         };
         let window = FrontmostWindow {
             pid: None,
@@ -696,7 +721,11 @@ mod tests {
         assert_eq!(request.arguments["element_index"], serde_json::json!(1));
         assert_eq!(request.arguments["pid"], serde_json::json!(1));
         assert_eq!(request.arguments["window_id"], serde_json::json!(2));
-        assert!(!request.arguments.as_object().unwrap().contains_key("element_id"));
+        assert!(!request
+            .arguments
+            .as_object()
+            .unwrap()
+            .contains_key("element_id"));
     }
 
     #[test]
