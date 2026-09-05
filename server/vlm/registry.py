@@ -13,6 +13,7 @@ from .base import VLMAdapter
 
 BACKENDS = {
     "lfm2.5-vl-3b": (".lfm_backend", "Lfm25VL3BAdapter"),
+    "gemma-4-12b-unified": (".gemma_backend", "Gemma4_12BUnifiedAdapter"),
 }
 
 

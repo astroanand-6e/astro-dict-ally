@@ -8,6 +8,22 @@ contrast, and huge relative to real 16px menu-bar targets, and — the risk
 this script exists to quantify — they are drawn at 1x, so they cannot expose
 a Retina backing-scale bug at all.
 
+T-069 update: this harness now takes `--backend` (any name in
+`server/vlm/registry.py`'s `BACKENDS`, default `lfm2.5-vl-3b` to keep old
+invocations working) so the SAME 8 fixtures / 34 targets can be scored
+against a second model apples-to-apples — first user: Gemma 4 12B
+(`gemma-4-12b-unified`), see `docs/GEMMA-VLM-EVAL.md`. The bbox convention
+is passed in as `--bbox-convention` rather than hardcoded a second time:
+empirical probing for T-069 (see that doc) found Gemma 4 12B, when
+explicitly told the output order and normalization in-prompt, returns the
+SAME `[xmin, ymin, xmax, ymax]` normalized-to-[0,1000]-over-physical-pixels
+convention LFM used — so `normalized_1000_xyxy` (the only convention
+implemented so far) is correct for both backends currently registered. A
+future backend that turns out to use a different convention (e.g. Gemma's
+own OWN default un-prompted shape is `{"box_2d": [ymin, xmin, ymax, xmax]}`,
+observed during probing but NOT what we prompt for here) would add a second
+branch in `_bbox_to_physical_px`, not a silent reinterpretation of this one.
+
 This script is fixture-driven, not synthetic-generator-driven. It reads a
 directory of real PNG screenshots plus a hand-authored ground-truth manifest
 (`manifest.json`, schema below) and runs the SAME scoring machinery as
@@ -67,9 +83,19 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .coord_space import physical_to_point
-from .lfm_backend import Lfm25VL3BAdapter
+from .registry import make_adapter
 
 Box = Tuple[float, float, float, float]
+
+# name -> nums-in-model-order -> (xmin,ymin,xmax,ymax) physical px. Keyed by
+# `--bbox-convention` so a future backend with a different wire format adds a
+# branch here instead of a second hardcoded assumption elsewhere (see module
+# docstring's T-069 note).
+BBOX_CONVENTIONS = {
+    "normalized_1000_xyxy": lambda nums, w, h: (
+        nums[0] / 1000 * w, nums[1] / 1000 * h, nums[2] / 1000 * w, nums[3] / 1000 * h,
+    ),
+}
 
 
 def _point_in_box(px: float, py: float, box: Box) -> bool:
@@ -90,21 +116,29 @@ def _parse_numbers(text: str) -> List[float]:
     return [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", text)]
 
 
-def _bbox_to_physical_px(nums: List[float], w: int, h: int) -> Optional[Box]:
-    """Model's documented format: [xmin,ymin,xmax,ymax] normalized to
-    [0,1000] over the image it was actually shown — the PNG's physical
-    pixel dimensions, since that's what gets encoded, not point-space."""
+def _bbox_to_physical_px(
+    nums: List[float], w: int, h: int, convention: str = "normalized_1000_xyxy"
+) -> Optional[Box]:
+    """Converts the model's parsed numbers to [xmin,ymin,xmax,ymax] physical
+    pixels, per `convention` (see `BBOX_CONVENTIONS`). Parameterised rather
+    than hardcoded — established for T-069 against Gemma 4 12B by empirical
+    probe, not assumed twice; see this module's docstring and
+    `docs/GEMMA-VLM-EVAL.md`."""
     if len(nums) < 4:
         return None
-    xmin, ymin, xmax, ymax = nums[:4]
-    return (xmin / 1000 * w, ymin / 1000 * h, xmax / 1000 * w, ymax / 1000 * h)
+    return BBOX_CONVENTIONS[convention](nums[:4], w, h)
 
 
 def _score_target(
-    raw: str, target_box_physical: Box, w: int, h: int, backing_scale: float
+    raw: str,
+    target_box_physical: Box,
+    w: int,
+    h: int,
+    backing_scale: float,
+    convention: str = "normalized_1000_xyxy",
 ) -> Dict[str, Any]:
     nums = _parse_numbers(raw)
-    box_px = _bbox_to_physical_px(nums, w, h)
+    box_px = _bbox_to_physical_px(nums, w, h, convention)
     if box_px is None:
         return {"parsed": None, "in_box_physical": False, "error_px_physical": None,
                 "error_px_point": None}
@@ -151,7 +185,11 @@ PROMPT_SHAPES = {
 }
 
 
-def run(fixtures_dir: Path) -> dict:
+def run(
+    fixtures_dir: Path,
+    backend: str = "lfm2.5-vl-3b",
+    bbox_convention: str = "normalized_1000_xyxy",
+) -> dict:
     manifest_path = fixtures_dir / "manifest.json"
     if not manifest_path.exists():
         return {
@@ -162,7 +200,7 @@ def run(fixtures_dir: Path) -> dict:
         }
     manifest = json.loads(manifest_path.read_text())
 
-    adapter = Lfm25VL3BAdapter()
+    adapter = make_adapter(backend)
     adapter.load()
 
     report: Dict[str, Any] = {
@@ -186,10 +224,10 @@ def run(fixtures_dir: Path) -> dict:
                 return r.raw_text if not r.error else f"<ERROR: {r.error}>"
 
             single_raw = ask(_prompt_single(w, h, t["label"]))
-            single_score = _score_target(single_raw, box_physical, w, h, scale)
+            single_score = _score_target(single_raw, box_physical, w, h, scale, bbox_convention)
 
             list_raw = ask(_prompt_list(w, h, targets, t["id"]))
-            list_score = _score_target(list_raw, box_physical, w, h, scale)
+            list_score = _score_target(list_raw, box_physical, w, h, scale, bbox_convention)
 
             fixture_result["targets"].append(
                 {
@@ -229,8 +267,19 @@ def main() -> None:
         default=Path("eval/fixtures/real_screens"),
         help="Directory containing manifest.json + the PNGs it references.",
     )
+    parser.add_argument(
+        "--backend",
+        default="lfm2.5-vl-3b",
+        help="Any name in server/vlm/registry.py's BACKENDS (default: lfm2.5-vl-3b).",
+    )
+    parser.add_argument(
+        "--bbox-convention",
+        default="normalized_1000_xyxy",
+        choices=sorted(BBOX_CONVENTIONS),
+        help="How to decode the model's parsed numbers into a physical-px box.",
+    )
     args = parser.parse_args()
-    result = run(args.fixtures_dir)
+    result = run(args.fixtures_dir, args.backend, args.bbox_convention)
     json.dump(result, sys.stdout, indent=2)
     sys.stdout.write("\n")
 
