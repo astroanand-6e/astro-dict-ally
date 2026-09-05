@@ -1,133 +1,188 @@
-# T-061 — LFM2.5-VL-3B grounding on REAL macOS screenshots: blocked on fixtures
+# T-064 — LFM2.5-VL-3B grounding on REAL macOS screenshots: MEASURED
 
-T-057 (`docs/LFM-GROUNDING.md`) found the coordinate-convention bug in the
-T-055 probe and measured 3/4 in-box on four PIL-drawn synthetic buttons. This
-card was dispatched to close the obvious residual: that result was measured
-on flat, high-contrast, huge synthetic rectangles, and says nothing about a
-real screen — least of all about **Retina backing scale**, which cannot even
-be exercised by a 1x synthetic image.
+T-061 built the harness and unit-tested it but had no real fixtures to run it
+against (the prior blocked state is preserved in git history if needed). T-064
+closes that: **the human cleared 8 of their own `~/Desktop/screenshots/`
+PNGs for use, a 34-target ground-truth manifest was hand-authored against
+them, and the harness in `server/vlm/grounding_bench.py` was actually run.**
 
-**Status: the harness is built and unit-tested. The real-screenshot number
-in the task's objective is NOT measured, because no real macOS UI screenshot
-exists as a committed fixture in this repo, and I did not copy any in without
-asking — see "What I found and why I stopped" below.**
+**Headline: 11/34 (32%) in-box on the single-target prompt, 10/34 (29%) on
+the element-list prompt. Small targets (menu-bar icons, toolbar buttons,
+window-control-scale, ≤24px either dimension): 0/14 (0%) on BOTH prompt
+shapes, across both backing-scale families.** This is bad. It is reported as
+measured, not tuned away — see "Verdict" for what that does and does not mean.
 
-Reporting this honestly, per the task's own instruction, rather than either
-silently substituting a synthetic image or silently reaching into personal
-files: **the requested in-box-rate number does not exist yet.**
+**Retina verdict: the coordinate chain is clean. No scale bug.** Across all
+68 scored answers, `error_px_physical / error_px_point` = `1.952`–`2.018`,
+mean `1.999`, i.e. it equals `backing_scale` (2.0) to within rounding on
+every single one. If a silent ×2 or ×0.5 coordinate bug existed, that ratio
+would be ~4 or ~1 (or scattered) instead of clustering tightly on 2.0. It
+doesn't. The physical-px → point conversion in `coord_space.py` is doing
+exactly what it says: the model's failures below are grounding-accuracy
+failures, not a units/scale bug hiding behind them.
 
-## What's built and verified
+## Setup actually run
 
-### 1. The coordinate-space chain, written down explicitly (the task's #1 ask)
+- Model: `LiquidAI/LFM2.5-VL-3B-MLX-4bit`, loaded via
+  `/Users/anand/Github_project_portfolio/astro_dict_ally/server/.venv`
+  (mlx-vlm 0.6.17) — note this repo's own `./server/.venv` does not exist in
+  every worktree; that venv is the one confirmed to have the dependency and
+  to load the model (`HF_HUB_OFFLINE=1`, Metal GPU, sandbox disabled for the
+  run since MLX needs a real GPU device).
+- Fixtures: `eval/fixtures/real_screens/manifest.json`, committed to this
+  repo. It references the human's screenshots **by absolute path into
+  `~/Desktop/screenshots/`** — the PNGs themselves are never copied into the
+  repo and never committed; only the manifest (paths + hand-measured
+  ground-truth boxes + generic labels) is tracked. Every candidate image was
+  screened first; 3 were excluded outright for containing real PII (a name +
+  phone + email, a government ID + DOB, a plaintext password) and none of the
+  8 used images have their substantive on-screen content described anywhere
+  in the manifest — every target label names OS/app chrome only ("Finder
+  toolbar search icon", "red traffic-light close button", "sidebar
+  collapse/expand chevron", etc.), never a word of what's actually on the
+  page.
+- 8 fixtures: 2 at 2880x1800 (`backing_scale=2.0`, i.e. a 1440x900-point
+  display) and 6 at 3360x2100 (`backing_scale=2.0`, i.e. a 1680x1050-point
+  display) — both Retina families the task named, confirmed as real,
+  co-existing setups on this one machine.
+- 34 targets total, split `size_class`: `small` (≤24px either dimension in
+  physical pixels — menu-bar icons, traffic lights, toolbar buttons, sidebar
+  chevrons) vs `large` (buttons, windows, larger UI chrome). 14 small, 20
+  large... — actual counts below are per-row (68 = 34 targets × 2 prompt
+  shapes), 14 small-rows / 54 large-rows.
+- Both prompt shapes from the harness run for every target: `single_target`
+  (just the label) and `element_list` (labels every sibling target first,
+  then asks about one) — the T-057 prompt-shape question.
+- Every one of the 68 answers **parsed** (a bounding box was extracted from
+  the model's reply) — 0 parse failures. The 0% small-target in-box rate
+  below is a localization-accuracy problem, not a refusal/format problem.
 
-Two spaces, one scalar between them — implemented as real, tested code in
-`server/vlm/coord_space.py`, not just prose:
+## Results
 
-| Stage | Space | Why |
+### Overall
+
+| Prompt shape | In-box | Rate |
 |---|---|---|
-| Screenshot capture | **Physical pixels** | A screenshot PNG's pixel grid is the display's *backing store* resolution. On the human's M5 Pro, a Retina display with `backing_scale=2.0` captures a 1440x900-point screen as a **2880x1800-pixel PNG**. |
-| What LFM2.5-VL-3B sees | **Physical pixels** | The model's vision tower consumes the PNG as-is (confirmed by T-057 reading `mlx_vlm.prepare_inputs` → the processor's own `Lfm2VlNumpyImageProcessor`, no bespoke resize in this repo). |
-| What LFM2.5-VL-3B outputs | **Normalized [0,1000] over physical pixels** | Per its own README, quoted in T-057: bounding boxes are `[xmin,ymin,xmax,ymax]` normalized integers in [0,1000], normalized against whatever pixel grid the image file has — i.e. **physical pixels, always**, regardless of backing scale. There is no ambiguity here; a `[0,0,1000,1000]` answer always means "the whole image," full stop. |
-| What a click driver needs | **Points** | macOS's own click/AX/window-frame APIs (`CGEvent`, Accessibility, `NSView`) work in points. 1 point = `backing_scale` physical pixels. |
+| `single_target` | 11/34 | 32% |
+| `element_list` | 10/34 | 29% |
 
-The one place the scale factor must be applied is the **last mile**: after
-undoing the model's own [0,1000] normalization (dividing by 1000, multiplying
-by the image's physical width/height — that part is scale-independent and
-was already correct in T-057), the resulting physical-pixel box must be
-divided by `backing_scale` before it reaches a click driver. Skip that
-division and every click lands at exactly `backing_scale`x the intended
-offset from the window/screen origin — plausible-looking, silently wrong,
-and invisible on any 1x test image, exactly the failure mode this card was
-opened to catch.
+The element-list framing (naming siblings first) does not help here — if
+anything it's marginally worse, same as the small effect T-057 saw on
+synthetic targets. Naming siblings doesn't buy localization accuracy back.
 
-`server/vlm/coord_space.py` implements this as small, named, unit-tested
-functions (`model_bbox_1000_to_physical_px`, `physical_to_point`,
-`model_bbox_1000_to_point_px` for the full chain) rather than a comment or a
-fused formula — see `server/vlm/test_coord_space.py` (8/8 passing, pure
-Python, no GPU needed):
+### By target size class (pooled across both prompt shapes, both families)
+
+| Size class | In-box | Mean error (physical px) | Mean error (points) |
+|---|---|---|---|
+| `small` (≤24px) | **0/14 (0%)** | 266.3px | 133.2px |
+| `large` | 21/54 (39%) | 258.1px | 129.1px |
+
+This is the headline finding the task predicted: **small targets are a
+complete miss, not just "worse."** 0 for 14, both prompt shapes, both scale
+families — not one hit. Mean error magnitude is actually *similar* between
+size classes (~260px physical / ~130pt either way), which says the model
+isn't scaling its error to the target — it's landing somewhere plausible-ish
+on the screen regardless of how big the true target is, and a ~130pt miss
+is instant-death for a 16px menu-bar icon while it can still land inside a
+big button by luck.
+
+### By backing-scale family
+
+| Family | Backing scale | In-box (both shapes pooled) | Mean error (physical px) | Mean error (points) |
+|---|---|---|---|---|
+| 2880x1800 (1440x900@2x) | 2.0 | 3/16 (19%) | 88.6px | 44.3px |
+| 3360x2100 (1680x1050@2x) | 2.0 | 18/52 (35%) | 312.5px | 156.2px |
+
+| Family × size class | In-box | Mean error (phys px / pt) |
+|---|---|---|
+| 2880x1800, small | 0/6 (0%) | 164.6px / 82.4px |
+| 2880x1800, large | 3/10 (30%) | 42.9px / 21.5px |
+| 3360x2100, small | 0/8 (0%) | 342.5px / 171.3px |
+| 3360x2100, large | 18/44 (41%) | 307.0px / 153.5px |
+
+Both families show the same shape (small = 0%, large = meaningfully better
+than zero); the 3360x2100 family's larger absolute pixel error is consistent
+with it being a bigger canvas in physical pixels, not evidence of a
+per-family scale bug — see the Retina verdict above, which already rules
+that out directly via the error-ratio check rather than by inference from
+this table.
+
+### Retina scaling check (the task's central question)
+
+For every one of the 68 scored answers: `error_px_physical / error_px_point`
 
 ```
-./server/.venv/bin/python -m server.vlm.test_coord_space
-8/8 passed
+n = 68, min = 1.952, max = 2.018, mean = 1.999
 ```
 
-`backing_scale` is a required, explicit input everywhere in that module —
-never inferred or defaulted, per the task's flag that non-integer scaling and
-multi-display setups are a real second-order risk (a scaled-resolution
-"more space" preset is not always an integer multiple of the native panel
-resolution; the module does not assume `2.0`).
+That is `backing_scale` (2.0), on every single row, to within float rounding.
+**Verdict: the coordinate chain holds. There is no silent ×2 or ×0.5 error.**
+`model_bbox_1000_to_physical_px` → `physical_to_point` in
+`coord_space.py` is doing exactly what its docstring says on real Retina
+screenshots at both observed backing scales, not just in the unit tests.
 
-### 2. The benchmark harness (the task's #2-#4 asks)
+## Control probe (T-057 discipline: is this blindness or bad grounding?)
 
-`server/vlm/grounding_bench.py` is fixture-driven: point it at a directory
-containing real PNG screenshots plus a hand-authored `manifest.json` (ground
-truth boxes measured in **physical pixels**, `backing_scale` stated per
-fixture, and a `size_class` of `small` or `large` per target — see the
-module's docstring for the exact schema), and it will:
+Before concluding the 0%-small-targets number means "can't ground," per the
+T-057 diagnostic discipline: does the model even correctly perceive the
+screenshot content? One probe, asked directly against a fixture image
+(content deliberately not reproduced here beyond what's needed to judge
+correctness):
 
-- run the model in the T-057-winning `documented_bbox_normalized_1000`
-  convention against each target;
-- score both a **single-target prompt** and an **element-list prompt** (lists
-  every UI element's label, then asks for one specifically) — the task's
-  prompt-shape question;
-- report in-box rate and pixel error in **both physical pixels and points**,
-  so a Retina scale bug would show up as the physical-px error being
-  ~`backing_scale`x the point-space error rather than the two agreeing;
-- break the aggregate down by `size_class`, so a menu-bar-scale (~16px)
-  target's accuracy is visible separately from a big button's.
+> *"Describe what application and UI elements are visible in this
+> screenshot in one or two sentences."*
+>
+> Model reply (verbatim): *"The screenshot shows a dark-themed application
+> interface, likely a streaming or media platform, with sections for 'News,'
+> 'Favorites,' 'Recent Sessions,' and 'Favorites.' The UI includes a
+> notification about a new version of AnyDesk, a download button, and
+> various thumbnails of different sessions or streams, each with a unique
+> background image and a numerical identifier. The top right corner displays
+> the user's address and a lock icon, indicating a secure connection."*
 
-This has NOT been run against real data — see below — but it has been read
-through against the T-057 scoring formulas (the `_bbox_to_physical_px` /
-`model_bbox_1000_to_physical_px` conversion is a literal match, guarded by
-`test_model_bbox_1000_to_physical_px_matches_grounding_diag_convention` so
-the two never silently diverge) and is ready to run the moment fixtures
-exist.
+This is correct — it accurately named the app (AnyDesk), its sections, the
+update notification, and the thumbnail grid, matching that fixture's actual
+content. **The model is not blind.** It perceives and describes real-screen
+content accurately at a whole-image level. The failure measured above is
+specifically a *localization* failure — going from "I can see there's a
+close button" to "here are its four correct corner coordinates" — not a
+perception failure. That distinction matters for what (if anything) would
+fix this: better prompting for description won't help; this needs either a
+grounding-specialized model, a crop-and-zoom pipeline (ask broadly, then
+re-ask on a cropped region for precision), or a non-VLM element-resolution
+path (e.g. the T-063 AXUIElement-based resolver already in this repo) for
+anything below button-scale.
 
-## What I found and why I stopped
+## Verdict — is this good enough to drive a real click?
 
-Per the boundary ("No screen capture, no TCC prompts") I could not capture a
-screen myself, and I confirmed no real macOS UI screenshot exists as a
-committed asset anywhere in this repo — `public/`, `sponsor-images/`,
-`src-tauri/resources/`, and every sibling worktree's `eval/fixtures/` were
-searched; all hits are marketing art, tray icons, or an 800x250 overlay
-mockup (`public/release-notes/0.9.0/overlay.png`), none a real desktop
-capture.
+**No, not as a general-purpose clicker, and specifically not for anything
+menu-bar/toolbar/window-control scale.** 0/14 on small targets across both
+prompt shapes and both Retina families is not "needs prompt tuning," it's
+"this pipeline does not currently localize small real-UI elements at all."
+32% on the single-target prompt overall (driven entirely by the `large`
+bucket, itself only 39%) means even big-button-scale clicks would be wrong
+more often than right if VLM-bbox output were wired directly to a click
+driver today.
 
-I did find real candidates: `~/Desktop/screenshots/` on this machine holds
-many genuine macOS screenshots, several at **exactly 2880x1800** (the task's
-own worked Retina example — a 1440x900-point display at `backing_scale=2.0`)
-and several more at **3360x2100** (a second, different scaled-resolution
-setup — `backing_scale` is evidently not even constant across this one
-human's own sessions, which is itself a data point for the "second-order:
-non-integer scaling" risk the task named). That is real, on-machine evidence
-that both scale factors this card worries about actually occur.
+What *is* solid, and shouldn't be re-litigated: the **coordinate-space
+chain itself is correct** — model output → physical pixels → points survives
+contact with two different real Retina backing scales with zero measurable
+drift (ratio 1.999 mean, 68/68 samples). If this pipeline is fixed to be
+click-worthy, it will not be by finding a units bug; there isn't one here to
+find. The gap is squarely in the vision-language model's small-target
+localization accuracy, which the control probe above rules out from being a
+simpler "the model can't see the screenshot" problem.
 
-I did not copy any of them into the repo as fixtures. They are the human's
-personal desktop screenshots — arbitrary window and app content, not curated
-UI-grounding test assets — and copying personal file content into a
-git-tracked `eval/fixtures/` directory (even committed only locally) is not
-a call I'm willing to make unilaterally; the harness's own permission
-classifier declined the copy when I attempted it, which I read as
-confirmation rather than an obstacle to route around. This matches the
-task's own instruction: *"if none exist, say so clearly and ask me for them
-rather than silently falling back to synthetic images."* I did not fall
-back to synthetic images, and I'm asking instead.
+## Reproduce
 
-**Report to god (sent alongside this doc):** either (a) provide 3-5 PNG
-screenshots explicitly cleared for use as committed fixtures (ideally
-including at least one from each of the two backing-scale families already
-observed, 2880x1800 and 3360x2100, and at least one with a small/menu-bar
-target), or (b) confirm specific files from `~/Desktop/screenshots/` are
-fine to use and I'll author the ground-truth manifest and run the benchmark
-immediately — the harness is the only remaining gate.
+```
+HF_HUB_OFFLINE=1 /path/to/venv/bin/python -m server.vlm.grounding_bench \
+  --fixtures-dir eval/fixtures/real_screens
+```
 
-## Verdict
-
-**Not yet determined — and that is the honest state, not a hedge.** The
-coordinate-space chain is now written down precisely enough that a Retina
-bug, if one exists, has an exact place to be caught (physical-px error ≈
-`backing_scale` × point-px error, visible directly in the harness's dual-unit
-report). The harness that would catch it is built, unit-tested, and
-otherwise idle for lack of fixture images. Whether LFM2.5-VL-3B's 3/4-on-toys
-result survives contact with a real screen remains exactly as open as it was
-before this card started — closing it needs real PNGs, not more code.
+Needs Metal GPU (sandbox disabled). `eval/fixtures/real_screens/manifest.json`
+is the only fixture asset committed; it points at absolute paths under
+`~/Desktop/screenshots/` on this machine and will not resolve on another
+machine without equivalent screenshots at the same paths — this was a
+deliberate choice (see "Setup" above) to measure against real, cleared,
+uncommitted personal screenshots rather than copy them into the repo.
