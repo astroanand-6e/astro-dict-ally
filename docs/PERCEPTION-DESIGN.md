@@ -116,6 +116,18 @@ scheme; raw x/y coordinates are a fallback that is not even reliably available (
 below); AX element ids are not a separate scheme, they're what `element_index` already
 is.**
 
+> **AMENDMENT (god, 2026-09-05, T-062).** This section originally treated `element_index`
+> as the *only* addressing scheme the model would use. **Measurement contradicts that.**
+> T-055's transcript shows LFM2.5-VL-3B emitting `click(element_id='Submit')` — the
+> button's **visible label** — even though the prompt supplied the internal id
+> `submit_btn`. The model addresses controls the way a human reads them, and it does so
+> unprompted. Label resolution is therefore a **required translation layer, not optional
+> polish**: any tool-call argument that is not an integer or a valid cached
+> `element_index` must be treated as a label and routed through the resolver in
+> `server/element_resolution/` (see `docs/ELEMENT-RESOLUTION.md`) before it reaches
+> `cua-driver`. The rest of this section stands unchanged — `element_index` remains what
+> is actually sent to the driver; the resolver's job is to produce one.
+
 Reasoning:
 
 - `cua-driver`'s `click`/`right_click`/`set_value`/`type_text`/`press_key` all take
