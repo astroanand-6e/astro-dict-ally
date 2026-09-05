@@ -10,15 +10,17 @@
 //! Python side loads LFM2.5-VL-3B and can emit a tool call at all) fronting a
 //! different model, addressed the same way.
 //!
-//! What is intentionally NOT duplicated from `http_asr_client.rs`: process
-//! lifecycle (`ensure_running`/spawn/kill-on-drop) and the model-download
-//! progress plumbing. Both are real work but orthogonal to the wire contract
-//! this task is about, and cloning ~250 lines of spawn/poll/kill machinery
-//! into a second file before the Python server they'd manage even exists
-//! would be speculative. `probe`/`health_check` (is *our* server answering)
-//! and `describe_screen` (the actual request) are what the wire contract in
-//! `docs/SCREEN-CONTEXT.md` needs proven; lifecycle management is a
-//! follow-up once `server/vlm/serve_http.py` is real.
+//! **Update (T-063 item 5):** `server/vlm/serve_http.py` is now real
+//! (T-060, `docs/VLM-SERVER.md`), so the lifecycle gap this module's history
+//! flagged above is filled in below (`ensure_running`/`ensure_running_with_progress`),
+//! mirroring `HttpAsrClient`'s spawn/poll/kill-on-drop pattern as closely as
+//! this server's own behavior allows. One deliberate simplification, disclosed
+//! rather than silently copied: ASR's poller distinguishes "still downloading
+//! a model" from "actually stuck" by grepping tqdm output in the log; the VLM
+//! backend's measured cold load (`docs/VLM-SERVER.md`: 2.67s) is far short of
+//! ASR's ~4.8GB code-switch download, so this port uses one fixed timeout
+//! rather than duplicating that log-scraping special case — if a future VLM
+//! backend needs its own first-run download, that heuristic should come back.
 //!
 //! ## Wire contract (agreed with Jim/T-055 — see `docs/SCREEN-CONTEXT.md`)
 //!
@@ -38,10 +40,17 @@
 
 use anyhow::{anyhow, Result};
 use serde::Deserialize;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::process::{Child, Command, Stdio};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+/// stdout/stderr of the spawned Python/MLX server land here — mirrors
+/// `http_asr_client::ASR_SERVER_LOG_PATH`, a distinct path so the two
+/// servers' logs never clobber each other if both are ever running at once.
+const VLM_SERVER_LOG_PATH: &str = "/tmp/astro_vlm_server.log";
 
 /// Header the VLM server authenticates on. Must match `TOKEN_HEADER` in
 /// `server/vlm/serve_http.py` once it exists. Named distinctly from ASR's
@@ -61,6 +70,10 @@ pub struct HttpVlmClient {
     base_url: String,
     token: String,
     server_config: std::sync::Arc<Mutex<Option<VlmServerConfig>>>,
+    /// Set only when `ensure_running`/`ensure_running_with_progress` actually
+    /// spawned the server itself — mirrors `HttpAsrClient::child` exactly,
+    /// including the "only kill what we started" reasoning in `Drop`.
+    child: Arc<Mutex<Option<Child>>>,
 }
 
 /// `/config`'s body — mirrors `http_asr_client::ServerConfig`.
@@ -124,6 +137,7 @@ impl HttpVlmClient {
             base_url: base_url.into(),
             token: Self::load_or_create_token().unwrap_or_default(),
             server_config: std::sync::Arc::new(Mutex::new(None)),
+            child: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -242,6 +256,111 @@ impl HttpVlmClient {
         }
     }
 
+    /// Adopts an already-running server if it's ours, otherwise spawns
+    /// `spawn_command` (run via `sh -c` in `spawn_cwd`) and polls `/config`
+    /// until it answers. `on_log_tail` is called with the server log's
+    /// latest tail on every ~1s poll — for the settings UI to show progress,
+    /// even though this port has no download-progress special case (see
+    /// module doc comment).
+    pub fn ensure_running_with_progress(
+        &self,
+        spawn_command: &str,
+        spawn_cwd: &str,
+        on_log_tail: impl Fn(&str),
+    ) -> Result<()> {
+        // Same identity-over-liveness reasoning as ASR: adopting a stranger's
+        // server would mean handing it screen captures it never agreed to
+        // authenticate for.
+        match self.probe() {
+            ServerProbe::Ours(_) => return Ok(()),
+            ServerProbe::Foreign(reason) => {
+                return Err(foreign_server_error(&self.base_url, &reason))
+            }
+            ServerProbe::Unreachable(_) => {}
+        }
+        if spawn_command.trim().is_empty() {
+            return self.health_check(); // surfaces the normal "not reachable" error
+        }
+
+        let log = std::fs::File::create(VLM_SERVER_LOG_PATH)
+            .map_err(|e| anyhow!("Failed to create VLM server log file: {}", e))?;
+        let log_err = log
+            .try_clone()
+            .map_err(|e| anyhow!("Failed to clone VLM server log handle: {}", e))?;
+
+        let token_file = Self::token_file_path()
+            .map(|p| p.to_string_lossy().to_string())
+            .unwrap_or_default();
+
+        let resolved_cwd = resolve_spawn_cwd(spawn_cwd)?;
+
+        let mut command = Command::new("sh");
+        command
+            .arg("-c")
+            .arg(spawn_command)
+            .env("VLM_HTTP_TOKEN_FILE", &token_file)
+            .stdin(Stdio::null())
+            .stdout(Stdio::from(log))
+            .stderr(Stdio::from(log_err));
+        if let Some(dir) = resolved_cwd.as_ref() {
+            command.current_dir(dir);
+        }
+
+        let child = command.spawn().map_err(|e| {
+            anyhow!(
+                "Failed to start VLM server ({}). Command: {} (working directory: {})",
+                e,
+                spawn_command,
+                resolved_cwd
+                    .as_ref()
+                    .map(|p| p.display().to_string())
+                    .unwrap_or_else(|| "inherited".to_string())
+            )
+        })?;
+        *self.child.lock().unwrap() = Some(child);
+
+        // No download-progress carve-out (see module doc comment) — a
+        // single fixed cap. 90s of headroom over the measured ~2.7s cold
+        // load for MLX/Metal contention on a loaded machine.
+        let mut elapsed = 0u64;
+        loop {
+            std::thread::sleep(Duration::from_secs(1));
+            elapsed += 1;
+            match self.probe() {
+                ServerProbe::Ours(_) => return Ok(()),
+                ServerProbe::Foreign(reason) => {
+                    return Err(foreign_server_error(&self.base_url, &reason))
+                }
+                ServerProbe::Unreachable(_) => {}
+            }
+            let tail = read_log_tail(4096);
+            on_log_tail(&tail);
+            if elapsed >= 90 {
+                break;
+            }
+        }
+
+        let tail = read_log_tail(4096);
+        let tail = if tail.trim().is_empty() {
+            "(log is empty)".to_string()
+        } else {
+            tail
+        };
+        Err(anyhow!(
+            "VLM server didn't become healthy within {}s of starting it.\n\n\
+             Last output from {}:\n{}",
+            elapsed,
+            VLM_SERVER_LOG_PATH,
+            tail
+        ))
+    }
+
+    /// See [`Self::ensure_running_with_progress`] — this is that, with no
+    /// progress callback.
+    pub fn ensure_running(&self, spawn_command: &str, spawn_cwd: &str) -> Result<()> {
+        self.ensure_running_with_progress(spawn_command, spawn_cwd, |_| {})
+    }
+
     /// Sends a screenshot and a prompt to `/describe`, returning the model's
     /// text/tool-call/raw output. `image_png` is raw PNG bytes — the caller
     /// is expected to have gotten these from
@@ -302,6 +421,89 @@ impl HttpVlmClient {
     }
 }
 
+impl Drop for HttpVlmClient {
+    /// Kills the server process *we* spawned, if any — mirrors
+    /// `HttpAsrClient::drop` exactly, including the `.take()`-guarantees-only-
+    /// the-last-clone-signals reasoning.
+    fn drop(&mut self) {
+        if let Ok(mut guard) = self.child.lock() {
+            if let Some(mut child) = guard.take() {
+                let pid = child.id();
+                if let Err(e) = child.kill() {
+                    log::warn!("Failed to kill VLM server process {}: {}", pid, e);
+                } else {
+                    log::info!("Killed VLM server process {} (model unloaded)", pid);
+                }
+                let _ = child.wait();
+            }
+        }
+    }
+}
+
+/// Best-effort read of the last `max_bytes` of the VLM server log, for
+/// surfacing in errors — mirrors `http_asr_client::read_log_tail`.
+fn read_log_tail(max_bytes: u64) -> String {
+    let Ok(mut file) = std::fs::File::open(VLM_SERVER_LOG_PATH) else {
+        return String::new();
+    };
+    let len = file.metadata().map(|m| m.len()).unwrap_or(0);
+    let skip = len.saturating_sub(max_bytes);
+    if skip > 0 {
+        use std::io::{Seek, SeekFrom};
+        let _ = file.seek(SeekFrom::Start(skip));
+    }
+    let mut buf = String::new();
+    let _ = file.read_to_string(&mut buf);
+    buf
+}
+
+/// Turns the configured working directory into one to hand to `Command`, or
+/// `None` meaning "inherit the app's own" — mirrors
+/// `http_asr_client::resolve_spawn_cwd`, with the marker file changed to
+/// this server's own module path.
+fn resolve_spawn_cwd(configured: &str) -> Result<Option<PathBuf>> {
+    let configured = configured.trim();
+    if !configured.is_empty() {
+        let path = expand_tilde(configured);
+        if !path.is_dir() {
+            return Err(anyhow!(
+                "VLM server working directory does not exist: {}. \
+                 Set it in Settings to your Astro checkout \
+                 (the path `server/setup.sh` prints).",
+                path.display()
+            ));
+        }
+        return Ok(Some(path));
+    }
+
+    let mut dir = std::env::current_dir().ok();
+    for _ in 0..4 {
+        let Some(candidate) = dir else { break };
+        if candidate.join("server/vlm/serve_http.py").is_file() {
+            return Ok(Some(candidate));
+        }
+        dir = candidate.parent().map(|p| p.to_path_buf());
+    }
+    Ok(None)
+}
+
+/// `sh -c` would expand a leading `~` itself, but the path also has to be
+/// stat-able here to give a useful error — mirrors
+/// `http_asr_client::expand_tilde`.
+fn expand_tilde(path: &str) -> PathBuf {
+    let Some(rest) = path.strip_prefix('~') else {
+        return PathBuf::from(path);
+    };
+    let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else {
+        return PathBuf::from(path);
+    };
+    match rest.strip_prefix('/') {
+        Some(tail) => home.join(tail),
+        None if rest.is_empty() => home,
+        None => PathBuf::from(path),
+    }
+}
+
 /// Runs `f` on a fresh, plain OS thread and blocks the caller until it's
 /// done — identical rationale to `http_asr_client::run_off_tokio`:
 /// `reqwest::blocking` cannot be entered from a thread already inside a
@@ -351,5 +553,41 @@ mod tests {
             "VLM and ASR must use separate token files — sharing one would let a \
              process holding one server's token authenticate to the other"
         );
+    }
+
+    /// With no spawn command configured, `ensure_running` against an
+    /// unreachable port must surface the plain "not reachable" instruction,
+    /// not try to spawn nothing — mirrors ASR's own coverage of this path.
+    #[test]
+    fn ensure_running_with_no_spawn_command_surfaces_the_not_reachable_error() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        drop(listener);
+
+        let client = HttpVlmClient::new(format!("http://127.0.0.1:{}", port));
+        let err = client.ensure_running("", "").unwrap_err();
+        assert!(
+            err.to_string().contains("not reachable"),
+            "unexpected message: {}",
+            err
+        );
+    }
+
+    /// The bug this whole path exists to prevent: an empty setting must mean
+    /// "don't chdir", never "chdir to the empty path" — mirrors ASR's own
+    /// `empty_cwd_never_yields_an_empty_path`.
+    #[test]
+    fn resolve_spawn_cwd_never_yields_an_empty_path_for_an_empty_setting() {
+        let resolved = resolve_spawn_cwd("").expect("empty cwd must not be an error");
+        if let Some(path) = resolved {
+            assert!(path.is_dir(), "resolved {} is not a directory", path.display());
+            assert_ne!(path.as_os_str(), "");
+        }
+    }
+
+    #[test]
+    fn resolve_spawn_cwd_rejects_a_configured_path_that_does_not_exist() {
+        let err = resolve_spawn_cwd("/this/path/does/not/exist/at/all").unwrap_err();
+        assert!(err.to_string().contains("does not exist"));
     }
 }

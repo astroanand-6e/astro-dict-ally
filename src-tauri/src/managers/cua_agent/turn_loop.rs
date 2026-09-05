@@ -71,6 +71,20 @@ pub enum StopReason {
     TransportError(String),
 }
 
+/// The confirmation surface `docs/AGENT-LOOP.md` §4 sketches: when
+/// `validate_before_call` returns `DestructiveActionNeedsConfirmation`, the
+/// loop asks this gate instead of auto-rejecting outright. `CuaAgentManager`
+/// is the only real implementation (it emits a Tauri event and awaits a
+/// oneshot reply from a new command) — this trait exists so `turn_loop.rs`
+/// itself stays Tauri-free and unit-testable against an in-process mock, the
+/// same reasoning `McpToolSource` above already documents.
+#[async_trait::async_trait]
+pub trait ConfirmationGate: Send + Sync {
+    /// Returns `true` to approve the pending call, `false` to deny it
+    /// (including on timeout — see the doc's "timeout-deny" note).
+    async fn request_confirmation(&self, call: &ToolCallRequest, summary: &str) -> bool;
+}
+
 /// One run of the loop against a single user goal.
 pub struct TurnLoop {
     mcp: Arc<dyn McpToolSource>,
@@ -78,6 +92,7 @@ pub struct TurnLoop {
     cancel: CancellationToken,
     config: TurnLoopConfig,
     state: LoopObservedState,
+    confirm_gate: Option<Arc<dyn ConfirmationGate>>,
 }
 
 impl TurnLoop {
@@ -93,7 +108,19 @@ impl TurnLoop {
             cancel,
             config,
             state: LoopObservedState::new(),
+            confirm_gate: None,
         }
+    }
+
+    /// Opts into the confirmation round-trip for destructive actions. Without
+    /// this, `DestructiveActionNeedsConfirmation` folds straight back to the
+    /// model as a rejected tool result (the pre-existing, still-tested
+    /// behavior every other test in this module relies on) — exactly as if
+    /// the user always denied. Calling this is what makes denial/approval an
+    /// actual human decision instead of an automatic one.
+    pub fn with_confirmation_gate(mut self, gate: Arc<dyn ConfirmationGate>) -> Self {
+        self.confirm_gate = Some(gate);
+        self
     }
 
     /// Runs to completion or to one of `StopReason`'s terminal conditions.
@@ -160,7 +187,18 @@ impl TurnLoop {
                             return StopReason::UserAborted;
                         }
 
-                        match tool_policy.validate_before_call(&call, &self.state) {
+                        let mut decision = tool_policy.validate_before_call(&call, &self.state);
+                        if let (
+                            Err(RejectionReason::DestructiveActionNeedsConfirmation { summary }),
+                            Some(gate),
+                        ) = (&decision, &self.confirm_gate)
+                        {
+                            if gate.request_confirmation(&call, summary).await {
+                                decision = Ok(());
+                            }
+                        }
+
+                        match decision {
                             Err(reason) => {
                                 consecutive_rejections += 1;
                                 messages.push(AgentMessage::Tool {
@@ -446,6 +484,107 @@ mod tests {
         let stop = turn_loop.run("click the save button".to_string()).await;
         assert!(matches!(stop, StopReason::RepeatedRejection { .. }));
         assert!(mcp.call_log.lock().unwrap().is_empty());
+    }
+
+    /// A gate that always answers the same way, and records how many times
+    /// it was asked — the in-process stand-in `CuaAgentManager`'s real
+    /// event/oneshot-channel gate is exercised against, per the module doc
+    /// comment on `ConfirmationGate`.
+    struct FixedAnswerGate {
+        approve: bool,
+        asked: StdMutex<u32>,
+    }
+
+    #[async_trait::async_trait]
+    impl ConfirmationGate for FixedAnswerGate {
+        async fn request_confirmation(&self, _call: &ToolCallRequest, _summary: &str) -> bool {
+            *self.asked.lock().unwrap() += 1;
+            self.approve
+        }
+    }
+
+    #[tokio::test]
+    async fn a_denied_confirmation_folds_back_as_a_rejected_tool_result() {
+        let mcp = Arc::new(MockMcp::new(
+            vec![tool("get_window_state"), tool("click")],
+            vec![Ok(text_result(
+                r#"{"pid":1,"window_id":1,"elements":[{"index":7,"label":"Close"}]}"#,
+            ))],
+        ));
+        let engine = Arc::new(ScriptedEngine::new(vec![
+            EngineTurn::ToolCalls(vec![tool_call(
+                "get_window_state",
+                json!({"pid": 1, "window_id": 1}),
+            )]),
+            EngineTurn::ToolCalls(vec![tool_call(
+                "click",
+                json!({"pid": 1, "window_id": 1, "element_index": 7}),
+            )]),
+        ]));
+        let gate = Arc::new(FixedAnswerGate {
+            approve: false,
+            asked: StdMutex::new(0),
+        });
+        let turn_loop = TurnLoop::new(
+            mcp.clone(),
+            engine,
+            CancellationToken::new(),
+            TurnLoopConfig {
+                max_steps: 5,
+                max_consecutive_rejections: 100,
+            },
+        )
+        .with_confirmation_gate(gate.clone());
+        let stop = turn_loop.run("close the window".to_string()).await;
+        assert_eq!(*gate.asked.lock().unwrap(), 1);
+        // Denied, so `click` is never actually forwarded to `cua-driver` —
+        // only the earlier `get_window_state` call is in the log. The run
+        // then asks `ScriptedEngine` for a third turn, which was never
+        // scripted (this test only cares about the denial, not what happens
+        // after) — that surfaces as a transport error, not a step-cap.
+        assert_eq!(mcp.call_log.lock().unwrap().len(), 1);
+        assert!(matches!(stop, StopReason::TransportError(_)));
+    }
+
+    #[tokio::test]
+    async fn an_approved_confirmation_lets_the_call_reach_mcp() {
+        let mcp = Arc::new(MockMcp::new(
+            vec![tool("get_window_state"), tool("click")],
+            vec![
+                Ok(text_result(
+                    r#"{"pid":1,"window_id":1,"elements":[{"index":7,"label":"Close"}]}"#,
+                )),
+                Ok(text_result("ok")),
+            ],
+        ));
+        let engine = Arc::new(ScriptedEngine::new(vec![
+            EngineTurn::ToolCalls(vec![tool_call(
+                "get_window_state",
+                json!({"pid": 1, "window_id": 1}),
+            )]),
+            EngineTurn::ToolCalls(vec![tool_call(
+                "click",
+                json!({"pid": 1, "window_id": 1, "element_index": 7}),
+            )]),
+            EngineTurn::FinalAnswer {
+                text: "closed".to_string(),
+            },
+        ]));
+        let gate = Arc::new(FixedAnswerGate {
+            approve: true,
+            asked: StdMutex::new(0),
+        });
+        let turn_loop = TurnLoop::new(
+            mcp.clone(),
+            engine,
+            CancellationToken::new(),
+            TurnLoopConfig::default(),
+        )
+        .with_confirmation_gate(gate.clone());
+        let stop = turn_loop.run("close the window".to_string()).await;
+        assert_eq!(*gate.asked.lock().unwrap(), 1);
+        assert_eq!(mcp.call_log.lock().unwrap().len(), 2);
+        assert_eq!(stop, StopReason::FinalAnswer("closed".to_string()));
     }
 
     #[tokio::test]
