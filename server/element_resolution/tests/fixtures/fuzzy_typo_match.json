@@ -1,0 +1,8 @@
+{
+  "description": "The model's label has a one-letter transposition typo relative to the real AX title. Should still resolve via the fuzzy tier, not fail outright.",
+  "elements": [
+    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "Submit"}
+  ],
+  "query": {"label": "Sbumit"},
+  "expected": {"outcome": "match", "element_index": 1}
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Two 'Open' buttons sit close together and the grounding hint point is roughly equidistant between them (grounding is only 3/4 accurate on synthetic UI per docs/LFM-GROUNDING.md -- it must not be trusted to split a near-tie). Must stay AMBIGUOUS rather than pick the marginally-closer one.",
+  "elements": [
+    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "Open", "frame": [50, 50, 20, 20]},
+    {"element_index": 2, "role": "AXButton", "window_id": "win-A", "ax_title": "Open", "frame": [80, 50, 20, 20]}
+  ],
+  "query": {"label": "Open", "hint_point": [75, 60]},
+  "expected": {"outcome": "ambiguous"}
+}

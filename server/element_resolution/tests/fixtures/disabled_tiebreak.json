@@ -1,0 +1,9 @@
+{
+  "description": "Two 'Delete' buttons in the same window; one is disabled (grayed out). Enabled state breaks the tie.",
+  "elements": [
+    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "Delete", "enabled": false},
+    {"element_index": 2, "role": "AXButton", "window_id": "win-A", "ax_title": "Delete", "enabled": true}
+  ],
+  "query": {"label": "Delete"},
+  "expected": {"outcome": "match", "element_index": 2}
+}

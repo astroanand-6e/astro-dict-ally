@@ -1,0 +1,9 @@
+{
+  "description": "Two 'Open' buttons in the same window (AX text/role/enabled disambiguators exhausted). A grounding pass's point estimate lands clearly inside one candidate's frame and far from the other's -- the weak tiebreaker may decide.",
+  "elements": [
+    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "Open", "frame": [50, 50, 80, 30]},
+    {"element_index": 2, "role": "AXButton", "window_id": "win-A", "ax_title": "Open", "frame": [600, 400, 80, 30]}
+  ],
+  "query": {"label": "Open", "hint_point": [95, 68]},
+  "expected": {"outcome": "match", "element_index": 1}
+}

@@ -1,0 +1,9 @@
+{
+  "description": "The model's label has no reasonable relationship to any on-screen element's text. Must refuse rather than pick the least-bad guess.",
+  "elements": [
+    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "Submit"},
+    {"element_index": 2, "role": "AXButton", "window_id": "win-A", "ax_title": "Cancel"}
+  ],
+  "query": {"label": "Banana"},
+  "expected": {"outcome": "not_found"}
+}
