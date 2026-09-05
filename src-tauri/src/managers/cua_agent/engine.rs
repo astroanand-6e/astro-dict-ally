@@ -60,6 +60,16 @@ pub enum AgentMessage {
         call_id: String,
         result: ToolCallOutcome,
     },
+    /// T-088: a note the loop itself injected — currently only
+    /// `budget.rs::maybe_compact`'s folded-history summary — not something
+    /// the user, model, or a tool actually said or produced. Added rather
+    /// than reusing `User`/`Assistant`/`Tool` for that purpose; see
+    /// `budget.rs`'s module doc comment for why compaction needs this at
+    /// all (this crate has no separate system-role message today, unlike
+    /// the Python sibling harness's `Message("system", ...)`).
+    System {
+        text: String,
+    },
 }
 
 /// What the model produced this turn. `ClarifyingQuestion` is kept distinct

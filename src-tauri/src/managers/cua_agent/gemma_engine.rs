@@ -431,6 +431,7 @@ fn build_prompt(messages: &[AgentMessage], tools: &[ToolSchema]) -> String {
     out.push_str("Conversation so far:\n");
     for message in messages {
         match message {
+            AgentMessage::System { text } => out.push_str(&format!("System: {text}\n")),
             AgentMessage::User { text } => out.push_str(&format!("User: {text}\n")),
             AgentMessage::Assistant { text, tool_calls } => {
                 if let Some(text) = text {

@@ -73,6 +73,13 @@ pub enum TranscriptEvent {
         delay_ms: u64,
         detail: String,
     },
+    /// T-088: `budget::maybe_compact` folded the oldest turns into a summary
+    /// message this step, because the approximate prompt-token count reached
+    /// `compaction_threshold_ratio * context_window` — see `budget.rs`.
+    Compaction {
+        step: u32,
+        kept_messages: usize,
+    },
     RunStopped {
         reason: String,
         ts: DateTime<Utc>,

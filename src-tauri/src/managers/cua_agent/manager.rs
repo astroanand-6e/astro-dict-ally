@@ -217,9 +217,19 @@ impl CuaAgentManager {
             "lfm2.5-vl-3b" => Arc::new(LfmHttpEngine::new(vlm.clone())),
             _ => Arc::new(GemmaHttpEngine::new(vlm.clone())),
         };
+        // T-088: the context window compaction measures against must track
+        // whichever brain actually answers this run — LFM's configured
+        // window is 16x smaller than Gemma's native one (see `budget.rs`'s
+        // module doc comment). `token_budget: None` (unmetered) for now: no
+        // setting exposes a per-run token budget yet, same as the Python
+        // sibling harness's own `HarnessConfig.token_budget` default.
+        let turn_loop_config = TurnLoopConfig {
+            context_window: super::budget::context_window_for(&brain),
+            ..TurnLoopConfig::default()
+        };
         let mcp_source: Arc<dyn McpToolSource> = mcp;
         let gate: Arc<dyn ConfirmationGate> = Arc::new(self.clone());
-        let mut turn_loop = TurnLoop::new(mcp_source, engine, cancel, TurnLoopConfig::default())
+        let mut turn_loop = TurnLoop::new(mcp_source, engine, cancel, turn_loop_config)
             .with_confirmation_gate(gate);
 
         // Best-effort audit trail (`docs/AGENT-LOOP.md` §6, `transcript.rs`):
@@ -321,6 +331,13 @@ fn describe_stop_reason(stop: &StopReason) -> (String, Option<String>) {
         }
         StopReason::UserAborted => ("user_aborted".to_string(), None),
         StopReason::TransportError(detail) => ("transport_error".to_string(), Some(detail.clone())),
+        StopReason::BudgetExceeded {
+            tokens_used,
+            budget,
+        } => (
+            "budget_exceeded".to_string(),
+            Some(format!("{tokens_used} tokens used > {budget} budget")),
+        ),
     }
 }
 

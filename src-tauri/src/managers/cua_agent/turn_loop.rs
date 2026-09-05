@@ -18,6 +18,7 @@ use chrono::Utc;
 use serde_json::Value;
 use tokio_util::sync::CancellationToken;
 
+use super::budget::{self, TokenBudget};
 use super::engine::{
     AgentMessage, EngineTurn, InferenceEngine, ToolCallOutcome, ToolCallRequest, ToolSchema,
 };
@@ -58,6 +59,24 @@ pub struct TurnLoopConfig {
     /// see `retry.rs`. A terminal (`EngineError::Malformed`) error never
     /// consults this at all.
     pub retry: RetryPolicy,
+    /// T-088: total input+output approximate-token budget for the whole
+    /// run — see `budget.rs`. `None` (the default, matching
+    /// `policy.py::TokenBudget`/`HarnessConfig.token_budget`) means
+    /// unmetered: the run only ever stops on the other guardrails.
+    pub token_budget: Option<u64>,
+    /// T-088: the selected engine's configured/native context window in
+    /// approximate tokens, used only to decide when to compact — **not**
+    /// the same knob as `token_budget` above. Whoever constructs this
+    /// config is responsible for deriving it from the selected brain via
+    /// [`budget::context_window_for`] (`manager.rs::start_run` does this);
+    /// this struct just carries whatever the caller already resolved, same
+    /// as `HarnessConfig.context_window_or_default()`'s caller-supplied
+    /// value in the Python sibling.
+    pub context_window: u64,
+    /// T-088: compact once the approximate prompt-token count reaches
+    /// `compaction_threshold_ratio * context_window`. Same default (0.8) as
+    /// `policy.py::maybe_compact`.
+    pub compaction_threshold_ratio: f64,
 }
 
 impl Default for TurnLoopConfig {
@@ -66,6 +85,9 @@ impl Default for TurnLoopConfig {
             max_steps: 20,
             max_consecutive_rejections: 2,
             retry: RetryPolicy::default(),
+            token_budget: None,
+            context_window: budget::DEFAULT_CONTEXT_WINDOW,
+            compaction_threshold_ratio: 0.8,
         }
     }
 }
@@ -75,9 +97,20 @@ pub enum StopReason {
     FinalAnswer(String),
     ClarifyingQuestion(String),
     StepCapReached,
-    RepeatedRejection { last_reason: String },
+    RepeatedRejection {
+        last_reason: String,
+    },
     UserAborted,
     TransportError(String),
+    /// T-088: the run's `token_budget` was exceeded — distinct from
+    /// `StepCapReached`: the loop can stop early even if the step cap
+    /// hasn't been reached yet, mirroring `loop.py`'s `"budget_exceeded"`
+    /// `stop_reason`, a status of its own rather than folded into
+    /// `TransportError` or `StepCapReached`.
+    BudgetExceeded {
+        tokens_used: u64,
+        budget: u64,
+    },
 }
 
 /// The confirmation surface `docs/AGENT-LOOP.md` §4 sketches: when
@@ -214,6 +247,7 @@ impl TurnLoop {
 
         let mut messages = vec![AgentMessage::User { text: goal }];
         let mut consecutive_rejections: u32 = 0;
+        let mut token_budget = TokenBudget::new(self.config.token_budget);
 
         for step in 0..self.config.max_steps {
             if self.cancel.is_cancelled() {
@@ -223,6 +257,37 @@ impl TurnLoop {
                 });
                 return StopReason::UserAborted;
             }
+
+            if token_budget.exceeded() {
+                let stop = StopReason::BudgetExceeded {
+                    tokens_used: token_budget.total(),
+                    // `exceeded()` only ever returns `true` when a budget was
+                    // configured at all — see `budget.rs::TokenBudget`.
+                    budget: self.config.token_budget.unwrap_or_default(),
+                };
+                self.log_stop(&stop);
+                return stop;
+            }
+
+            // T-088: compact before this step's prompt is built, exactly
+            // where `loop.py::HarnessLoop.run` calls `maybe_compact` — so a
+            // step that would have overrun the window gets a folded prompt
+            // instead.
+            if budget::maybe_compact(
+                &mut messages,
+                self.config.context_window,
+                self.config.compaction_threshold_ratio,
+            ) {
+                self.log(TranscriptEvent::Compaction {
+                    step,
+                    kept_messages: messages.len(),
+                });
+            }
+
+            let prompt_tokens: u64 = messages
+                .iter()
+                .map(|m| budget::count_tokens(&budget::message_text(m)))
+                .sum();
 
             let engine = &self.engine;
             let outcome = call_with_retry(
@@ -260,11 +325,13 @@ impl TurnLoop {
 
             match turn {
                 EngineTurn::FinalAnswer { text } => {
+                    token_budget.add(prompt_tokens, budget::count_tokens(&text));
                     let stop = StopReason::FinalAnswer(text);
                     self.log_stop(&stop);
                     return stop;
                 }
                 EngineTurn::ClarifyingQuestion { text } => {
+                    token_budget.add(prompt_tokens, budget::count_tokens(&text));
                     let stop = StopReason::ClarifyingQuestion(text);
                     self.log_stop(&stop);
                     return stop;
@@ -274,10 +341,18 @@ impl TurnLoop {
                         // A model that emits an empty tool-call list without
                         // a final answer or question is treated as done —
                         // there is nothing left for the loop to act on.
+                        token_budget.add(prompt_tokens, 0);
                         let stop = StopReason::FinalAnswer(String::new());
                         self.log_stop(&stop);
                         return stop;
                     }
+
+                    let calls_repr = calls
+                        .iter()
+                        .map(|c| format!("{}({})", c.name, c.arguments))
+                        .collect::<Vec<_>>()
+                        .join(" ");
+                    token_budget.add(prompt_tokens, budget::count_tokens(&calls_repr));
 
                     messages.push(AgentMessage::Assistant {
                         text: None,
@@ -407,6 +482,10 @@ impl TurnLoop {
             // each cancellation check above, not here.
             StopReason::UserAborted => return,
             StopReason::TransportError(detail) => format!("transport_error: {detail}"),
+            StopReason::BudgetExceeded {
+                tokens_used,
+                budget,
+            } => format!("budget_exceeded: {tokens_used} > {budget}"),
         };
         self.log(TranscriptEvent::RunStopped {
             reason,
@@ -696,6 +775,7 @@ mod tests {
                 max_steps: 5,
                 max_consecutive_rejections: 100,
                 retry: RetryPolicy::default(),
+                ..TurnLoopConfig::default()
             },
         )
         .with_confirmation_gate(gate.clone());
@@ -766,6 +846,7 @@ mod tests {
             max_steps: 3,
             max_consecutive_rejections: 100,
             retry: RetryPolicy::default(),
+            ..TurnLoopConfig::default()
         };
         let turn_loop = TurnLoop::new(mcp, engine, CancellationToken::new(), config);
         let stop = turn_loop.run("do something concrete".to_string()).await;
@@ -781,5 +862,77 @@ mod tests {
         let turn_loop = TurnLoop::new(mcp, engine, cancel, TurnLoopConfig::default());
         let stop = turn_loop.run("do something concrete".to_string()).await;
         assert_eq!(stop, StopReason::UserAborted);
+    }
+
+    /// T-088: mirrors `test_token_budget.py::test_budget_exceeded_stops_before_step_cap`
+    /// — a small `token_budget` must stop the run before `max_steps` is hit,
+    /// with a distinct `BudgetExceeded` stop reason (not folded into
+    /// `StepCapReached`).
+    #[tokio::test]
+    async fn budget_exceeded_stops_before_step_cap() {
+        let mcp = Arc::new(MockMcp::new(vec![tool("noop")], vec![]));
+        // A large-argument tool call makes for a large approximate token
+        // count per step, so a tiny budget blows well before 20 steps.
+        let numbers: Vec<i64> = (0..200).collect();
+        let turns: Vec<EngineTurn> = (0..20)
+            .map(|_| EngineTurn::ToolCalls(vec![tool_call("noop", json!({"numbers": numbers}))]))
+            .collect();
+        let engine = Arc::new(ScriptedEngine::new(turns));
+        let config = TurnLoopConfig {
+            max_steps: 20,
+            max_consecutive_rejections: 100,
+            retry: RetryPolicy::default(),
+            token_budget: Some(50),
+            ..TurnLoopConfig::default()
+        };
+        let turn_loop = TurnLoop::new(mcp.clone(), engine, CancellationToken::new(), config);
+        let stop = turn_loop.run("do something".to_string()).await;
+        match stop {
+            StopReason::BudgetExceeded {
+                tokens_used,
+                budget,
+            } => {
+                assert_eq!(budget, 50);
+                assert!(tokens_used > budget);
+            }
+            other => panic!("expected BudgetExceeded, got {other:?}"),
+        }
+        // Must have stopped strictly before exhausting the step cap — not
+        // every one of the 20 scripted turns was consumed.
+        assert!(mcp.call_log.lock().unwrap().len() < 20);
+    }
+
+    /// T-088: mirrors `test_compaction.py::test_compaction_fires_mid_run_and_is_logged`
+    /// — a tiny `context_window` forces `maybe_compact` to fire partway
+    /// through a run, and the firing is recorded to the durable transcript
+    /// exactly as `Retry` already is (T-087).
+    #[tokio::test]
+    async fn compaction_fires_mid_run_and_is_logged() {
+        let mcp = Arc::new(MockMcp::new(vec![tool("noop")], vec![]));
+        let big_args = json!({"blob": "x".repeat(300)});
+        let turns: Vec<EngineTurn> = (0..6)
+            .map(|_| EngineTurn::ToolCalls(vec![tool_call("noop", big_args.clone())]))
+            .collect();
+        let engine = Arc::new(ScriptedEngine::new(turns));
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("run.jsonl");
+        let writer = TranscriptWriter::new(&path).unwrap();
+        let config = TurnLoopConfig {
+            max_steps: 6,
+            max_consecutive_rejections: 100,
+            retry: RetryPolicy::default(),
+            context_window: 80, // tiny, forces compaction as the transcript grows
+            compaction_threshold_ratio: 0.5,
+            ..TurnLoopConfig::default()
+        };
+        let turn_loop =
+            TurnLoop::new(mcp, engine, CancellationToken::new(), config).with_transcript(writer);
+        let _stop = turn_loop.run("do something".to_string()).await;
+
+        let contents = std::fs::read_to_string(&path).unwrap();
+        let saw_compaction = contents
+            .lines()
+            .any(|line| line.contains("\"kind\":\"Compaction\""));
+        assert!(saw_compaction, "expected a compaction event in {contents}");
     }
 }

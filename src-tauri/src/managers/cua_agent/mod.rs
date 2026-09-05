@@ -13,6 +13,7 @@
 //! one, so the full chain from a Tauri command down to a real click is
 //! wired, not proven end to end.
 
+pub mod budget;
 pub mod element_resolution;
 pub mod engine;
 pub mod gemma_engine;
@@ -31,6 +32,8 @@ pub mod turn_loop;
 // `#[allow(unused_imports)]` rather than deleting the re-export: pruning an
 // intentionally-public surface just to silence a warning would make the next
 // wiring task re-discover each name one compiler error at a time.
+#[allow(unused_imports)]
+pub use budget::{context_window_for, TokenBudget, DEFAULT_CONTEXT_WINDOW};
 #[allow(unused_imports)]
 pub use element_resolution::{AXElement, Outcome, ResolutionQuery, ResolutionResult};
 #[allow(unused_imports)]
