@@ -469,6 +469,26 @@ pub struct AppSettings {
     /// well-known install paths — see `CuaDriverClient::resolve_binary_path`.
     #[serde(default = "default_cua_driver_binary_path")]
     pub cua_driver_binary_path: String,
+    /// Whether the CUA agent loop (`managers::cua_agent`, T-063) is enabled
+    /// at all. Off by default — same reasoning as `cua_driver_enabled`: this
+    /// stack drives real clicks on the user's screen and must stay an
+    /// opt-in, never a side effect of upgrading Astro.
+    #[serde(default = "default_cua_agent_enabled")]
+    pub cua_agent_enabled: bool,
+    /// Base URL of the local VLM HTTP server (`server/vlm/serve_http.py`,
+    /// T-060). Only consulted when `cua_agent_enabled` is true.
+    #[serde(default = "default_vlm_http_base_url")]
+    pub vlm_http_base_url: String,
+    /// Shell command that starts the VLM server if it isn't already running.
+    /// Empty string disables autostart, mirroring `http_asr_autostart_command`.
+    #[serde(default = "default_vlm_http_autostart_command")]
+    pub vlm_http_autostart_command: String,
+    /// Working directory `vlm_http_autostart_command` runs in — mirrors
+    /// `http_asr_autostart_cwd`'s empty-means-find-the-checkout-or-inherit
+    /// convention (`HttpVlmClient::resolve_spawn_cwd` walks up looking for
+    /// `server/vlm/serve_http.py`).
+    #[serde(default = "default_vlm_http_autostart_cwd")]
+    pub vlm_http_autostart_cwd: String,
     #[serde(default)]
     pub onboarding_completed: bool,
     #[serde(default = "default_always_on_microphone")]
@@ -657,6 +677,26 @@ fn default_cua_driver_enabled() -> bool {
 
 fn default_cua_driver_binary_path() -> String {
     "".to_string()
+}
+
+fn default_cua_agent_enabled() -> bool {
+    false
+}
+
+/// Port 8767, per `docs/VLM-SERVER.md`'s ratified contract — one above ASR's
+/// 8766, matching the pairing `vlm_client.rs`/`http_asr_client.rs` already
+/// establish.
+fn default_vlm_http_base_url() -> String {
+    "http://127.0.0.1:8767".to_string()
+}
+
+fn default_vlm_http_autostart_command() -> String {
+    "./server/.venv/bin/python -m uvicorn server.vlm.serve_http:app --host 127.0.0.1 --port 8767"
+        .to_string()
+}
+
+fn default_vlm_http_autostart_cwd() -> String {
+    String::new()
 }
 
 const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 1;
@@ -1054,6 +1094,10 @@ pub fn get_default_settings() -> AppSettings {
         clicky_orchestrator: default_clicky_orchestrator(),
         cua_driver_enabled: default_cua_driver_enabled(),
         cua_driver_binary_path: default_cua_driver_binary_path(),
+        cua_agent_enabled: default_cua_agent_enabled(),
+        vlm_http_base_url: default_vlm_http_base_url(),
+        vlm_http_autostart_command: default_vlm_http_autostart_command(),
+        vlm_http_autostart_cwd: default_vlm_http_autostart_cwd(),
         onboarding_completed: false,
         always_on_microphone: false,
         selected_microphone: None,

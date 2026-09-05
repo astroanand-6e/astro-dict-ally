@@ -11,9 +11,12 @@
 //! event/command round trip `docs/AGENT-LOOP.md` §4 sketches — is follow-up
 //! work, tracked in the doc addendum.
 
+pub mod element_resolution;
 pub mod engine;
+pub mod lfm_engine;
 pub mod mcp_client;
 pub mod policy;
+pub mod tool_call_parser;
 pub mod transcript;
 pub mod turn_loop;
 
@@ -35,4 +38,10 @@ pub use mcp_client::{
 #[allow(unused_imports)]
 pub use policy::{LoopObservedState, RejectionReason, ToolCallPolicy};
 #[allow(unused_imports)]
-pub use turn_loop::{McpToolSource, StopReason, TurnLoop, TurnLoopConfig};
+pub use turn_loop::{ConfirmationGate, McpToolSource, StopReason, TurnLoop, TurnLoopConfig};
+#[allow(unused_imports)]
+pub use element_resolution::{AXElement, Outcome, ResolutionQuery, ResolutionResult};
+#[allow(unused_imports)]
+pub use lfm_engine::LfmHttpEngine;
+#[allow(unused_imports)]
+pub use tool_call_parser::{ParseError, ParsedArgValue, ParsedToolCall};
