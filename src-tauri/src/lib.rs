@@ -12,6 +12,8 @@ mod helpers;
 mod input;
 mod llm_client;
 mod managers;
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+mod native_screen_capture;
 mod overlay;
 mod paste_tx;
 pub mod portable;
