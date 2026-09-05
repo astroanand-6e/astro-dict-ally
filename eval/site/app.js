@@ -579,6 +579,221 @@
     s.appendChild(grid);
   }
 
+  // -------------------------------------------------------------- tracks
+
+  function renderTracks() {
+    var s = $("#tab-tracks");
+    s.innerHTML = "";
+    s.appendChild(el("h2", { text: "Every track we have measured" }));
+    s.appendChild(el("p", {
+      class: "sub",
+      html: "One page for &ldquo;what models currently worked.&rdquo; ASR is "
+          + "the only track with a full model-comparison view (previous tab) "
+          + "&mdash; everything below is copied from the published doc for "
+          + "that track, cited underneath. <b>A NO-GO reads as a NO-GO "
+          + "here</b> &mdash; nothing is softened for the dashboard."
+    }));
+    var grid = el("div", { class: "trackgrid" });
+    (D.tracks || []).forEach(function (t) {
+      var body = [
+        el("p", { class: "track-eyebrow", text: t.track }),
+        el("h4", {}, [
+          el("span", { text: t.title + "  " }),
+          el("span", { class: "status-pill st-" + t.status, text: t.status_label })
+        ]),
+        el("p", { class: "track-verdict", text: t.verdict })
+      ];
+      var ul = el("ul", { class: "track-metrics" });
+      (t.metrics || []).forEach(function (m) {
+        ul.appendChild(el("li", {}, [
+          el("span", { text: m.label }), el("span", { text: m.value })
+        ]));
+      });
+      body.push(ul);
+      var src = "source: " + t.source_doc;
+      if (t.source_raw) src += "  ·  raw: " + t.source_raw;
+      body.push(el("p", { class: "track-src", text: src }));
+      grid.appendChild(el("div", { class: "track-card st-" + t.status }, body));
+    });
+    s.appendChild(grid);
+    s.appendChild(el("p", {
+      class: "sub", style: "margin-top:18px;font-size:12.5px",
+      html: "The ASR track's model table lives on its own tab because it has "
+          + "per-clip evidence to browse (<a href=\"#\" data-goto=\"disagree\">the "
+          + "disagreement explorer</a>). The other tracks above are research "
+          + "docs or single measurement passes, not full corpora with a per-item "
+          + "explorer &mdash; that is a real difference in evidence depth, not a "
+          + "layout choice."
+    }));
+  }
+
+  // -------------------------------------------------------------- harness
+
+  var harnessState = { runs: [], selected: null, timer: null };
+
+  function fmtTs(iso) {
+    if (!iso) return "—";
+    try { return iso.replace("T", " ").replace(/\.\d+Z?$/, "").replace("Z", ""); }
+    catch (e) { return iso; }
+  }
+
+  function harnessAvailable() { return !IS_FILE; }
+
+  function renderRunList() {
+    var list = $("#runlist");
+    if (!list) return;
+    list.innerHTML = "";
+    if (!harnessState.runs.length) {
+      list.appendChild(el("p", { class: "harness-empty",
+        text: "No harness runs yet. This panel reads eval/results/harness/ "
+            + "live — a run will appear here the moment T-073's harness "
+            + "starts writing one." }));
+      return;
+    }
+    harnessState.runs.forEach(function (r) {
+      var b = el("button", { class: "runbtn", type: "button", "data-id": r.run_id }, [
+        el("span", { class: "rid", text: r.run_id }),
+        el("span", { class: "rmeta" }, [
+          el("span", { class: "run-status " + r.status, text: r.status }),
+          document.createTextNode("  " + (r.model || "") + "  ·  " + fmtTs(r.started_at))
+        ])
+      ]);
+      b.classList.toggle("on", r.run_id === harnessState.selected);
+      b.addEventListener("click", function () { selectRun(r.run_id); });
+      list.appendChild(b);
+    });
+  }
+
+  function renderTranscript(detail) {
+    var t = $("#transcript");
+    if (!t) return;
+    t.innerHTML = "";
+    if (!detail) {
+      t.appendChild(el("p", { class: "harness-empty", text: "Pick a run." }));
+      return;
+    }
+    var m = detail.meta || {};
+    t.appendChild(el("div", { class: "step" }, [
+      el("div", { class: "shead" }, [
+        el("span", { class: "run-status " + m.status, text: m.status || "?" }),
+        el("span", { text: (m.model || "") }),
+        el("span", { text: (m.task || "") }),
+        el("span", { text: "steps " + (m.steps_used != null ? m.steps_used : "…")
+              + (m.step_cap ? " / " + m.step_cap : "") }),
+        el("span", { text: m.tokens_total != null ? m.tokens_total + " tok" : "" })
+      ]),
+      el("pre", { text: "started " + fmtTs(m.started_at)
+            + (m.ended_at ? "  ·  ended " + fmtTs(m.ended_at) : "")
+            + (m.stop_reason ? "  ·  stop: " + m.stop_reason : "") })
+    ]));
+    (detail.steps || []).forEach(function (st) {
+      var kindClass = "kind" + (["error", "retry"].indexOf(st.kind) >= 0 ? " " + st.kind : "");
+      var head = el("div", { class: "shead" }, [
+        el("span", { text: "#" + st.step }),
+        el("span", { class: kindClass, text: st.kind }),
+        el("span", { text: fmtTs(st.ts) })
+      ]);
+      if (st.latency_ms != null) head.appendChild(el("span", { text: st.latency_ms + " ms" }));
+      if (st.tokens_in != null || st.tokens_out != null) {
+        head.appendChild(el("span", { text: "in " + (st.tokens_in == null ? "—" : st.tokens_in)
+              + " / out " + (st.tokens_out == null ? "—" : st.tokens_out) }));
+      }
+      var body = el("pre", { text: st.error || st.content || "" });
+      t.appendChild(el("div", { class: "step" }, [head, body]));
+    });
+  }
+
+  function selectRun(runId) {
+    harnessState.selected = runId;
+    renderRunList();
+    fetchJSON("/api/harness/run/" + encodeURIComponent(runId))
+      .then(function (detail) { if (harnessState.selected === runId) renderTranscript(detail); })
+      .catch(function () { renderTranscript(null); });
+  }
+
+  function fetchJSON(path) {
+    return fetch(path, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    });
+  }
+
+  function refreshHarness() {
+    if (!harnessAvailable()) return;
+    fetchJSON("/api/harness/runs").then(function (runs) {
+      harnessState.runs = runs;
+      if (!harnessState.selected && runs.length) harnessState.selected = runs[0].run_id;
+      renderRunList();
+      if (harnessState.selected) {
+        fetchJSON("/api/harness/run/" + encodeURIComponent(harnessState.selected))
+          .then(renderTranscript).catch(function () { renderTranscript(null); });
+      } else {
+        renderTranscript(null);
+      }
+    }).catch(function () { /* harness dir absent or serve.py too old — stay quiet */ });
+  }
+
+  function renderHarness() {
+    var s = $("#tab-harness");
+    s.innerHTML = "";
+    s.appendChild(el("h2", {}, [
+      el("span", { class: "livedot " + (harnessAvailable() ? "on" : "off"), id: "livedot" }),
+      document.createTextNode("Live harness runs")
+    ]));
+    if (!harnessAvailable()) {
+      s.appendChild(el("p", { class: "sub",
+        html: "Opened from <code>file://</code> &mdash; this panel needs "
+            + "<code>python3 eval/site/serve.py</code> to read "
+            + "<code>eval/results/harness/</code> and stream updates." }));
+      return;
+    }
+    s.appendChild(el("p", {
+      class: "sub",
+      html: "Read-only view of <code>eval/results/harness/*.jsonl</code> and "
+          + "<code>*.meta.json</code>, written by the LLM harness. This panel "
+          + "never writes there. Updates as the harness appends &mdash; no "
+          + "reload needed."
+    }));
+    s.appendChild(el("div", { class: "harness" }, [
+      el("div", { id: "runlist", class: "runlist" }),
+      el("div", { id: "transcript", class: "transcript" })
+    ]));
+    refreshHarness();
+  }
+
+  // ------------------------------------------------------------ live (SSE)
+
+  function refreshAsrData() {
+    fetchJSON("/api/data").then(function (fresh) {
+      window.DATA = fresh;
+      D = fresh;
+      $("#tab-models").innerHTML = ""; renderModels();
+      $("#tab-disagree").innerHTML = ""; renderExplorer();
+      $("#tab-tracks").innerHTML = ""; renderTracks();
+      $("#tab-e1").innerHTML = ""; renderE1();
+      $("#tab-method").innerHTML = ""; renderMethod();
+    }).catch(function () { /* degrade silently to the static snapshot */ });
+  }
+
+  function connectLive() {
+    if (IS_FILE || typeof EventSource === "undefined") return;
+    var lastResults = null, lastHarness = null, es;
+    try { es = new EventSource("/events"); }
+    catch (e) { return; }
+    es.addEventListener("update", function (ev) {
+      var v;
+      try { v = JSON.parse(ev.data); } catch (e) { return; }
+      if (lastResults === null) lastResults = v.results;
+      if (lastHarness === null) lastHarness = v.harness;
+      if (v.results !== lastResults) { lastResults = v.results; refreshAsrData(); }
+      if (v.harness !== lastHarness) { lastHarness = v.harness; refreshHarness(); }
+    });
+    es.onerror = function () {
+      var dot = $("#livedot");
+      if (dot) { dot.classList.remove("on"); dot.classList.add("off"); }
+    };
+  }
+
   // ---------------------------------------------------------------- method
 
   function renderMethod() {
@@ -660,9 +875,12 @@
 
   renderModels();
   renderExplorer();
+  renderTracks();
+  renderHarness();
   renderE1();
   renderMethod();
+  connectLive();
 
   var hash = location.hash.replace("#", "");
-  if (["models", "disagree", "e1", "method"].indexOf(hash) >= 0) show(hash);
+  if (["models", "disagree", "tracks", "harness", "e1", "method"].indexOf(hash) >= 0) show(hash);
 })();

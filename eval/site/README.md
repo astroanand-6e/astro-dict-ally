@@ -1,7 +1,10 @@
 # eval/site — the benchmark, made readable
 
-A local static site over the reference-free code-switch benchmark: 5 models,
-76 clips, and the one thing the numbers cannot tell you.
+A local site over every track we've measured: the reference-free code-switch
+ASR benchmark (5 models, 76 clips), VLM screen-grounding, TTS, memory budget,
+and a live view of LLM harness runs as they execute. Served or opened as a
+plain file — the same two rules apply everywhere: stdlib only, and it
+re-derives nothing.
 
 ## Open it
 
@@ -30,13 +33,26 @@ outside the page's own folder, so the inline player will be silent. Each clip
 carries a copyable `afplay` line for that case. If you want to hear the clips —
 and hearing them is the point — use `serve.py`.
 
-## The three views
+## The views
 
 | view | what it answers |
 |---|---|
-| **Model comparison** | The reference-free metrics side by side, with latency, memory and no-output rate. Every metric card states what it measures **and what it does not**. |
+| **ASR model comparison** | The reference-free metrics side by side, with latency, memory and no-output rate. Every metric card states what it measures **and what it does not**. |
 | **Disagreement explorer** | Pick a clip, hear it, and read all five model outputs stacked with a script badge on each. Filter to the clips where the models used 3+ scripts, went off-script, or went silent. |
+| **All tracks** | Every other track measured so far — VLM grounding (LFM, Gemma), TTS, memory budget, `lily`, CUA-brain selection — one card each, headline figure copied verbatim from that track's doc, with a link to the raw file where one exists. A NO-GO reads as NO-GO here; nothing is softened. |
+| **Live harness runs** | Read-only view of `eval/results/harness/*.jsonl` + `*.meta.json`, written by the LLM harness (T-073). Run list, live status, step-by-step transcript as it appends — tokens, latency, stop reason. Needs `serve.py`; empty (not broken) if the harness hasn't written anything yet. |
 | **The 27-clip set** | Why those 27 clips, and what filling in `eval/e1/worksheet.md` would unlock. |
+
+## Live updates
+
+`serve.py` polls `eval/results/` (mtime + size, stdlib only, ~1.5s) and pushes
+change events over `GET /events` (Server-Sent Events). The page subscribes via
+`EventSource`, and on a change refetches only the affected panel — `/api/data`
+for the ASR/tracks side, `/api/harness/runs` + `/api/harness/run/<id>` for the
+harness side — no full page reload. If SSE isn't reachable (opened via
+`open eval/site/index.html`, or an older server), the page silently falls back
+to the static `data.js` snapshot baked in at build time. `eval/results/harness/`
+is never written by this site; it's read-only here, owned by the harness.
 
 Start at `U0677`. It is 1.8 seconds long, and the five models returned Roman
 Hindi, Japanese, English and Chinese *twice* — different Chinese. They do not
@@ -83,8 +99,10 @@ Every number is copied out of a file another agent published, never recomputed:
 | the 27-clip set | `eval/e1/make_worksheet.py:load_shortlist()`, imported |
 | clip → WAV, tags, day | `eval/candidates.csv` |
 | metric definitions and caveats | `eval/results/codeswitch_bench.md`, `eval/NORMALISATION.md` |
+| track cards (VLM/TTS/memory/lily/CUA) | `docs/LFM-GROUNDING-REAL.md`, `docs/GEMMA-VLM-EVAL.md`, `docs/TTS-BAKEOFF.md`, `docs/TTS-HINGLISH.md`, `docs/MEMORY-BUDGET.md`, `docs/LILY-EVAL.md`, `docs/CUA-BRAIN.md` — figures transcribed verbatim into `TRACKS` in `build.py`, cited on the card |
+| live harness runs | `eval/results/harness/*.jsonl` + `*.meta.json`, read by `serve.py`, never by `build.py` |
 
-`eval/results/` is read-only to this generator. The one quantity derived here is
+`eval/results/` and `docs/` are read-only to this generator. The one quantity derived here is
 the per-hypothesis script badge (Latin / Devanagari / Han / Kana / …), computed
 from Unicode ranges — a description of the bytes a model emitted, not a
 judgement of whether it was right.

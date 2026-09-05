@@ -114,6 +114,135 @@ def scripts_of(text):
 
 
 # ---------------------------------------------------------------------------
+# other tracks — VLM grounding, TTS, memory budget, lily, CUA-brain selection.
+#
+# These are not JSON-published like the ASR track: they live as prose in
+# docs/*.md. The headline figures below are transcribed verbatim from those
+# docs (never recomputed, never re-measured) with an explicit citation, the
+# same convention MODEL_NOTE above already uses for hand-authored summaries.
+# If a number here and the raw file it cites ever disagree, the doc wins and
+# the raw file is linked so a reader can check for themselves.
+
+TRACKS = [
+    {
+        "id": "vlm-lfm",
+        "track": "VLM grounding",
+        "title": "LFM2.5-VL-3B on real macOS screenshots",
+        "status": "warn",
+        "verdict": "32% in-box overall; 0/14 (0%) on small targets (menu-bar/"
+                   "toolbar/window-control scale). Not click-worthy as a "
+                   "general-purpose clicker.",
+        "source_doc": "docs/LFM-GROUNDING-REAL.md",
+        "source_raw": None,
+        "metrics": [
+            {"label": "single_target in-box", "value": "11/34 (32%)"},
+            {"label": "element_list in-box", "value": "10/34 (29%)"},
+            {"label": "small targets (≤24px)", "value": "0/14 (0%)"},
+            {"label": "large targets", "value": "21/54 (39%)"},
+            {"label": "Retina scale check", "value": "ratio 1.999 mean, "
+             "n=68 — coordinate chain clean, no scale bug"},
+        ],
+    },
+    {
+        "id": "vlm-gemma",
+        "track": "VLM grounding",
+        "title": "Gemma 4 12B (unified) on the same corpus",
+        "status": "no-go",
+        "verdict": "NO-GO. Worse than LFM on every cut except a tied 0% on "
+                   "small targets. T-071 ruled out an axis-swap confound as "
+                   "the explanation — the NO-GO stands.",
+        "source_doc": "docs/GEMMA-VLM-EVAL.md",
+        "source_raw": "eval/results/raw/gemma-4-12b-grounding.jsonl",
+        "metrics": [
+            {"label": "single_target in-box", "value": "2/34 (6%) vs LFM 32%"},
+            {"label": "element_list in-box", "value": "4/34 (12%) vs LFM 29%"},
+            {"label": "small targets (≤24px)", "value": "0/14 (0%) — "
+             "identical to LFM"},
+            {"label": "large targets", "value": "6/54 (11%) vs LFM 39%"},
+            {"label": "axis-swap confound (T-071)", "value": "ruled out — "
+             "NO-GO stands"},
+        ],
+    },
+    {
+        "id": "tts",
+        "track": "TTS",
+        "title": "TTS bake-off + Hinglish code-switch pass",
+        "status": "research",
+        "verdict": "Research only — no model downloaded, no audio "
+                   "synthesized, no benchmark run. Current pick: Chatterbox "
+                   "Multilingual + community Indic LoRA + segment-and-"
+                   "concatenate, gated on a still-unrun spike.",
+        "source_doc": "docs/TTS-BAKEOFF.md, docs/TTS-HINGLISH.md",
+        "source_raw": None,
+        "metrics": [
+            {"label": "engines compared", "value": "6 (Chatterbox, "
+             "Kokoro-82M, Supertonic 3, Chatterbox+LoRA, XTTS-v2, IndicF5)"},
+            {"label": "native mid-utterance code-switch", "value":
+             "0 of 6 engines — none supported, segment-and-concatenate "
+             "required regardless of pick"},
+            {"label": "status", "value": "conditional pick, gated on unrun "
+             "spike"},
+        ],
+    },
+    {
+        "id": "memory-budget",
+        "track": "Memory / budget",
+        "title": "Tier A (M5 Pro 48GB) vs Tier B (M4 16GB)",
+        "status": "warn",
+        "verdict": "Architecture card, not a benchmark — nothing measured "
+                   "here. Tier B (16GB): brain + ASR + KV cache alone is "
+                   "~13.5–15.5GB, before macOS's own floor or TTS. "
+                   "“Tight — no margin. Not recommended.”",
+        "source_doc": "docs/MEMORY-BUDGET.md",
+        "source_raw": None,
+        "metrics": [
+            {"label": "Gemma 4 12B, 4-bit, resident", "value":
+             "6.3 GB (measured)"},
+            {"label": "LFM2.5-VL-3B, 4-bit, resident", "value":
+             "2.2 GB (measured)"},
+            {"label": "Astro ASR, resident", "value": "5.18 GB"},
+            {"label": "Tier B (16GB) headroom", "value":
+             "tight — not recommended"},
+        ],
+    },
+    {
+        "id": "lily",
+        "track": "Other",
+        "title": "lily inference server (Qwen3.6-35B-A3B)",
+        "status": "blocked",
+        "verdict": "Blocked, full stop. Requires Apple GPU family 10+ "
+                   "(M5 and newer); the target M4 MacBook is family 9. Will "
+                   "not run on our target hardware.",
+        "source_doc": "docs/LILY-EVAL.md",
+        "source_raw": None,
+        "metrics": [
+            {"label": "hardware gate", "value":
+             "Apple GPU family 10+ required; M4 = family 9"},
+        ],
+    },
+    {
+        "id": "cua-brain",
+        "track": "Other",
+        "title": "CUA-brain model selection",
+        "status": "info",
+        "verdict": "Gemma 4 12B (unified) picked as the CUA-driver brain — "
+                   "the largest Gemma-4 tier already resident locally at "
+                   "zero extra download, with a native 256K context that "
+                   "clears the ~59K-token worst-case turn.",
+        "source_doc": "docs/CUA-BRAIN.md",
+        "source_raw": None,
+        "metrics": [
+            {"label": "pick", "value": "Gemma 4 12B unified, MLX 4-bit"},
+            {"label": "resident", "value": "6.3 GB (measured)"},
+            {"label": "max context", "value": "256K (262,144) native"},
+        ],
+    },
+]
+
+STATUS_LABEL = {
+    "no-go": "NO-GO", "blocked": "BLOCKED", "warn": "CAUTION",
+    "research": "RESEARCH ONLY", "info": "INFO", "go": "GO",
+}
 
 
 def load_json(path):
@@ -228,6 +357,12 @@ def build_data():
     div5 = [c["mean_div"] for c in clips]
     div4 = [r["mean_pairwise_divergence"] for r in bench4["disagreement"]]
 
+    tracks = []
+    for t in TRACKS:
+        t = dict(t)
+        t["status_label"] = STATUS_LABEL.get(t["status"], t["status"].upper())
+        tracks.append(t)
+
     return {
         "generated": datetime.date.today().isoformat(),
         "meta": {
@@ -239,6 +374,7 @@ def build_data():
         },
         "models": models,
         "clips": clips,
+        "tracks": tracks,
         "divergence": {
             "mean_5": round(sum(div5) / len(div5), 3),
             "median_5": round(statistics.median(div5), 3),
@@ -321,8 +457,10 @@ HTML = """<!doctype html>
 
 <nav class="tabs" aria-label="Views">
   <div class="wrap">
-    <button data-tab="models" class="on">Model comparison</button>
+    <button data-tab="models" class="on">ASR model comparison</button>
     <button data-tab="disagree">Disagreement explorer</button>
+    <button data-tab="tracks">All tracks</button>
+    <button data-tab="harness">Live harness runs</button>
     <button data-tab="e1">The 27-clip set</button>
     <button data-tab="method">What this is</button>
   </div>
@@ -331,6 +469,8 @@ HTML = """<!doctype html>
 <main id="main" class="wrap">
   <section id="tab-models" class="tab on"></section>
   <section id="tab-disagree" class="tab"></section>
+  <section id="tab-tracks" class="tab"></section>
+  <section id="tab-harness" class="tab"></section>
   <section id="tab-e1" class="tab"></section>
   <section id="tab-method" class="tab"></section>
 </main>
@@ -338,11 +478,15 @@ HTML = """<!doctype html>
 <footer class="wrap foot">
   <p>Generated <b>__GENERATED__</b> by <code>eval/site/build.py</code> from
      <code>eval/results/codeswitch_bench_5model.json</code>,
-     <code>codeswitch_bench.json</code>, <code>incumbent_repro.json</code> and
-     <code>eval/candidates.csv</code>. Numbers are copied, never recomputed.</p>
+     <code>codeswitch_bench.json</code>, <code>incumbent_repro.json</code>,
+     <code>eval/candidates.csv</code> and the doc set under <code>docs/</code>.
+     Numbers are copied, never recomputed.</p>
   <p>Offline by construction: no network requests, no CDN, no web fonts, no
-     analytics, no telemetry. Audio is streamed from
-     <code>__RECORDINGS__</code> and is never copied into this repo.</p>
+     analytics, no telemetry, when opened as a plain file. Served via
+     <code>serve.py</code>, the page additionally polls its own loopback
+     origin for live updates — still nothing leaves this machine. Audio is
+     streamed from <code>__RECORDINGS__</code> and is never copied into this
+     repo.</p>
 </footer>
 
 <script src="data.js"></script>

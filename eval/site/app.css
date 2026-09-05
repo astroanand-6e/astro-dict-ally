@@ -266,4 +266,60 @@ p code, li code, td code { background: var(--panel-2); padding: 1px 5px; border-
 .idgrid button:hover { border-color: var(--accent); color: var(--ink); }
 .idgrid button.top20 { border-color: #5a4a1c; color: var(--warn); }
 
+/* ---------- all-tracks ---------- */
+
+.trackgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-top: 18px; }
+.track-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; border-left: 4px solid var(--line); }
+.track-card h4 { margin: 0 0 4px; font-size: 15.5px; }
+.track-eyebrow { font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 6px; }
+.track-verdict { margin: 0 0 12px; font-size: 13.5px; color: var(--ink-2); }
+.track-metrics { list-style: none; margin: 0 0 10px; padding: 0; font-size: 12.5px; }
+.track-metrics li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--line); }
+.track-metrics li:first-child { border-top: 0; }
+.track-metrics span:first-child { color: var(--ink-3); }
+.track-metrics span:last-child { font-family: var(--mono); text-align: right; }
+.track-src { font-size: 11.5px; color: var(--ink-3); }
+.status-pill {
+  display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 700;
+  padding: 2px 8px; border-radius: 999px; letter-spacing: .04em;
+}
+.track-card.st-no-go, .track-card.st-blocked { border-left-color: var(--bad); }
+.track-card.st-warn { border-left-color: var(--warn); }
+.track-card.st-go { border-left-color: var(--good); }
+.track-card.st-research, .track-card.st-info { border-left-color: var(--ink-3); }
+.status-pill.st-no-go, .status-pill.st-blocked { background: #3a1414; color: var(--bad); }
+.status-pill.st-warn { background: var(--warn-bg); color: var(--warn); }
+.status-pill.st-go { background: #123222; color: var(--good); }
+.status-pill.st-research, .status-pill.st-info { background: var(--panel-2); color: var(--ink-3); }
+
+/* ---------- live harness ---------- */
+
+.livedot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 999px;
+  background: var(--ink-3); margin-right: 6px; vertical-align: 1px;
+}
+.livedot.on { background: var(--good); box-shadow: 0 0 0 3px rgba(79,209,139,.18); }
+.livedot.off { background: var(--bad); }
+.harness { display: grid; grid-template-columns: 300px 1fr; gap: 22px; align-items: start; margin-top: 18px; }
+.runlist { display: flex; flex-direction: column; gap: 6px; max-height: 70vh; overflow-y: auto; padding-right: 4px; }
+.runbtn {
+  text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 12px; cursor: pointer; color: var(--ink);
+}
+.runbtn:hover { background: var(--panel-2); }
+.runbtn.on { background: #1d2836; box-shadow: inset 3px 0 0 var(--accent); }
+.runbtn .rid { font-family: var(--mono); font-size: 12px; display: block; }
+.runbtn .rmeta { font-size: 11.5px; color: var(--ink-3); display: block; margin-top: 3px; }
+.run-status { font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 999px; border: 1px solid currentColor; }
+.run-status.running { color: var(--good); }
+.run-status.ok { color: var(--ink-2); }
+.run-status.failed, .run-status.aborted, .run-status.budget_exceeded { color: var(--bad); }
+.transcript { display: flex; flex-direction: column; gap: 8px; max-height: 70vh; overflow-y: auto; }
+.step { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; }
+.step .shead { display: flex; gap: 8px; align-items: baseline; color: var(--ink-3); font-family: var(--mono); font-size: 11px; margin-bottom: 4px; }
+.step .kind { color: var(--accent); font-weight: 600; }
+.step .kind.error, .step .kind.retry { color: var(--bad); }
+.step pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+.harness-empty { color: var(--ink-3); font-size: 13.5px; }
+
 .empty { color: var(--ink-3); padding: 28px; text-align: center; font-size: 14px; }
