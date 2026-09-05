@@ -3,17 +3,20 @@
 //! the design this implements, and the addendum at the bottom of that file
 //! for what actually landed vs. what the design sketched.
 //!
-//! **Not yet wired into `lib.rs`.** This module tree is complete and tested
-//! against mocks (no real `cua-driver` binary exists on this machine and the
-//! task boundaries forbid invoking one), but nothing in `lib.rs` constructs
-//! a `TurnLoop`/`CuaAgentManager` yet, and no new Tauri command exposes
-//! `TurnLoop::run` to the frontend. That wiring — plus the confirmation-gate
-//! event/command round trip `docs/AGENT-LOOP.md` §4 sketches — is follow-up
-//! work, tracked in the doc addendum.
+//! **Wired into `lib.rs` as of T-065** (`docs/CUA-INTEGRATION.md` has the
+//! full data-flow accounting): `manager.rs`'s `CuaAgentManager` is
+//! constructed once in `lib.rs` alongside `CuaDriverClient`/`HttpVlmClient`,
+//! managed as Tauri state, and driven by `cua_agent_start`/`cua_agent_abort`/
+//! `cua_agent_status`/`cua_agent_resolve_confirmation` in `shortcut/mod.rs`.
+//! This module tree is tested against mocks only — no real `cua-driver`
+//! binary exists on this machine and the task boundaries forbid invoking
+//! one, so the full chain from a Tauri command down to a real click is
+//! wired, not proven end to end.
 
 pub mod element_resolution;
 pub mod engine;
 pub mod lfm_engine;
+pub mod manager;
 pub mod mcp_client;
 pub mod policy;
 pub mod tool_call_parser;
@@ -45,3 +48,6 @@ pub use element_resolution::{AXElement, Outcome, ResolutionQuery, ResolutionResu
 pub use lfm_engine::LfmHttpEngine;
 #[allow(unused_imports)]
 pub use tool_call_parser::{ParseError, ParsedArgValue, ParsedToolCall};
+pub use manager::{
+    CuaAgentConfirmationRequired, CuaAgentManager, CuaAgentRunFinished, CuaAgentRunStatus,
+};
