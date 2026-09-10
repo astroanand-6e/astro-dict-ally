@@ -94,11 +94,13 @@ fn play_sound_at_path(app: &AppHandle, path: &Path) -> Result<(), Box<dyn std::e
     play_audio_file(path, selected_device, volume)
 }
 
-fn play_audio_file(
-    path: &std::path::Path,
+/// Opens a stream on the user's chosen output device, falling back to the
+/// system default when that device is gone (unplugged headphones, a
+/// disconnected dock). Shared by file playback and raw-PCM playback so both
+/// honour the same device setting.
+fn open_output_stream(
     selected_device: Option<String>,
-    volume: f32,
-) -> Result<(), Box<dyn std::error::Error>> {
+) -> Result<rodio::OutputStream, Box<dyn std::error::Error>> {
     let stream_builder = if let Some(device_name) = selected_device {
         if device_name == "Default" {
             debug!("Using default device");
@@ -128,7 +130,15 @@ fn play_audio_file(
         OutputStreamBuilder::from_default_device()?
     };
 
-    let stream_handle = stream_builder.open_stream()?;
+    Ok(stream_builder.open_stream()?)
+}
+
+fn play_audio_file(
+    path: &std::path::Path,
+    selected_device: Option<String>,
+    volume: f32,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let stream_handle = open_output_stream(selected_device)?;
     let mixer = stream_handle.mixer();
 
     let file = File::open(path)?;
@@ -136,6 +146,46 @@ fn play_audio_file(
 
     let sink = rodio::play(mixer, buf_reader)?;
     sink.set_volume(volume);
+    sink.sleep_until_end();
+
+    Ok(())
+}
+
+/// Plays raw little-endian 16-bit PCM and blocks until it finishes.
+///
+/// This is what the TTS server returns (`managers::tts_client::Synthesis`),
+/// which is why this exists alongside `play_audio_file`: synthesized speech
+/// arrives as bare samples with no container, and writing it to a temp WAV
+/// just to hand rodio a decoder would add a filesystem round trip to every
+/// spoken reply.
+///
+/// Odd trailing bytes are dropped rather than treated as an error — a
+/// truncated final sample is 1/24000th of a second of audio, not a reason to
+/// refuse to speak.
+pub fn play_pcm16_blocking(
+    app: &AppHandle,
+    pcm: &[u8],
+    sample_rate: u32,
+    channels: u16,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let settings = settings::get_settings(app);
+    let stream_handle = open_output_stream(settings.selected_output_device.clone())?;
+
+    let samples: Vec<f32> = pcm
+        .chunks_exact(2)
+        .map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0)
+        .collect();
+    if samples.is_empty() {
+        return Ok(());
+    }
+
+    let sink = rodio::Sink::connect_new(stream_handle.mixer());
+    sink.set_volume(settings.audio_feedback_volume);
+    sink.append(rodio::buffer::SamplesBuffer::new(
+        channels,
+        sample_rate,
+        samples,
+    ));
     sink.sleep_until_end();
 
     Ok(())

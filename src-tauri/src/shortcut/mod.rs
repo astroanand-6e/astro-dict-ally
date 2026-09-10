@@ -1630,6 +1630,136 @@ pub fn change_vlm_http_autostart_cwd_setting(app: AppHandle, cwd: String) -> Res
     Ok(())
 }
 
+// ============================================================================
+// TTS (T-085) — settings + server control + preview
+// ============================================================================
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_tts_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.tts_enabled = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_tts_http_base_url_setting(app: AppHandle, base_url: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.tts_http_base_url = base_url;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_tts_http_autostart_command_setting(
+    app: AppHandle,
+    command: String,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.tts_http_autostart_command = command;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_tts_http_autostart_cwd_setting(app: AppHandle, cwd: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.tts_http_autostart_cwd = cwd;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_tts_voice_setting(app: AppHandle, voice: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.tts_voice = voice;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// Starts the TTS server (or adopts one already running) and returns what it
+/// can speak.
+///
+/// Returns the server's own `/config` rather than a bool so the settings pane
+/// lists the languages and voices the running process actually has, instead
+/// of a list hardcoded in the frontend that would drift the moment
+/// `server/tts/registry.py` changes.
+#[tauri::command]
+#[specta::specta]
+pub async fn tts_start(
+    app: AppHandle,
+) -> Result<crate::managers::tts_client::TtsServerConfig, String> {
+    let client = app
+        .state::<std::sync::Arc<crate::managers::tts_client::HttpTtsClient>>()
+        .inner()
+        .clone();
+    let settings = settings::get_settings(&app);
+    tauri::async_runtime::spawn_blocking(move || {
+        client
+            .ensure_running(
+                &settings.tts_http_autostart_command,
+                &settings.tts_http_autostart_cwd,
+            )
+            .map_err(|e| e.to_string())?;
+        client
+            .server_config()
+            .ok_or_else(|| "TTS server started but reported no configuration".to_string())
+    })
+    .await
+    .map_err(|e| format!("tts_start panicked: {}", e))?
+}
+
+/// The last `/config` this client saw, without touching the network.
+///
+/// `None` means "we have never reached the server", which the pane renders as
+/// "not running" — distinct from `tts_start`'s errors, which mean "we tried
+/// and here is why it failed".
+#[tauri::command]
+#[specta::specta]
+pub fn tts_config(app: AppHandle) -> Option<crate::managers::tts_client::TtsServerConfig> {
+    app.state::<std::sync::Arc<crate::managers::tts_client::HttpTtsClient>>()
+        .server_config()
+}
+
+/// Speaks `text` through the user's selected output device, returning the
+/// languages whose spans failed.
+///
+/// A non-empty return is still a success: `server/tts/router.py` is explicit
+/// that partial speech beats no speech, so a Hindi span hitting the
+/// unimplemented sink must not discard the English that synthesized fine
+/// around it. The pane surfaces the list as a warning next to the preview
+/// rather than as an error dialog.
+#[tauri::command]
+#[specta::specta]
+pub async fn tts_preview(app: AppHandle, text: String) -> Result<Vec<String>, String> {
+    let client = app
+        .state::<std::sync::Arc<crate::managers::tts_client::HttpTtsClient>>()
+        .inner()
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let synthesis = client.synthesize(&text).map_err(|e| e.to_string())?;
+        // Kokoro is mono (`server/tts/engines/kokoro_mlx.py` writes a single
+        // interleaved-free channel); the count is passed explicitly rather
+        // than assumed at the playback layer so a future stereo engine is a
+        // one-line change here, not a silent doubling of playback speed.
+        crate::audio_feedback::play_pcm16_blocking(
+            &app,
+            &synthesis.audio,
+            synthesis.sample_rate,
+            1,
+        )
+        .map_err(|e| format!("Failed to play synthesized audio: {}", e))?;
+        Ok(synthesis.failed_languages)
+    })
+    .await
+    .map_err(|e| format!("tts_preview panicked: {}", e))?
+}
+
 /// Starts a new cua-agent run against `goal`, returning its `run_id`
 /// immediately — the run's eventual outcome arrives via the
 /// `cua-agent-run-finished` event, not this call's return value (see

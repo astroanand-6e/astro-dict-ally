@@ -1,0 +1,9 @@
+{
+  "adapter": "astro",
+  "provider": "astro",
+  "load_s": 4.62,
+  "peak_rss_mb": 6480.0,
+  "n": 76,
+  "n_ok": 76,
+  "raw_path": "eval/results/raw/astro.jsonl"
+}

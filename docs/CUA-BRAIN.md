@@ -12,19 +12,19 @@ variant. Checked directly (Google's own model card, `ai.google.dev/gemma/docs/co
 and the local HF cache) — **Gemma 4 is real** (released April 2, 2026, Apache-2.0,
 encoder-free, native image+audio+text), shipped in five sizes:
 
-| size | params | notes |
-|---|---|---|
-| E2B | 2.3B effective (5.1B w/ embeddings) | edge/mobile |
-| E4B | 4.5B effective (8B w/ embeddings) | edge/mobile |
-| **12B** | 11.95B dense | "unified" encoder-free architecture |
-| 26B A4B | 27B total / 4B active (MoE) | server-leaning |
-| 31B | 30.7B dense | closest to the user's "24B" ballpark |
+| size    | params                              | notes                                |
+| ------- | ----------------------------------- | ------------------------------------ |
+| E2B     | 2.3B effective (5.1B w/ embeddings) | edge/mobile                          |
+| E4B     | 4.5B effective (8B w/ embeddings)   | edge/mobile                          |
+| **12B** | 11.95B dense                        | "unified" encoder-free architecture  |
+| 26B A4B | 27B total / 4B active (MoE)         | server-leaning                       |
+| 31B     | 30.7B dense                         | closest to the user's "24B" ballpark |
 
 The 31B dense and 26B MoE variants are **not** in the local HF cache and are not
 already-quantized in `mlx-community` at the time of writing — pulling either would be a
 fresh multi-GB download, out of scope per the task boundaries (research only, no
 fetches). The 12B is the largest Gemma-4 size **already resident on disk** in MLX
-format, in three precisions (`mlx-community/gemma-4-12B-it-4bit`,  `-8bit`, `-bf16`).
+format, in three precisions (`mlx-community/gemma-4-12B-it-4bit`, `-8bit`, `-bf16`).
 That local presence, not just capability, is why it is the pick below — see §3.
 
 ## 2. Comparison table
@@ -32,13 +32,13 @@ That local presence, not just capability, is why it is the pick below — see §
 Ship quant = the smallest quant with acceptable output quality (verified project
 convention for Astro's own ASR models, which run 4–8bit).
 
-| Model | Params | Ship quant | Size on disk (this quant) | Max context | MLX support | Vision quality (UI screenshots) | Licence |
-|---|---|---|---|---|---|---|---|
-| **Gemma 4 12B (unified)** | 11.95B dense | 4-bit MLX | 6.3 GB (measured, `mlx-community/gemma-4-12B-it-4bit`) | 256K (262,144) | **Native** — `mlx_vlm.models.gemma4_unified` ships in the installed `mlx-vlm` package; already-converted 4bit/8bit/bf16 weights exist in `mlx-community` | Google's model card explicitly lists screen/UI understanding, OCR, chart comprehension, pointing as trained capabilities (encoder-free — image patches project straight into the LLM's embedding space) | Apache 2.0 |
-| Qwen3.8-27B (dense VLM) | 27B dense | Q4_K_XL GGUF | 17.9 GB (measured, `unsloth/Qwen3.8-27B-GGUF`, `mmproj-F16.gguf` present → confirmed vision-capable) | 262K native, 1M via YaRN (per release notes) | **Not found** as a named arch in the installed `mlx-vlm` (closest existing classes are `qwen3_vl` / `qwen3_vl_moe`, unconfirmed whether they load Qwen3.8's checkpoint format) — GGUF/llama.cpp is the only path verified from this machine | Not directly tested; reviews describe it as a strong 27B-class VLM, above Gemma-4-12B on general VLM benchmarks, at ~3x the resident memory | Apache 2.0 |
-| Gemma 4 31B dense | 30.7B | 4-bit (would-be) | not cached; est. ~17–18 GB at 4-bit (extrapolated from the 12B's params:size ratio, **not measured**) | 256K (assumed, unconfirmed for this size) | Unconfirmed — no `mlx-community` quant found; would need conversion or an upstream drop | Assumed same encoder-free vision path as 12B, unconfirmed | Apache 2.0 |
-| Gemma 4 26B A4B (MoE) | 27B total / 4B active | 4-bit (would-be) | not cached, not estimated (MoE sizing differs from dense) | 256K (assumed) | Unconfirmed | Unconfirmed | Apache 2.0 |
-| LFM2.5-VL-3B (MLX 4bit) | 3B | 4-bit MLX | 2.2 GB (measured, cached) | 128,000 (measured from `config.json`) | Native — `mlx_vlm.models.lfm2_vl` | Small-model UI-reading quality untested here; LiquidAI markets it for lightweight agent/vision tasks, not frontier accuracy | LFM Open License (custom, permissive for most commercial use — not OSI Apache/MIT) |
+| Model                     | Params                | Ship quant       | Size on disk (this quant)                                                                             | Max context                                  | MLX support                                                                                                                                                                                                                                 | Vision quality (UI screenshots)                                                                                                                                                                         | Licence                                                                            |
+| ------------------------- | --------------------- | ---------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Gemma 4 12B (unified)** | 11.95B dense          | 4-bit MLX        | 6.3 GB (measured, `mlx-community/gemma-4-12B-it-4bit`)                                                | 256K (262,144)                               | **Native** — `mlx_vlm.models.gemma4_unified` ships in the installed `mlx-vlm` package; already-converted 4bit/8bit/bf16 weights exist in `mlx-community`                                                                                    | Google's model card explicitly lists screen/UI understanding, OCR, chart comprehension, pointing as trained capabilities (encoder-free — image patches project straight into the LLM's embedding space) | Apache 2.0                                                                         |
+| Qwen3.8-27B (dense VLM)   | 27B dense             | Q4_K_XL GGUF     | 17.9 GB (measured, `unsloth/Qwen3.8-27B-GGUF`, `mmproj-F16.gguf` present → confirmed vision-capable)  | 262K native, 1M via YaRN (per release notes) | **Not found** as a named arch in the installed `mlx-vlm` (closest existing classes are `qwen3_vl` / `qwen3_vl_moe`, unconfirmed whether they load Qwen3.8's checkpoint format) — GGUF/llama.cpp is the only path verified from this machine | Not directly tested; reviews describe it as a strong 27B-class VLM, above Gemma-4-12B on general VLM benchmarks, at ~3x the resident memory                                                             | Apache 2.0                                                                         |
+| Gemma 4 31B dense         | 30.7B                 | 4-bit (would-be) | not cached; est. ~17–18 GB at 4-bit (extrapolated from the 12B's params:size ratio, **not measured**) | 256K (assumed, unconfirmed for this size)    | Unconfirmed — no `mlx-community` quant found; would need conversion or an upstream drop                                                                                                                                                     | Assumed same encoder-free vision path as 12B, unconfirmed                                                                                                                                               | Apache 2.0                                                                         |
+| Gemma 4 26B A4B (MoE)     | 27B total / 4B active | 4-bit (would-be) | not cached, not estimated (MoE sizing differs from dense)                                             | 256K (assumed)                               | Unconfirmed                                                                                                                                                                                                                                 | Unconfirmed                                                                                                                                                                                             | Apache 2.0                                                                         |
+| LFM2.5-VL-3B (MLX 4bit)   | 3B                    | 4-bit MLX        | 2.2 GB (measured, cached)                                                                             | 128,000 (measured from `config.json`)        | Native — `mlx_vlm.models.lfm2_vl`                                                                                                                                                                                                           | Small-model UI-reading quality untested here; LiquidAI markets it for lightweight agent/vision tasks, not frontier accuracy                                                                             | LFM Open License (custom, permissive for most commercial use — not OSI Apache/MIT) |
 
 ## 3. Recommendation
 
@@ -51,7 +51,7 @@ Reasoning:
   12B is the largest Gemma-4 tier that costs zero additional download.
 - **Context is the hard gate**, not vision quality: Phase 5's own numbers are ~10,900
   tokens for the skill file + 978 for a screenshot + ~47,500 for a Finder accessibility
-  tree ≈ 59,400 tokens, against a *configured* 16,384-token window. Gemma 4 12B's
+  tree ≈ 59,400 tokens, against a _configured_ 16,384-token window. Gemma 4 12B's
   native 256K window comfortably covers that with headroom for multi-turn tool loops —
   the real fix needed is raising the **configured** context (16,384 → e.g. 65,536),
   which is orthogonal to model choice but only pays off if the model itself can
@@ -83,20 +83,20 @@ reading) that Gemma 4 12B's model card says it's explicitly trained for.
 
 The task specifies an **M4 MacBook Pro** as the target; this development machine is
 actually an M5 Pro / 48 GB (confirmed via `system_profiler`), so the sizes below are
-what would need to fit on the *target* hardware, not this one. M4-family unified
+what would need to fit on the _target_ hardware, not this one. M4-family unified
 memory ships at 16, 24, 32 GB (base M4) or 24/48 GB (M4 Pro) or 48/64/128 GB (M4 Max).
 
 Astro's existing resident ASR weight, per the task's own measured figure: **5.18 GB**
 (code-switch model; the on-disk HF cache copy measured here is 4.8 GB — the 5.18 GB
-figure is the task's stated *resident* number, likely reflecting a different loaded
+figure is the task's stated _resident_ number, likely reflecting a different loaded
 precision than the cached download, so it is treated as authoritative for "already
 resident" arithmetic below rather than re-derived).
 
-| Config | Gemma 4 12B 4-bit weights | + Astro ASR (5.18 GB) | + KV cache @ ~60K ctx (est., see caveat) | Total | Fits? |
-|---|---|---|---|---|---|
-| M4, 16 GB | 6.3 GB | 11.5 GB | +2–4 GB (rough) | ~13.5–15.5 GB | Tight — no other apps, no margin. Not recommended. |
-| M4/M4 Pro, 24 GB | 6.3 GB | 11.5 GB | +2–4 GB | ~13.5–15.5 GB | Comfortable, ~8–10 GB free for OS + Astro app + other tools. |
-| M4 Pro/Max, 48 GB | 6.3 GB | 11.5 GB | +2–4 GB | ~13.5–15.5 GB | Plenty of headroom; could run the 8-bit Gemma 4 12B (12 GB) instead for better fidelity and still fit easily. |
+| Config            | Gemma 4 12B 4-bit weights | + Astro ASR (5.18 GB) | + KV cache @ ~60K ctx (est., see caveat) | Total         | Fits?                                                                                                         |
+| ----------------- | ------------------------- | --------------------- | ---------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------- |
+| M4, 16 GB         | 6.3 GB                    | 11.5 GB               | +2–4 GB (rough)                          | ~13.5–15.5 GB | Tight — no other apps, no margin. Not recommended.                                                            |
+| M4/M4 Pro, 24 GB  | 6.3 GB                    | 11.5 GB               | +2–4 GB                                  | ~13.5–15.5 GB | Comfortable, ~8–10 GB free for OS + Astro app + other tools.                                                  |
+| M4 Pro/Max, 48 GB | 6.3 GB                    | 11.5 GB               | +2–4 GB                                  | ~13.5–15.5 GB | Plenty of headroom; could run the 8-bit Gemma 4 12B (12 GB) instead for better fidelity and still fit easily. |
 
 KV-cache caveat (flagged, not confidently computed — see §5): Gemma 4 uses a mixed
 local/global attention pattern (`sliding_window: 1024` for most layers, a smaller
@@ -146,7 +146,7 @@ anywhere in `src-tauri/` or `server/`.** `grep -rn "16384\|16_384\|context_windo
 doc's own prose and `docs/PERCEPTION-DESIGN.md`'s citation of it. The 16,384
 figure traces back to `~/Desktop/Clicky-Astro Integration Plan.md` (Phase
 5's own planning numbers, outside this repo and outside `docs/`) describing
-the *upstream* `cua-driver`/`clicky-astro` skill's assumed context budget,
+the _upstream_ `cua-driver`/`clicky-astro` skill's assumed context budget,
 not a literal `max_tokens`/`n_ctx`/context-window field either side of this
 codebase declares. `server/vlm/gemma_backend.py`'s `max_tokens` parameter
 (default 128) is output-token budget for `generate`/`stream_generate`, a

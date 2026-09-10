@@ -19,7 +19,7 @@ implements that one trait and plugs in; nothing else in this design changes.
 cannot be adopted by a second, unrelated process the way `HttpAsrClient`/`ClickyClient`
 adopt a TCP port. That constraint propagates upward into this design in two places:
 
-- The MCP client (§1) can only ever exist inside *this* process, holding the exact
+- The MCP client (§1) can only ever exist inside _this_ process, holding the exact
   `(ChildStdin, ChildStdout)` pair `take_stdio()` handed out. There is no "reconnect
   to an already-running client" story — if Astro restarts, `cua_driver.rs` must spawn a
   fresh child and `take_stdio()` again; the old pipes are gone with the old process.
@@ -262,7 +262,7 @@ impl TurnLoop {
    can adjust, and is logged (§6).
 4. **Verify.** After a mutating call succeeds, the loop re-runs `get_window_state`
    for the same `(pid, window_id)` and appends the fresh tree as the next
-   perception — this is what lets the *next* `decide` phase (or the user, reading
+   perception — this is what lets the _next_ `decide` phase (or the user, reading
    the transcript) confirm the action actually had the claimed effect, matching
    every `TESTS.md` success criterion's "re-snapshot to verify" pattern.
 
@@ -407,7 +407,7 @@ first step, per §2's pre-loop gate: `policy::goal_is_concrete(goal)` requires t
 goal string to name both a target and a concrete outcome. "Poke around" fails that
 check (no outcome named) — `TurnLoop::run` returns `StopReason::ClarifyingQuestion`
 immediately, without ever calling `list_tools`, `generate`, or `launch_app`. This is
-deliberately a *pre*-loop check rather than a per-tool-call one, because the failure
+deliberately a _pre_-loop check rather than a per-tool-call one, because the failure
 mode here (an open-ended, autonomous multi-step plan) is a property of the whole run's
 goal, not of any single tool call within it.
 
@@ -499,7 +499,7 @@ impl TranscriptWriter {
 ```
 
 **What's in it, and why:** every perceive/decide/act/verify transition (§2), the full
-arguments of every tool call *attempted* (accepted or rejected — a rejected call's
+arguments of every tool call _attempted_ (accepted or rejected — a rejected call's
 arguments are exactly what you need to see to confirm a hallucinated coordinate was
 caught, not just that "something" was rejected), which specific `RejectionReason`
 variant fired (so "did probe A/B/C pass by design" is answerable by grepping the log,
@@ -564,6 +564,7 @@ a live binary and a real TCC (Accessibility/Screen Recording) grant remains bloc
 the human providing both.
 
 **Confirmed as designed, no changes:**
+
 - Stdio framing: newline-delimited JSON-RPC 2.0, exactly as `docs/MCP-SURFACE.md` §1
   found. `McpClient` writes one line + `\n` per request/notification, flushing every
   time, and parses stdout line-by-line via `tokio::io::BufReader::lines()`.
@@ -591,7 +592,7 @@ the human providing both.
 
 1. **§1's sync/async fix was made, and it rippled further than `cua_driver.rs`
    alone.** `cua_driver.rs` now imports `tokio::process::{Child, ChildStdin,
-   ChildStdout, Command}` instead of `std::process`'s. That, in turn, required
+ChildStdout, Command}` instead of `std::process`'s. That, in turn, required
    changing `lib.rs`'s cua-driver autostart block from a bare `std::thread::spawn`
    to `tauri::async_runtime::spawn` + `spawn_blocking`, because
    `tokio::process::Command::spawn()` requires a Tokio runtime context
@@ -599,7 +600,7 @@ the human providing both.
    panicked on the very first autostart attempt. This design's §4 correction (in
    `docs/MCP-SURFACE.md`, not this file originally) didn't flag that ripple; it's
    recorded here now. `CuaDriverClient`'s `Drop` impl also changed: `tokio::process::
-   Child::kill()` is `async` (can't be called from `Drop::drop`), so it now calls the
+Child::kill()` is `async` (can't be called from `Drop::drop`), so it now calls the
    sync `start_kill()` and relies on tokio's own SIGCHLD-driven orphan reaper instead
    of an explicit `.wait()`.
 2. **`TurnLoop` holds `Arc<dyn McpToolSource>`, not `Arc<McpClient>`.** A small trait
@@ -613,8 +614,8 @@ the human providing both.
    implementation instead lets the model drive perception via ordinary tool calls
    (`get_window_state`/`list_windows`/`launch_app`), and folds a best-effort parse of
    those results into `LoopObservedState` (`turn_loop::try_update_state_from_tool_
-   result`). This was a deliberate simplification, not an oversight: `docs/MCP-
-   SURFACE.md` §2 confirms the actual `get_window_state` result shape is
+result`). This was a deliberate simplification, not an oversight: `docs/MCP-
+SURFACE.md` §2 confirms the actual `get_window_state` result shape is
    still-unknown (no live binary to observe it against), so hand-writing a
    loop-forced perceive step against a guessed shape risked being confidently wrong
    in a way that's worse than making the model ask for it explicitly. A follow-up
@@ -623,20 +624,19 @@ the human providing both.
 4. **Policy rule 5 (`UnobservedTarget`) is scoped to element-addressed tools
    (`click`/`right_click`) only, not every tool call carrying `pid`/`window_id`.**
    Applying it universally creates a chicken-and-egg problem: `get_window_state`
-   itself carries `pid`/`window_id` and is *how* a window becomes observed in the
+   itself carries `pid`/`window_id` and is _how_ a window becomes observed in the
    first place, so gating it on prior observation would make the first perception of
    any window impossible. This was caught by a failing test
    (`a_valid_tool_call_is_forwarded_to_mcp_and_a_second_turn_can_finish`) during
    implementation, not reasoned out in advance — recorded here so the eventual
    loop-forced-perceive follow-up (item 3) doesn't reintroduce it.
-5. **The destructive-action classifier (§3 rule 6) takes an observed *label* looked
+5. **The destructive-action classifier (§3 rule 6) takes an observed _label_ looked
    up from `LoopObservedState`, not `(tool_name, arguments)` as the sketch's
    `destructive_classifier: fn(&str, &Value) -> Option<String>` signature implied.**
    The sketch's own prose already says the classifier looks up "the target element's
    accessible role/label from the last snapshot, not from the call itself" — the
    type signature just didn't reflect that. `LoopObservedState` gained an
-   `element_labels` map (populated by the same best-effort perception parse as item
-   3) to make this possible; it is empty unless a caller's `get_window_state` result
+   `element_labels` map (populated by the same best-effort perception parse as item 3) to make this possible; it is empty unless a caller's `get_window_state` result
    actually included a `label` field per element, which is unconfirmed to be real
    (item 3 again).
 6. **§4's full confirmation-gate round trip (Tauri event out, `oneshot` awaited by

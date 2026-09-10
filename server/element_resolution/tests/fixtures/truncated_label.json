@@ -1,8 +1,13 @@
 {
   "description": "The AX title is visually truncated with an ellipsis ('Save Doc…') but the model read/guessed the fuller text. Prefix/truncation tier should match either direction.",
   "elements": [
-    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "Save Doc…"}
+    {
+      "element_index": 1,
+      "role": "AXButton",
+      "window_id": "win-A",
+      "ax_title": "Save Doc…"
+    }
   ],
-  "query": {"label": "Save Document"},
-  "expected": {"outcome": "match", "element_index": 1}
+  "query": { "label": "Save Document" },
+  "expected": { "outcome": "match", "element_index": 1 }
 }

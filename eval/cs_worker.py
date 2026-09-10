@@ -51,17 +51,21 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
 
-    _bootstrap(args.wispr_root)
-    from wispr.cli import make_adapter  # noqa: E402
-
-    items = [json.loads(l) for l in Path(args.manifest).read_text().splitlines() if l.strip()]
-    if args.limit:
-        items = items[: args.limit]
-
-    adapter = make_adapter(args.adapter)
+    try:
+        from server.asr.registry import make_adapter
+        adapter = make_adapter(args.adapter)
+    except Exception:
+        _bootstrap(args.wispr_root)
+        from wispr.cli import make_adapter  # noqa: E402
+        adapter = make_adapter(args.adapter)
     t0 = time.monotonic()
     adapter.load()
     load_s = time.monotonic() - t0
+
+    manifest_path = Path(args.manifest)
+    items = [json.loads(l) for l in manifest_path.read_text().splitlines() if l.strip()]
+    if args.limit:
+        items = items[: args.limit]
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)

@@ -20,11 +20,11 @@ captured.
 
 `transcription_history` therefore gained three nullable columns:
 
-| column | what it holds | example |
-|---|---|---|
-| `model` | the concrete model that decoded the audio | `astroanand/astro-code-switch-0.5_7.9B` |
-| `backend` | the engine/adapter that ran | `http-asr/gemma-e4b-4bit`, `transcribe-cpp/Metal` |
-| `language` | the resolved language actually in force | `auto`, `en` |
+| column     | what it holds                             | example                                           |
+| ---------- | ----------------------------------------- | ------------------------------------------------- |
+| `model`    | the concrete model that decoded the audio | `astroanand/astro-code-switch-0.5_7.9B`           |
+| `backend`  | the engine/adapter that ran               | `http-asr/gemma-e4b-4bit`, `transcribe-cpp/Metal` |
+| `language` | the resolved language actually in force   | `auto`, `en`                                      |
 
 All three are `NULL`-able with no default, and the migration does not back-fill.
 The 631 pre-existing rows keep `NULL` in all three, which is the truth about
@@ -68,13 +68,13 @@ $ curl -H 'x-wispr-token: …' http://127.0.0.1:8766/config
 ```
 
 No model id. So a row recorded now carries `backend = "http-asr/gemma-e4b-4bit"`
-and `model = NULL`. `model` is explicitly *not* filled from
+and `model = NULL`. `model` is explicitly _not_ filled from
 `settings.selected_model`: that value is `astro-codeswitch-http`, which names an
 entry in the settings list, not a model, and recording it would be precisely the
 invented attribution this work is meant to prevent.
 
 `server/asr/serve_http.py` in this repo now reports `model` in `/config` (read
-from the adapter *before* `load()`, because `load()` rewrites `model_repo` to a
+from the adapter _before_ `load()`, because `load()` rewrites `model_repo` to a
 local snapshot cache path). A client talking to the in-repo server will record a
 real model id; the key is absent from older servers, and the client treats
 absent and `null` identically as "unknown".
@@ -134,7 +134,7 @@ between the two checkouts. The differences are:
   `wispr-local/research/decoder-quant/models/e4b-dec4bit` (present on this
   machine: a 5.1 GB `model.safetensors` dated 2026-07-22, produced by
   `wispr-local` commit `ed0d07d` "Track A: decoder quantization scripts…"). The
-  repo copy defaults to the *published* weights
+  repo copy defaults to the _published_ weights
   `astroanand/astro-code-switch-0.5_7.9B`, downloading them unless
   `ASTRO_CODESWITCH_LOCAL_DIR` points at a local build.
 - **`registry.py`** exists only in this repo, and it lists only the three Gemma

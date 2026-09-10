@@ -10,11 +10,11 @@ The task's recollection was that the LFM/LFM2-VL family is entirely sub-2B (~450
 ~1.6B). **That is half right — there is a third, larger member that is the only one
 worth evaluating here.** Liquid AI ships three vision-language sizes:
 
-| Model | Params | Vision encoder | Text backbone |
-|---|---|---|---|
-| LFM2-VL-450M (deprecated) / **LFM2.5-VL-450M** | 450M | SigLIP2 Base (86M) | LFM2-350M |
-| LFM2-VL-1.6B / **LFM2.5-VL-1.6B** | 1.6B | SigLIP2 So400M (400M) | LFM2-1.2B |
-| **LFM2.5-VL-3B** | 3.1B | SigLIP2 NaFlex (400M) | LFM2.5-2.6B |
+| Model                                          | Params | Vision encoder        | Text backbone |
+| ---------------------------------------------- | ------ | --------------------- | ------------- |
+| LFM2-VL-450M (deprecated) / **LFM2.5-VL-450M** | 450M   | SigLIP2 Base (86M)    | LFM2-350M     |
+| LFM2-VL-1.6B / **LFM2.5-VL-1.6B**              | 1.6B   | SigLIP2 So400M (400M) | LFM2-1.2B     |
+| **LFM2.5-VL-3B**                               | 3.1B   | SigLIP2 NaFlex (400M) | LFM2.5-2.6B   |
 
 Everything below evaluates **LFM2.5-VL-3B**, because the 450M and 1.6B model cards
 (checked directly on Hugging Face) list **no tool/function-calling support and no
@@ -33,10 +33,10 @@ click target from an instruction, across an 1,272-sample set of mobile/desktop/w
 screenshots):
 
 | ScreenSpot-v2 split | LFM2.5-VL-3B |
-|---|---|
-| Desktop | 78.7 |
-| Mobile | 81.2 |
-| Web | 82.2 |
+| ------------------- | ------------ |
+| Desktop             | 78.7         |
+| Mobile              | 81.2         |
+| Web                 | 82.2         |
 
 It also reports **RefCOCO-avg 87.9** (referring-expression grounding — up from 57.1 in
 the prior LFM2-VL-3B release per Liquid's own comparison, a stated 30-point jump from
@@ -48,7 +48,7 @@ This is a stronger evidence position than Gemma 4 12B currently has in
 ScreenSpot number** — a targeted search here for "Gemma 4 12B ScreenSpot" turned up
 nothing published. So on this specific axis, LFM2.5-VL-3B is the only one of the two
 candidates with a real, cited GUI-grounding benchmark result. That doesn't mean it
-grounds *better* than Gemma 4 12B (no head-to-head exists), only that its grounding
+grounds _better_ than Gemma 4 12B (no head-to-head exists), only that its grounding
 claim is falsifiable and Gemma 4 12B's currently isn't.
 
 Caveat: ScreenSpot-v2 is single-target "where is X" grounding on largely consumer
@@ -68,11 +68,11 @@ and quoted directly from the LICENSE file shipped in the locally-cached
   use, reproduce, modify, and distribute — "including the Commercial Use limitation
   set forth in Section 5."
 - **The threshold** (§1, §5): `"Threshold" shall mean annual revenue of 10 million
-  United States dollars ($10,000,000) or more.` §5(a): `The rights granted under this
-  License for Commercial Use are conditioned upon You or Your Legal Entity not
-  exceeding the Threshold.` §5(b): `Any Commercial Use of the Work or a Derivative
-  Work by a Legal Entity that exceeds the Threshold is not licensed under this
-  Agreement.`
+United States dollars ($10,000,000) or more.` §5(a): `The rights granted under this
+License for Commercial Use are conditioned upon You or Your Legal Entity not
+exceeding the Threshold.` §5(b): `Any Commercial Use of the Work or a Derivative
+Work by a Legal Entity that exceeds the Threshold is not licensed under this
+Agreement.`
 - **Non-profit carve-out** (§5(c)): the threshold doesn't apply to a qualified
   501(c)(3)-equivalent's non-commercial/research use.
 - **Redistribution** (§4): must include the licence text, mark modified files, retain
@@ -80,7 +80,7 @@ and quoted directly from the LICENSE file shipped in the locally-cached
 
 **Does it constrain shipping in Astro?** Only if Astro (or whatever legal entity
 ships it) crosses $10M/yr in revenue — at that point the Commercial Use grant for this
-model *specifically* ends and a separate commercial licence from Liquid AI would be
+model _specifically_ ends and a separate commercial licence from Liquid AI would be
 needed; nothing here caps unit volume, user count, or field of use below that
 threshold. This is a real, structural difference from Gemma 4 12B's Apache-2.0 (no
 revenue gate at all) and must be tracked as a standing condition, not a one-time check,
@@ -134,23 +134,23 @@ file + screenshot + Finder AX tree) cited in `docs/CUA-BRAIN.md` §3.
 
 `docs/CUA-BRAIN.md`'s existing table for Gemma 4 12B on a 16 GB M4:
 
-| | Gemma 4 12B (4-bit) |
-|---|---|
-| Brain weights | 6.3 GB |
-| + ASR (5.18 GB) | 11.5 GB |
-| + KV cache @ ~60K ctx (rough) | +2–4 GB |
-| **Total** | **~13.5–15.5 GB** |
-| Fits 16 GB? | "Tight — no other apps, no margin. Not recommended." |
+|                               | Gemma 4 12B (4-bit)                                  |
+| ----------------------------- | ---------------------------------------------------- |
+| Brain weights                 | 6.3 GB                                               |
+| + ASR (5.18 GB)               | 11.5 GB                                              |
+| + KV cache @ ~60K ctx (rough) | +2–4 GB                                              |
+| **Total**                     | **~13.5–15.5 GB**                                    |
+| Fits 16 GB?                   | "Tight — no other apps, no margin. Not recommended." |
 
 Substituting LFM2.5-VL-3B (4-bit, 2.2 GB measured):
 
-| | LFM2.5-VL-3B (4-bit) |
-|---|---|
-| Brain weights | 2.2 GB |
-| + ASR (5.18 GB) | 7.4 GB |
-| + KV cache @ ~60K ctx (rough, smaller model → smaller per-layer KV, not separately measured) | +1–3 GB (scaled down from Gemma's estimate; **not measured**, same caveat as T-039) |
-| **Total** | **~8.4–10.4 GB** |
-| Fits 16 GB? | **Yes, with real headroom** — ~5.5–7.5 GB free for macOS + Astro's own app + any other resident process |
+|                                                                                              | LFM2.5-VL-3B (4-bit)                                                                                    |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Brain weights                                                                                | 2.2 GB                                                                                                  |
+| + ASR (5.18 GB)                                                                              | 7.4 GB                                                                                                  |
+| + KV cache @ ~60K ctx (rough, smaller model → smaller per-layer KV, not separately measured) | +1–3 GB (scaled down from Gemma's estimate; **not measured**, same caveat as T-039)                     |
+| **Total**                                                                                    | **~8.4–10.4 GB**                                                                                        |
+| Fits 16 GB?                                                                                  | **Yes, with real headroom** — ~5.5–7.5 GB free for macOS + Astro's own app + any other resident process |
 
 **The swap does what the task asked: it turns the 16 GB tier from "flagged unsafe" to
 plausibly safe**, not merely "a smaller number." ~6 GB of headroom on a 16 GB machine
@@ -176,6 +176,7 @@ this is a short, specific, auditable list rather than a marketing headline. That
 genuine improvement in evidence quality over the pattern T-039/T-047 called out.
 
 However:
+
 - **Gujarati is not in the list.** No Gujarati support, named or implied, was found
   anywhere in Liquid's documentation.
 - **No code-switching evidence exists for any language, including Hindi.** Nothing
@@ -207,8 +208,8 @@ However:
 - **Head-to-head UI-reading accuracy against Gemma 4 12B on Clicky's actual
   screenshots** — neither model was run in this task (research/write-up only, per
   boundaries); ScreenSpot-v2 numbers exist for LFM2.5-VL-3B and don't exist (found) for
-  Gemma 4 12B, but that asymmetry in *published evidence* is not the same as an
-  asymmetry in *real-world accuracy* on Clicky's own screenshots and AX trees.
+  Gemma 4 12B, but that asymmetry in _published evidence_ is not the same as an
+  asymmetry in _real-world accuracy_ on Clicky's own screenshots and AX trees.
 - **Tool-call wire-format compatibility with `docs/AGENT-LOOP.md`'s `InferenceEngine`
   trait** — the Pythonic-special-token format is documented for LFM2.5, but no
   side-by-side check was done against whatever format Gemma 4 12B or the loop's

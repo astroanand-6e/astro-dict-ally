@@ -25,8 +25,12 @@ pub mod retry;
 pub mod tool_call_parser;
 pub mod transcript;
 pub mod turn_loop;
+pub mod visual_protocol;
 
-// Re-exported for the future `lib.rs`/`CuaAgentManager` wiring the doc
+#[allow(unused_imports)]
+pub use visual_protocol::{
+    parse_visual_targets, strip_tags_for_speech, tool_call_to_visual_target, VisualTarget,
+};
 // addendum describes — nothing in this codebase constructs a `TurnLoop` yet,
 // so these are currently only consumed by this module tree's own tests.
 // `#[allow(unused_imports)]` rather than deleting the re-export: pruning an

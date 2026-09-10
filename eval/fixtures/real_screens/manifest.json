@@ -2,462 +2,268 @@
   "fixtures": [
     {
       "image": "/Users/anand/Desktop/screenshots/Screenshot 2025-08-08 at 11.40.40\u202fPM.png",
-      "physical_size": [
-        2880,
-        1800
-      ],
+      "physical_size": [2880, 1800],
       "backing_scale": 2.0,
       "note": "Remote-desktop client window (AnyDesk-style app chrome); targets are generic app icons only.",
       "targets": [
         {
           "id": "info_icon",
           "label": "the circled 'i' info icon near the top of the window",
-          "box_physical": [
-            1637.5,
-            97.5,
-            1661.5,
-            121.5
-          ],
+          "box_physical": [1637.5, 97.5, 1661.5, 121.5],
           "size_class": "small"
         },
         {
           "id": "lock_icon",
           "label": "the padlock icon just right of the info icon",
-          "box_physical": [
-            1686.5,
-            97.5,
-            1710.5,
-            121.5
-          ],
+          "box_physical": [1686.5, 97.5, 1710.5, 121.5],
           "size_class": "small"
         },
         {
           "id": "grid_view_icon",
           "label": "the grid-layout view-toggle icon in the top-right toolbar (leftmost of three)",
-          "box_physical": [
-            2647,
-            252,
-            2687,
-            287
-          ],
+          "box_physical": [2647, 252, 2687, 287],
           "size_class": "large"
         },
         {
           "id": "list_view_icon",
           "label": "the list-layout view-toggle icon in the top-right toolbar (middle of three)",
-          "box_physical": [
-            2722,
-            252,
-            2753,
-            287
-          ],
+          "box_physical": [2722, 252, 2753, 287],
           "size_class": "large"
         }
       ]
     },
     {
       "image": "/Users/anand/Desktop/screenshots/Screenshot 2025-09-15 at 5.00.20\u202fPM.png",
-      "physical_size": [
-        2880,
-        1800
-      ],
+      "physical_size": [2880, 1800],
       "backing_scale": 2.0,
       "note": "Maximized browser window showing a form page; targets are generic browser chrome only.",
       "targets": [
         {
           "id": "traffic_light_close",
           "label": "the red traffic-light close button, top-left of the browser window",
-          "box_physical": [
-            24,
-            27,
-            51,
-            53
-          ],
+          "box_physical": [24, 27, 51, 53],
           "size_class": "large"
         },
         {
           "id": "traffic_light_zoom",
           "label": "the green traffic-light zoom button, top-left of the browser window",
-          "box_physical": [
-            104,
-            27,
-            131,
-            53
-          ],
+          "box_physical": [104, 27, 131, 53],
           "size_class": "large"
         },
         {
           "id": "agreement_checkbox",
           "label": "the checked checkbox to the left of the agreement text",
-          "box_physical": [
-            650,
-            1410,
-            683,
-            1447
-          ],
+          "box_physical": [650, 1410, 683, 1447],
           "size_class": "large"
         },
         {
           "id": "reload_icon",
           "label": "the browser's circular reload/refresh icon in the address bar",
-          "box_physical": [
-            177,
-            113,
-            197,
-            133
-          ],
+          "box_physical": [177, 113, 197, 133],
           "size_class": "small"
         }
       ]
     },
     {
       "image": "/Users/anand/Desktop/screenshots/Screenshot 2025-11-24 at 3.12.01\u202fPM.png",
-      "physical_size": [
-        3360,
-        2100
-      ],
+      "physical_size": [3360, 2100],
       "backing_scale": 2.0,
       "note": "Amazon product page; targets are generic browser/page chrome only, not product details.",
       "targets": [
         {
           "id": "traffic_light_close",
           "label": "the red traffic-light close button, top-left of the browser window",
-          "box_physical": [
-            27,
-            27,
-            53,
-            53
-          ],
+          "box_physical": [27, 27, 53, 53],
           "size_class": "large"
         },
         {
           "id": "traffic_light_zoom",
           "label": "the green traffic-light zoom button, top-left of the browser window",
-          "box_physical": [
-            120,
-            27,
-            147,
-            53
-          ],
+          "box_physical": [120, 27, 147, 53],
           "size_class": "large"
         },
         {
           "id": "share_icon",
           "label": "the share/upload icon next to the product title",
-          "box_physical": [
-            1262,
-            537,
-            1290,
-            580
-          ],
+          "box_physical": [1262, 537, 1290, 580],
           "size_class": "large"
         },
         {
           "id": "cart_qty_plus_icon",
           "label": "the small '+' quantity-increment icon on the first item in the cart sidebar",
-          "box_physical": [
-            3240,
-            850,
-            3260,
-            875
-          ],
+          "box_physical": [3240, 850, 3260, 875],
           "size_class": "small"
         },
         {
           "id": "add_to_cart_button",
           "label": "the large 'Add to Cart' button",
-          "box_physical": [
-            2548,
-            1208,
-            2963,
-            1268
-          ],
+          "box_physical": [2548, 1208, 2963, 1268],
           "size_class": "large"
         }
       ]
     },
     {
       "image": "/Users/anand/Desktop/screenshots/Screenshot 2025-03-08 at 8.51.25\u202fPM.png",
-      "physical_size": [
-        3360,
-        2100
-      ],
+      "physical_size": [3360, 2100],
       "backing_scale": 2.0,
       "note": "Fullscreen YouTube video player; targets are generic player-chrome icons only.",
       "targets": [
         {
           "id": "pause_icon",
           "label": "the pause icon in the bottom-left of the video player controls",
-          "box_physical": [
-            100,
-            2020,
-            140,
-            2070
-          ],
+          "box_physical": [100, 2020, 140, 2070],
           "size_class": "large"
         },
         {
           "id": "share_icon",
           "label": "the share/forward arrow icon in the top-right of the video player",
-          "box_physical": [
-            3253,
-            40,
-            3320,
-            97
-          ],
+          "box_physical": [3253, 40, 3320, 97],
           "size_class": "large"
         },
         {
           "id": "cc_icon",
           "label": "the closed-captions 'CC' icon in the player controls",
-          "box_physical": [
-            3015,
-            2028,
-            3068,
-            2070
-          ],
+          "box_physical": [3015, 2028, 3068, 2070],
           "size_class": "large"
         },
         {
           "id": "fullscreen_exit_icon",
           "label": "the exit-fullscreen icon at the far right of the player controls",
-          "box_physical": [
-            3238,
-            2028,
-            3290,
-            2070
-          ],
+          "box_physical": [3238, 2028, 3290, 2070],
           "size_class": "large"
         }
       ]
     },
     {
       "image": "/Users/anand/Desktop/screenshots/Screenshot 2026-05-19 at 10.42.51\u202fPM.png",
-      "physical_size": [
-        3360,
-        2100
-      ],
+      "physical_size": [3360, 2100],
       "backing_scale": 2.0,
       "note": "Full macOS desktop capture (menu bar + Finder + app windows); targets are generic OS chrome only.",
       "targets": [
         {
           "id": "menubar_wifi_icon",
           "label": "the Wi-Fi icon in the macOS menu bar",
-          "box_physical": [
-            2769,
-            15,
-            2800,
-            43
-          ],
+          "box_physical": [2769, 15, 2800, 43],
           "size_class": "large"
         },
         {
           "id": "menubar_spotlight_icon",
           "label": "the Spotlight search (magnifying glass) icon in the macOS menu bar",
-          "box_physical": [
-            2839,
-            15,
-            2869,
-            43
-          ],
+          "box_physical": [2839, 15, 2869, 43],
           "size_class": "large"
         },
         {
           "id": "menubar_control_center_icon",
           "label": "the Control Center icon in the macOS menu bar",
-          "box_physical": [
-            2967,
-            15,
-            2997,
-            43
-          ],
+          "box_physical": [2967, 15, 2997, 43],
           "size_class": "large"
         },
         {
           "id": "window_traffic_light_close",
           "label": "the red close button of the frontmost app window",
-          "box_physical": [
-            693,
-            137,
-            722,
-            166
-          ],
+          "box_physical": [693, 137, 722, 166],
           "size_class": "large"
         },
         {
           "id": "move_to_bin_button",
           "label": "the blue 'Move to Bin' button in the alert dialog",
-          "box_physical": [
-            1689,
-            882,
-            1912,
-            936
-          ],
+          "box_physical": [1689, 882, 1912, 936],
           "size_class": "large"
         }
       ]
     },
     {
       "image": "/Users/anand/Desktop/screenshots/Screenshot 2026-06-08 at 4.57.41\u202fPM.png",
-      "physical_size": [
-        3360,
-        2100
-      ],
+      "physical_size": [3360, 2100],
       "backing_scale": 2.0,
       "note": "Apartment-listing website with a floor-plan modal open; targets are generic UI chrome only.",
       "targets": [
         {
           "id": "modal_close_x",
           "label": "the white 'X' close icon on the teal header of the modal panel",
-          "box_physical": [
-            2950,
-            455,
-            2978,
-            485
-          ],
+          "box_physical": [2950, 455, 2978, 485],
           "size_class": "large"
         },
         {
           "id": "carousel_left_chevron",
           "label": "the left-pointing chevron arrow for the image carousel",
-          "box_physical": [
-            397,
-            937,
-            417,
-            967
-          ],
+          "box_physical": [397, 937, 417, 967],
           "size_class": "small"
         },
         {
           "id": "lease_now_button",
           "label": "the teal 'Lease Now' button",
-          "box_physical": [
-            2735,
-            603,
-            2923,
-            675
-          ],
+          "box_physical": [2735, 603, 2923, 675],
           "size_class": "large"
         },
         {
           "id": "window_traffic_light_close",
           "label": "the red traffic-light close button, top-left of the browser window",
-          "box_physical": [
-            25,
-            25,
-            58,
-            58
-          ],
+          "box_physical": [25, 25, 58, 58],
           "size_class": "large"
         }
       ]
     },
     {
       "image": "/Users/anand/Desktop/screenshots/Screenshot 2026-05-22 at 10.45.17\u202fPM.png",
-      "physical_size": [
-        3360,
-        2100
-      ],
+      "physical_size": [3360, 2100],
       "backing_scale": 2.0,
       "note": "Fullscreen YouTube video player; targets are generic player/social-row icons only.",
       "targets": [
         {
           "id": "play_icon",
           "label": "the play-triangle icon in the bottom-left of the video player controls",
-          "box_physical": [
-            50,
-            2022,
-            87,
-            2068
-          ],
+          "box_physical": [50, 2022, 87, 2068],
           "size_class": "large"
         },
         {
           "id": "cc_icon",
           "label": "the closed-captions 'CC' icon in the player controls",
-          "box_physical": [
-            3063,
-            2023,
-            3110,
-            2070
-          ],
+          "box_physical": [3063, 2023, 3110, 2070],
           "size_class": "large"
         },
         {
           "id": "like_icon",
           "label": "the thumbs-up 'like' icon below the video",
-          "box_physical": [
-            2798,
-            1883,
-            2835,
-            1920
-          ],
+          "box_physical": [2798, 1883, 2835, 1920],
           "size_class": "large"
         },
         {
           "id": "share_icon",
           "label": "the share/forward arrow icon below the video, right of the comment icon",
-          "box_physical": [
-            3068,
-            1883,
-            3110,
-            1920
-          ],
+          "box_physical": [3068, 1883, 3110, 1920],
           "size_class": "large"
         }
       ]
     },
     {
       "image": "/Users/anand/Desktop/screenshots/Screenshot 2026-06-29 at 11.13.41\u202fPM.png",
-      "physical_size": [
-        3360,
-        2100
-      ],
+      "physical_size": [3360, 2100],
       "backing_scale": 2.0,
       "note": "Bus-ticket booking site (Wanderu); targets are generic page chrome only, not trip/passenger details.",
       "targets": [
         {
           "id": "browser_back_arrow",
           "label": "the browser's back-navigation chevron, top-left of the window",
-          "box_physical": [
-            32,
-            110,
-            50,
-            132
-          ],
+          "box_physical": [32, 110, 50, 132],
           "size_class": "small"
         },
         {
           "id": "transfers_dropdown_chevron",
           "label": "the small down-chevron on the '0 transfers' dropdown",
-          "box_physical": [
-            923,
-            1015,
-            943,
-            1028
-          ],
+          "box_physical": [923, 1015, 943, 1028],
           "size_class": "small"
         },
         {
           "id": "rating_star_icon",
           "label": "the blue star icon next to the '4.3 stars' rating",
-          "box_physical": [
-            933,
-            788,
-            963,
-            815
-          ],
+          "box_physical": [933, 788, 963, 815],
           "size_class": "large"
         },
         {
           "id": "checkout_button",
           "label": "the red 'CHECKOUT' button",
-          "box_physical": [
-            700,
-            1130,
-            1300,
-            1230
-          ],
+          "box_physical": [700, 1130, 1300, 1230],
           "size_class": "large"
         }
       ]

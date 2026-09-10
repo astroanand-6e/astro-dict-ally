@@ -630,6 +630,91 @@ async changeVlmHttpAutostartCwdSetting(cwd: string) : Promise<Result<null, strin
     else return { status: "error", error: e  as any };
 }
 },
+async changeTtsEnabledSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_tts_enabled_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeTtsHttpBaseUrlSetting(baseUrl: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_tts_http_base_url_setting", { baseUrl }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeTtsHttpAutostartCommandSetting(command: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_tts_http_autostart_command_setting", { command }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeTtsHttpAutostartCwdSetting(cwd: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_tts_http_autostart_cwd_setting", { cwd }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeTtsVoiceSetting(voice: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_tts_voice_setting", { voice }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Starts the TTS server (or adopts one already running) and returns what it
+ * can speak.
+ * 
+ * Returns the server's own `/config` rather than a bool so the settings pane
+ * lists the languages and voices the running process actually has, instead
+ * of a list hardcoded in the frontend that would drift the moment
+ * `server/tts/registry.py` changes.
+ */
+async ttsStart() : Promise<Result<TtsServerConfig, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("tts_start") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The last `/config` this client saw, without touching the network.
+ * 
+ * `None` means "we have never reached the server", which the pane renders as
+ * "not running" — distinct from `tts_start`'s errors, which mean "we tried
+ * and here is why it failed".
+ */
+async ttsConfig() : Promise<TtsServerConfig | null> {
+    return await TAURI_INVOKE("tts_config");
+},
+/**
+ * Speaks `text` through the user's selected output device, returning the
+ * languages whose spans failed.
+ * 
+ * A non-empty return is still a success: `server/tts/router.py` is explicit
+ * that partial speech beats no speech, so a Hindi span hitting the
+ * unimplemented sink must not discard the English that synthesized fine
+ * around it. The pane surfaces the list as a warning next to the preview
+ * rather than as an error dialog.
+ */
+async ttsPreview(text: string) : Promise<Result<string[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("tts_preview", { text }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 /**
  * Starts a new cua-agent run against `goal`, returning its `run_id`
  * immediately — the run's eventual outcome arrives via the
@@ -1346,7 +1431,7 @@ vlm_http_autostart_command?: string;
  * Working directory `vlm_http_autostart_command` runs in — mirrors
  * `http_asr_autostart_cwd`.
  */
-vlm_http_autostart_cwd?: string; onboarding_completed?: boolean; always_on_microphone?: boolean; selected_microphone?: string | null; clamshell_microphone?: string | null; selected_output_device?: string | null; translate_to_english?: boolean; selected_language?: string; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; keyboard_implementation?: KeyboardImplementation; show_tray_icon?: boolean; paste_delay_ms?: number; paste_delay_after_ms?: number; 
+vlm_http_autostart_cwd?: string; tts_enabled?: boolean; tts_http_base_url?: string; tts_http_autostart_command?: string; tts_http_autostart_cwd?: string; tts_voice?: string; onboarding_completed?: boolean; always_on_microphone?: boolean; selected_microphone?: string | null; clamshell_microphone?: string | null; selected_output_device?: string | null; translate_to_english?: boolean; selected_language?: string; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; keyboard_implementation?: KeyboardImplementation; show_tray_icon?: boolean; paste_delay_ms?: number; paste_delay_after_ms?: number; 
 /**
  * Debug-gated ("beta") receipt-sequenced paste: restore the clipboard only
  * after the target app actually reads the transcript, instead of after a
@@ -1604,6 +1689,19 @@ export type StreamWorkKind = "transcribing" | "polishing"
  */
 export type Theme = "system" | "light" | "dark"
 export type TranscribeAcceleratorSetting = "auto" | "cpu" | "gpu"
+/**
+ * One language's engine, as reported by `/config`.
+ */
+export type TtsEngineInfo = { name: string; voice: string | null; sample_rate: number; model_disk_size_mb: number | null }
+/**
+ * `/config`'s body — mirrors `vlm_client::VlmServerConfig`.
+ * 
+ * `languages` lists only what has a real engine behind it. Anything else
+ * routes to `fallback`, which produces a failed span rather than audio, so
+ * the settings pane uses this to mark a language unavailable instead of
+ * letting the user select silence.
+ */
+export type TtsServerConfig = { languages: string[]; engines: Partial<{ [key in string]: TtsEngineInfo }>; fallback: string; allow_hindi_voices: boolean }
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
 export type WindowsMicrophonePermissionStatus = { supported: boolean; overall_access: PermissionAccess; device_access: PermissionAccess; app_access: PermissionAccess; desktop_app_access: PermissionAccess }
 

@@ -11,8 +11,11 @@ anyone, and no number computed from these files means anything about any model.
 `example_evalset.jsonl` — one record per utterance:
 
 ```json
-{"utt_id": "ex-001", "reference": "Mumbai mein aaj weather kaisa hai",
- "tags": ["neutral", "hi", "hi", "en", "hi", "hi"]}
+{
+  "utt_id": "ex-001",
+  "reference": "Mumbai mein aaj weather kaisa hai",
+  "tags": ["neutral", "hi", "hi", "en", "hi", "hi"]
+}
 ```
 
 `tags` is one language tag per whitespace token of `reference`

@@ -35,7 +35,7 @@ outstanding job). So:
 > that measures nothing and reads like accuracy. That is the failure mode this
 > whole harness is built to avoid.
 
-What *is* measurable without ground truth is whether a model is **internally
+What _is_ measurable without ground truth is whether a model is **internally
 coherent about orthography**, how **fast** it is, how much **memory** it costs,
 and how far the models are from **each other**. Those are the four things below.
 
@@ -53,17 +53,17 @@ disagreement. `corpus_script_split`, `off_script_rate` and
 Sorted by cross-script lexeme instability, then policy purity — the two numbers
 that actually discriminate on this corpus.
 
-| # | model | script_consist. | lexeme_stab. | cross-script unstable | policy purity | off-script | no output | load s | p50 ms | p95 ms | rtfx | peak RSS MB |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **1** | **qwen3-asr-1.7b** (8-bit) | 1.000 | 0.913 | **4 / 150** | **0.920** | 1.3 % | 0 % | 2.5 | 434 | 1220 | 9.2 | 3117 |
-| 2 | qwen3-asr-0.6b (8-bit) | 1.000 | 0.919 | 9 / 148 | 0.875 | 5.3 % | 0 % | 2.5 | **241** | **518** | 17.9 | 1652 |
-| 3 | whisper-large-v3-turbo | 1.000 | 0.893 | 12 / 140 | **0.529** | **10.5 %** | 0 % | 1.3 | 419 | **1805** | 8.9 | 1930 |
-| — | parakeet-tdt-0.6b-v3 | 1.000\* | 1.000\* | 0 / 92\* | 1.000\* | 0 % | **9.2 %** | **0.9** | **106** | **188** | **38.3** | **1106** |
+| #     | model                      | script_consist. | lexeme_stab. | cross-script unstable | policy purity | off-script | no output | load s  | p50 ms  | p95 ms   | rtfx     | peak RSS MB |
+| ----- | -------------------------- | --------------- | ------------ | --------------------- | ------------- | ---------- | --------- | ------- | ------- | -------- | -------- | ----------- |
+| **1** | **qwen3-asr-1.7b** (8-bit) | 1.000           | 0.913        | **4 / 150**           | **0.920**     | 1.3 %      | 0 %       | 2.5     | 434     | 1220     | 9.2      | 3117        |
+| 2     | qwen3-asr-0.6b (8-bit)     | 1.000           | 0.919        | 9 / 148               | 0.875         | 5.3 %      | 0 %       | 2.5     | **241** | **518**  | 17.9     | 1652        |
+| 3     | whisper-large-v3-turbo     | 1.000           | 0.893        | 12 / 140              | **0.529**     | **10.5 %** | 0 %       | 1.3     | 419     | **1805** | 8.9      | 1930        |
+| —     | parakeet-tdt-0.6b-v3       | 1.000\*         | 1.000\*      | 0 / 92\*              | 1.000\*       | 0 %        | **9.2 %** | **0.9** | **106** | **188**  | **38.3** | **1106**    |
 
 \* **Parakeet's perfect orthography scores are an artifact and must not be quoted
 as a win.** parakeet-tdt-0.6b-v3 emitted Latin script on 69/76 clips and Devanagari
 on **zero**. It cannot be script-inconsistent because it has no Indic script to be
-inconsistent *with*; it Anglicises Hindi/Gujarati speech into English-looking
+inconsistent _with_; it Anglicises Hindi/Gujarati speech into English-looking
 strings (`Kem chho chho` → `Kim Choson`; `Hai kaka shukro cho kem cho majama` →
 `Haikaga sugaros or chems or majama`) and returned **nothing at all** on 7 clips.
 It is ranked out, not first. This is exactly the case a reference-free metric can
@@ -91,7 +91,7 @@ batch-file latencies on 16 kHz WAVs, not the end-to-end dictation path.
   exactly one way across all 76 clips. Lexemes are identified by folding each
   surface form through `eval/score.py`, restricted to lexemes seen ≥2 times.
 - **cross-script unstable** — the subset of unstable lexemes whose surface forms
-  differ *in script* (`to`/`तो`, `file`/`फाइल`). This is the `ढंग`/`dhang` defect
+  differ _in script_ (`to`/`तो`, `file`/`फाइल`). This is the `ढंग`/`dhang` defect
   verbatim and is the only part of `lexeme_stability` that is safe to read as
   evidence. The remainder are same-script pairs (`कम`/`काम`, `बट`/`बात`) which are
   often two genuinely different words collapsed by the variant folding, not a
@@ -120,7 +120,7 @@ a foreign script on **8/76 clips** (Japanese `それではまた`, Russian
 `И так, что не укрепление…`, Urdu `تو میری باتیں تو سمجھ سکتا ہے`).
 
 qwen3-asr-0.6b produced Devanagari+Latin mixed output on **36/72** utterances — the
-highest intra-utterance mixing in the set. Per the metric that is *legitimate*
+highest intra-utterance mixing in the set. Per the metric that is _legitimate_
 code-switching, not a violation, and it is reported here descriptively, not as a
 defect.
 
@@ -147,37 +147,38 @@ mean 0.807 on clips <3 s (n=22) vs 0.617 on clips ≥6 s (n=24).
 
 Top 20 by divergence (full 76-row list in the JSON):
 
-| # | utt_id | tier rank | dur s | divergence | empty outs | tags | shipping-ASR hypothesis (NOT a reference) |
-|---|---|---|---|---|---|---|---|
-| 1 | `U0260` | 72 | 1.7 | 1.000 | 0 | SHORT|SWITCH | Jai samnarayan |
-| 2 | `U0677` | 75 | 1.8 | 1.000 | 0 | SHORT|SWITCH | matra jo tak bhi |
-| 3 | `U0680` | 52 | 4.4 | 0.967 | 0 | SWITCH | iska trending good screen hai isko english ka |
-| 4 | `U0258` | 38 | 2.4 | 0.958 | 0 | SWITCH | Tu meri baatein toh samajh sakta hai |
-| 5 | `U0682` | 53 | 2.3 | 0.954 | 0 | SWITCH | Status dikhunga na rahega toh saath mein |
-| 6 | `U0239` | 9 | 1.2 | 0.944 | 0 | ARTIFACT|GUJARATI|SHORT|SWITCH | Kem chho chho |
-| 7 | `U0241` | 70 | 1.6 | 0.944 | 0 | SHORT|SWITCH | So jai maa |
-| 8 | `U0642` | 29 | 3.4 | 0.938 | 0 | GUJARATI|SWITCH | Hai kaka shukro cho kem cho majama |
-| 9 | `U0753` | 76 | 1.9 | 0.933 | 0 | SHORT|SWITCH | MLXVLM se chal raha hai |
-| 10 | `U0261` | 28 | 3.8 | 0.907 | 0 | GUJARATI|SWITCH | Saaru kevay aanu paratha jammano ajhe |
-| 11 | `U0394` | 39 | 9.4 | 0.872 | 0 | SWITCH | bol kuch kya bolo kuch bhi bolta ja acha tune woh daala |
-| 12 | `U0749` | 67 | 2.1 | 0.867 | 0 | SWITCH | ki main upload kaise karu |
-| 13 | `U0445` | 5 | 13.3 | 0.856 | 0 | LONG|NUMBER|SWITCH|TECH|TECH_IN_HI_FRAME | to uske jagah pe aisa custom design karwa sakte hai mod |
-| 14 | `U0737` | 56 | 2.9 | 0.854 | 1 | SWITCH | Toh kya abhi proper upstream mein hai kya? |
-| 15 | `U0673` | 33 | 9.8 | 0.849 | 0 | ARTIFACT|SWITCH | So abhi tak mere ko summarize karke kya kya push kiya l |
-| 16 | `U0690` | 21 | 3.8 | 0.843 | 0 | SWITCH|TECH|TECH_IN_HI_FRAME | Maine public bana di repository ko hugging face pe. |
-| 17 | `U0242` | 10 | 4.5 | 0.833 | 0 | GUJARATI|PROPNOUN|SWITCH | bhai tane Gujarati samaj pada ja to Gujarati mein respo |
-| 18 | `U0238` | 31 | 1.9 | 0.833 | 0 | GUJARATI|SHORT|SWITCH | Hello, kem cho? |
-| 19 | `U0654` | 47 | 2.5 | 0.833 | 0 | SWITCH | aur woh bahut achcha kaam kar raha hai |
-| 20 | `U0450` | 66 | 2.4 | 0.833 | 0 | SWITCH | main janta hoonge matlab |
+| #   | utt_id  | tier rank | dur s | divergence | empty outs | tags     | shipping-ASR hypothesis (NOT a reference)               |
+| --- | ------- | --------- | ----- | ---------- | ---------- | -------- | ------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------- | ---------------- | ------------------------------------------------------- |
+| 1   | `U0260` | 72        | 1.7   | 1.000      | 0          | SHORT    | SWITCH                                                  | Jai samnarayan                                          |
+| 2   | `U0677` | 75        | 1.8   | 1.000      | 0          | SHORT    | SWITCH                                                  | matra jo tak bhi                                        |
+| 3   | `U0680` | 52        | 4.4   | 0.967      | 0          | SWITCH   | iska trending good screen hai isko english ka           |
+| 4   | `U0258` | 38        | 2.4   | 0.958      | 0          | SWITCH   | Tu meri baatein toh samajh sakta hai                    |
+| 5   | `U0682` | 53        | 2.3   | 0.954      | 0          | SWITCH   | Status dikhunga na rahega toh saath mein                |
+| 6   | `U0239` | 9         | 1.2   | 0.944      | 0          | ARTIFACT | GUJARATI                                                | SHORT                                                   | SWITCH                                                  | Kem chho chho    |
+| 7   | `U0241` | 70        | 1.6   | 0.944      | 0          | SHORT    | SWITCH                                                  | So jai maa                                              |
+| 8   | `U0642` | 29        | 3.4   | 0.938      | 0          | GUJARATI | SWITCH                                                  | Hai kaka shukro cho kem cho majama                      |
+| 9   | `U0753` | 76        | 1.9   | 0.933      | 0          | SHORT    | SWITCH                                                  | MLXVLM se chal raha hai                                 |
+| 10  | `U0261` | 28        | 3.8   | 0.907      | 0          | GUJARATI | SWITCH                                                  | Saaru kevay aanu paratha jammano ajhe                   |
+| 11  | `U0394` | 39        | 9.4   | 0.872      | 0          | SWITCH   | bol kuch kya bolo kuch bhi bolta ja acha tune woh daala |
+| 12  | `U0749` | 67        | 2.1   | 0.867      | 0          | SWITCH   | ki main upload kaise karu                               |
+| 13  | `U0445` | 5         | 13.3  | 0.856      | 0          | LONG     | NUMBER                                                  | SWITCH                                                  | TECH                                                    | TECH_IN_HI_FRAME | to uske jagah pe aisa custom design karwa sakte hai mod |
+| 14  | `U0737` | 56        | 2.9   | 0.854      | 1          | SWITCH   | Toh kya abhi proper upstream mein hai kya?              |
+| 15  | `U0673` | 33        | 9.8   | 0.849      | 0          | ARTIFACT | SWITCH                                                  | So abhi tak mere ko summarize karke kya kya push kiya l |
+| 16  | `U0690` | 21        | 3.8   | 0.843      | 0          | SWITCH   | TECH                                                    | TECH_IN_HI_FRAME                                        | Maine public bana di repository ko hugging face pe.     |
+| 17  | `U0242` | 10        | 4.5   | 0.833      | 0          | GUJARATI | PROPNOUN                                                | SWITCH                                                  | bhai tane Gujarati samaj pada ja to Gujarati mein respo |
+| 18  | `U0238` | 31        | 1.9   | 0.833      | 0          | GUJARATI | SHORT                                                   | SWITCH                                                  | Hello, kem cho?                                         |
+| 19  | `U0654` | 47        | 2.5   | 0.833      | 0          | SWITCH   | aur woh bahut achcha kaam kar raha hai                  |
+| 20  | `U0450` | 66        | 2.4   | 0.833      | 0          | SWITCH   | main janta hoonge matlab                                |
+
 The shortlist is dominated by two clip types, both of which the ranking table
 cannot see:
 
 1. **Short Gujarati/Hindi greetings and proper nouns** (`Kem chho chho`,
    `Jai samnarayan`, `So jai maa`, `Hello, kem cho?`). On these, models do not
-   disagree about *words* — they disagree about *which language they heard*, and
+   disagree about _words_ — they disagree about _which language they heard_, and
    fall out of the corpus entirely. On U0677 (1.8 s) the four outputs were
    Japanese, English, Chinese and Chinese. On U0239 (`Kem chho chho`): `Game
-   chosen` / `Kim Choson` / `game chơi xong.` / `game结束。`
+chosen` / `Kim Choson` / `game chơi xong.` / `game结束。`
 2. **Genuine Hinglish clauses where one model transcribes and the others
    substitute plausible English** (U0680, U0682). These are the clips where a
    human transcript changes a conclusion.
@@ -217,7 +218,7 @@ and every clip where any model produced no output at all.
   No reference transcript exists for a single one of these 76 clips. A model can
   be perfectly self-consistent and consistently wrong; qwen-1.7b's rank-1 finish
   is a coherence result, not a correctness one.
-- That a low-divergence clip was transcribed *correctly*. Four models can agree
+- That a low-divergence clip was transcribed _correctly_. Four models can agree
   and all be wrong — and on the English-only clips (where they agree most) they
   are agreeing on the easy case.
 - That divergence is a per-model error rate. It is symmetric and has no reference;
@@ -244,10 +245,10 @@ comparison of these models on accuracy is unfalsifiable.
 ## 5. Method / provenance
 
 - **Audio**: Tier A = ranks 1–76 of `eval/candidates.csv` (74 `probable_code_switched`
-  + 2 `devanagari`), the corpus's entire code-switch yield per `eval/corpus_triage.md` §5.
-  All 16 kHz mono 16-bit. WAVs are **copied** from
-  `~/Library/Application Support/com.anand.astro/recordings/` into a scratch dir;
-  nothing under `com.anand.astro/` is opened for writing. No audio left the machine.
+  - 2 `devanagari`), the corpus's entire code-switch yield per `eval/corpus_triage.md` §5.
+    All 16 kHz mono 16-bit. WAVs are **copied** from
+    `~/Library/Application Support/com.anand.astro/recordings/` into a scratch dir;
+    nothing under `com.anand.astro/` is opened for writing. No audio left the machine.
 - **Models**: loaded via `wispr.cli.make_adapter` from the read-only wispr-local
   repo, weights from local HF cache with `HF_HUB_OFFLINE=1`. All four loaded; none
   were skipped. The five `.gguf` files under `com.anand.astro/models/` are 0 bytes

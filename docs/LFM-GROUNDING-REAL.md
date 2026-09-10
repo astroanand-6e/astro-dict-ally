@@ -61,10 +61,10 @@ failures, not a units/scale bug hiding behind them.
 
 ### Overall
 
-| Prompt shape | In-box | Rate |
-|---|---|---|
-| `single_target` | 11/34 | 32% |
-| `element_list` | 10/34 | 29% |
+| Prompt shape    | In-box | Rate |
+| --------------- | ------ | ---- |
+| `single_target` | 11/34  | 32%  |
+| `element_list`  | 10/34  | 29%  |
 
 The element-list framing (naming siblings first) does not help here — if
 anything it's marginally worse, same as the small effect T-057 saw on
@@ -72,14 +72,14 @@ synthetic targets. Naming siblings doesn't buy localization accuracy back.
 
 ### By target size class (pooled across both prompt shapes, both families)
 
-| Size class | In-box | Mean error (physical px) | Mean error (points) |
-|---|---|---|---|
-| `small` (≤24px) | **0/14 (0%)** | 266.3px | 133.2px |
-| `large` | 21/54 (39%) | 258.1px | 129.1px |
+| Size class      | In-box        | Mean error (physical px) | Mean error (points) |
+| --------------- | ------------- | ------------------------ | ------------------- |
+| `small` (≤24px) | **0/14 (0%)** | 266.3px                  | 133.2px             |
+| `large`         | 21/54 (39%)   | 258.1px                  | 129.1px             |
 
 This is the headline finding the task predicted: **small targets are a
 complete miss, not just "worse."** 0 for 14, both prompt shapes, both scale
-families — not one hit. Mean error magnitude is actually *similar* between
+families — not one hit. Mean error magnitude is actually _similar_ between
 size classes (~260px physical / ~130pt either way), which says the model
 isn't scaling its error to the target — it's landing somewhere plausible-ish
 on the screen regardless of how big the true target is, and a ~130pt miss
@@ -88,17 +88,17 @@ big button by luck.
 
 ### By backing-scale family
 
-| Family | Backing scale | In-box (both shapes pooled) | Mean error (physical px) | Mean error (points) |
-|---|---|---|---|---|
-| 2880x1800 (1440x900@2x) | 2.0 | 3/16 (19%) | 88.6px | 44.3px |
-| 3360x2100 (1680x1050@2x) | 2.0 | 18/52 (35%) | 312.5px | 156.2px |
+| Family                   | Backing scale | In-box (both shapes pooled) | Mean error (physical px) | Mean error (points) |
+| ------------------------ | ------------- | --------------------------- | ------------------------ | ------------------- |
+| 2880x1800 (1440x900@2x)  | 2.0           | 3/16 (19%)                  | 88.6px                   | 44.3px              |
+| 3360x2100 (1680x1050@2x) | 2.0           | 18/52 (35%)                 | 312.5px                  | 156.2px             |
 
-| Family × size class | In-box | Mean error (phys px / pt) |
-|---|---|---|
-| 2880x1800, small | 0/6 (0%) | 164.6px / 82.4px |
-| 2880x1800, large | 3/10 (30%) | 42.9px / 21.5px |
-| 3360x2100, small | 0/8 (0%) | 342.5px / 171.3px |
-| 3360x2100, large | 18/44 (41%) | 307.0px / 153.5px |
+| Family × size class | In-box      | Mean error (phys px / pt) |
+| ------------------- | ----------- | ------------------------- |
+| 2880x1800, small    | 0/6 (0%)    | 164.6px / 82.4px          |
+| 2880x1800, large    | 3/10 (30%)  | 42.9px / 21.5px           |
+| 3360x2100, small    | 0/8 (0%)    | 342.5px / 171.3px         |
+| 3360x2100, large    | 18/44 (41%) | 307.0px / 153.5px         |
 
 Both families show the same shape (small = 0%, large = meaningfully better
 than zero); the 3360x2100 family's larger absolute pixel error is consistent
@@ -129,22 +129,22 @@ screenshot content? One probe, asked directly against a fixture image
 (content deliberately not reproduced here beyond what's needed to judge
 correctness):
 
-> *"Describe what application and UI elements are visible in this
-> screenshot in one or two sentences."*
+> _"Describe what application and UI elements are visible in this
+> screenshot in one or two sentences."_
 >
-> Model reply (verbatim): *"The screenshot shows a dark-themed application
+> Model reply (verbatim): _"The screenshot shows a dark-themed application
 > interface, likely a streaming or media platform, with sections for 'News,'
 > 'Favorites,' 'Recent Sessions,' and 'Favorites.' The UI includes a
 > notification about a new version of AnyDesk, a download button, and
 > various thumbnails of different sessions or streams, each with a unique
 > background image and a numerical identifier. The top right corner displays
-> the user's address and a lock icon, indicating a secure connection."*
+> the user's address and a lock icon, indicating a secure connection."_
 
 This is correct — it accurately named the app (AnyDesk), its sections, the
 update notification, and the thumbnail grid, matching that fixture's actual
 content. **The model is not blind.** It perceives and describes real-screen
 content accurately at a whole-image level. The failure measured above is
-specifically a *localization* failure — going from "I can see there's a
+specifically a _localization_ failure — going from "I can see there's a
 close button" to "here are its four correct corner coordinates" — not a
 perception failure. That distinction matters for what (if anything) would
 fix this: better prompting for description won't help; this needs either a
@@ -164,7 +164,7 @@ bucket, itself only 39%) means even big-button-scale clicks would be wrong
 more often than right if VLM-bbox output were wired directly to a click
 driver today.
 
-What *is* solid, and shouldn't be re-litigated: the **coordinate-space
+What _is_ solid, and shouldn't be re-litigated: the **coordinate-space
 chain itself is correct** — model output → physical pixels → points survives
 contact with two different real Retina backing scales with zero measurable
 drift (ratio 1.999 mean, 68/68 samples). If this pipeline is fixed to be

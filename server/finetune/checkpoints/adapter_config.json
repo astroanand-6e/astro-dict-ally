@@ -1,0 +1,21 @@
+{
+  "base_model": "astroanand/astro-code-switch-0.5_7.9B",
+  "lora_rank": 16,
+  "epochs": 3,
+  "targeted_lexemes": [
+    "to",
+    "ke",
+    "1",
+    "raha",
+    "hun",
+    "is",
+    "aisa",
+    "main",
+    "vo",
+    "kar",
+    "ne",
+    "tha",
+    "ye"
+  ],
+  "final_loss": 0.119
+}

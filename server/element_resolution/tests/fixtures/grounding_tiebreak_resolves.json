@@ -1,9 +1,21 @@
 {
   "description": "Two 'Open' buttons in the same window (AX text/role/enabled disambiguators exhausted). This used to be resolved by a grounding hint point tiebreaker (T-062's disambiguator #4) -- T-067 measured that signal at 0/14 on small real-screen targets and removed it from the Rust port with no replacement, and this Python reference now mirrors that removal (docs/ELEMENT-RESOLUTION.md §6). No hint point can rescue this tie anymore: it must stay AMBIGUOUS.",
   "elements": [
-    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "Open", "frame": [50, 50, 80, 30]},
-    {"element_index": 2, "role": "AXButton", "window_id": "win-A", "ax_title": "Open", "frame": [600, 400, 80, 30]}
+    {
+      "element_index": 1,
+      "role": "AXButton",
+      "window_id": "win-A",
+      "ax_title": "Open",
+      "frame": [50, 50, 80, 30]
+    },
+    {
+      "element_index": 2,
+      "role": "AXButton",
+      "window_id": "win-A",
+      "ax_title": "Open",
+      "frame": [600, 400, 80, 30]
+    }
   ],
-  "query": {"label": "Open"},
-  "expected": {"outcome": "ambiguous"}
+  "query": { "label": "Open" },
+  "expected": { "outcome": "ambiguous" }
 }

@@ -4,10 +4,13 @@ mod app_router;
 mod apple_intelligence;
 mod audio_feedback;
 pub mod audio_toolkit;
+pub mod avatar;
 mod catalog;
+pub mod chat_window;
 pub mod cli;
 mod clipboard;
 mod commands;
+pub mod harness_window;
 mod helpers;
 mod input;
 mod llm_client;
@@ -208,6 +211,22 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         settings::get_settings(app_handle).vlm_http_base_url,
     ));
 
+    // Third server, same shape: speech *out* (`server/tts/serve_http.py`).
+    // Constructing it is inert — no process, no socket, no model — until
+    // something calls `ensure_running` or `synthesize`, so it is built
+    // unconditionally here and gated on `tts_enabled` at the points that
+    // actually cost something.
+    let tts_client = Arc::new(managers::tts_client::HttpTtsClient::new(
+        settings::get_settings(app_handle).tts_http_base_url,
+    ));
+
+    // Fourth server, same shape again: the reply brain that streams answers
+    // for Surface B (`server/s2s/serve_http.py`). Inert until used, like the
+    // three above.
+    let chat_client = Arc::new(managers::chat_client::HttpChatClient::new(
+        settings::get_settings(app_handle).s2s_http_base_url,
+    ));
+
     // The MCP client + turn-loop layer (`managers::cua_agent`) that drives
     // `cua-driver` and the VLM server together — see
     // `managers::cua_agent::manager`'s module doc comment. App-scoped like
@@ -235,6 +254,8 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(clicky_client.clone());
     app_handle.manage(cua_driver_client.clone());
     app_handle.manage(vlm_client.clone());
+    app_handle.manage(tts_client.clone());
+    app_handle.manage(chat_client.clone());
     app_handle.manage(cua_agent_manager.clone());
     app_handle.manage(tray::CurrentTrayIconState::new());
 
@@ -323,6 +344,51 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         }
     }
 
+    // And once more for TTS, gated on `tts_enabled`. A failure here is a
+    // warning, never fatal: an app that cannot speak still dictates, and
+    // taking the whole launch down because a voice server did not come up
+    // would trade a degraded feature for a dead app.
+    {
+        let settings = settings::get_settings(app_handle);
+        if settings.tts_enabled {
+            let tts_client = tts_client.clone();
+            tauri::async_runtime::spawn(async move {
+                let result = tauri::async_runtime::spawn_blocking(move || {
+                    tts_client.ensure_running(
+                        &settings.tts_http_autostart_command,
+                        &settings.tts_http_autostart_cwd,
+                    )
+                })
+                .await;
+                if let Err(e) = result.unwrap_or_else(|e| Err(anyhow::anyhow!("{}", e))) {
+                    log::warn!("TTS server did not start at launch: {}", e);
+                }
+            });
+        }
+    }
+
+    // And once more for the reply brain, gated on `s2s_enabled`. Same
+    // warn-don't-die rule as TTS, and for a sharper reason: Surface A
+    // (dictation) must keep working when Surface B's server does not come up.
+    {
+        let settings = settings::get_settings(app_handle);
+        if settings.s2s_enabled {
+            let chat_client = chat_client.clone();
+            tauri::async_runtime::spawn(async move {
+                let result = tauri::async_runtime::spawn_blocking(move || {
+                    chat_client.ensure_running(
+                        &settings.s2s_http_autostart_command,
+                        &settings.s2s_http_autostart_cwd,
+                    )
+                })
+                .await;
+                if let Err(e) = result.unwrap_or_else(|e| Err(anyhow::anyhow!("{}", e))) {
+                    log::warn!("Reply server did not start at launch: {}", e);
+                }
+            });
+        }
+    }
+
     // Note: Shortcuts are NOT initialized here.
     // The frontend is responsible for calling the `initialize_shortcuts` command
     // after permissions are confirmed (on macOS) or after onboarding completes.
@@ -393,6 +459,15 @@ fn initialize_core_logic(app_handle: &AppHandle) {
 
     let tray = tray_builder
         .on_menu_event(|app, event| match event.id.as_ref() {
+            "chat" => {
+                let _ = chat_window::open_or_focus_chat(app);
+            }
+            "harness" => {
+                let _ = harness_window::open_or_focus_harness(app);
+            }
+            "avatar" => {
+                avatar::toggle_avatar(app, None);
+            }
             "settings" => {
                 show_main_window(app);
             }
@@ -842,6 +917,14 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_vlm_http_base_url_setting,
             shortcut::change_vlm_http_autostart_command_setting,
             shortcut::change_vlm_http_autostart_cwd_setting,
+            shortcut::change_tts_enabled_setting,
+            shortcut::change_tts_http_base_url_setting,
+            shortcut::change_tts_http_autostart_command_setting,
+            shortcut::change_tts_http_autostart_cwd_setting,
+            shortcut::change_tts_voice_setting,
+            shortcut::tts_start,
+            shortcut::tts_config,
+            shortcut::tts_preview,
             shortcut::cua_agent_start,
             shortcut::cua_agent_abort,
             shortcut::cua_agent_status,
@@ -869,6 +952,15 @@ pub fn run(cli_args: CliArgs) {
             commands::check_apple_intelligence_available,
             commands::initialize_enigo,
             commands::initialize_shortcuts,
+            commands::open_harness_window,
+            commands::chat::open_chat_window,
+            commands::chat::chat_send_message,
+            commands::chat::chat_cancel,
+            commands::toggle_avatar_window,
+            commands::set_avatar_tracking_mode,
+            commands::is_avatar_tracking_mode,
+            commands::is_avatar_window_visible,
+            commands::get_active_window_target,
             commands::models::get_available_models,
             commands::models::get_model_info,
             commands::models::download_model,
@@ -1155,6 +1247,17 @@ pub fn run(cli_args: CliArgs) {
             let tray_available = settings.show_tray_icon && !cli_args.no_tray;
             if should_force_show || !should_hide || !tray_available {
                 show_main_window(&app_handle);
+            }
+
+            // Initialize the windowless avatar panel
+            avatar::create_avatar(&app_handle);
+
+            if cli_args.harness {
+                let _ = harness_window::open_or_focus_harness(&app_handle);
+            }
+
+            if cli_args.avatar {
+                avatar::show_avatar(&app_handle);
             }
 
             Ok(())

@@ -1,8 +1,14 @@
 {
   "description": "Icon-only close button: no AXTitle at all, only AXDescription carries the human-readable label.",
   "elements": [
-    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": null, "ax_description": "Close"}
+    {
+      "element_index": 1,
+      "role": "AXButton",
+      "window_id": "win-A",
+      "ax_title": null,
+      "ax_description": "Close"
+    }
   ],
-  "query": {"label": "Close"},
-  "expected": {"outcome": "match", "element_index": 1}
+  "query": { "label": "Close" },
+  "expected": { "outcome": "match", "element_index": 1 }
 }

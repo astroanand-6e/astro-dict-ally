@@ -1,9 +1,21 @@
 {
   "description": "AXTitle/AXDescription disagree about what an element is called, and a decorative static-text caption echoes the same word as a real button's AXDescription. The clickable AXButton must win over the AXStaticText decoy even though both match at the same text tier.",
   "elements": [
-    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "OK", "ax_description": "Confirm", "ax_help": "Press to confirm"},
-    {"element_index": 2, "role": "AXStaticText", "window_id": "win-A", "ax_title": "Confirm"}
+    {
+      "element_index": 1,
+      "role": "AXButton",
+      "window_id": "win-A",
+      "ax_title": "OK",
+      "ax_description": "Confirm",
+      "ax_help": "Press to confirm"
+    },
+    {
+      "element_index": 2,
+      "role": "AXStaticText",
+      "window_id": "win-A",
+      "ax_title": "Confirm"
+    }
   ],
-  "query": {"label": "Confirm"},
-  "expected": {"outcome": "match", "element_index": 1}
+  "query": { "label": "Confirm" },
+  "expected": { "outcome": "match", "element_index": 1 }
 }

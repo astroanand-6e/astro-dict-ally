@@ -49,7 +49,7 @@ pre-existing warnings elsewhere in the tree, plus an expected "never used" on
 ## 2. Why "adopt-or-spawn" means something different here
 
 `HttpAsrClient` and `ClickyClient` both front an HTTP server on a TCP port. "Adopt" for
-them means: probe the port, and if *anything* answers there — this manager's own child,
+them means: probe the port, and if _anything_ answers there — this manager's own child,
 a process the user started by hand, a leftover from a previous Astro launch — treat it
 as already running and don't spawn a second one. A port is a shared OS-level resource a
 second, unrelated process can observe and speak to.
@@ -59,10 +59,10 @@ one process that spawned it. Those pipes are anonymous and process-private — t
 way for a second, unrelated process to discover and attach to someone else's already-open
 stdio pipe the way it can dial a TCP port. So there are only two states that can exist
 from this manager's point of view: "I already hold a live child" and "nothing is
-running yet." `ensure_running()` therefore only ever adopts *its own* previously-spawned
+running yet." `ensure_running()` therefore only ever adopts _its own_ previously-spawned
 child (tracked in `Arc<Mutex<Option<Child>>>`) and spawns in every other case. This is a
 narrower, more honest "adopt" than the HTTP managers': it cannot detect or refuse to
-double-spawn against some *other* already-running `cua-driver` process started by, say,
+double-spawn against some _other_ already-running `cua-driver` process started by, say,
 Clicky itself. That gap is real and worth calling out rather than silently forcing the
 HTTP-manager analogy to fit — see §4 for why it doesn't currently matter in practice.
 

@@ -1,8 +1,13 @@
 {
   "description": "The app is localized; the only 'Save'-shaped control is labeled in Arabic with no English AXDescription/AXHelp fallback. The model's English label has nothing to match — must refuse, not guess the only plausible button.",
   "elements": [
-    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "حفظ"}
+    {
+      "element_index": 1,
+      "role": "AXButton",
+      "window_id": "win-A",
+      "ax_title": "حفظ"
+    }
   ],
-  "query": {"label": "Save"},
-  "expected": {"outcome": "not_found"}
+  "query": { "label": "Save" },
+  "expected": { "outcome": "not_found" }
 }

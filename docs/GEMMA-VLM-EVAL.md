@@ -31,14 +31,14 @@ it first. For Gemma:
   `[600,50,680,100]`, a 150x60px "blue square" at `[50,400,200,460]`, and a
   16x16px "green square" — menu-bar-icon scale — at `[20,10,36,26]`), asked
   with the SAME prompt shape `grounding_bench.py` already uses for LFM
-  (*"...return its bounding box as [xmin, ymin, xmax, ymax], normalized
-  integer coordinates in 0-1000..."*):
+  (_"...return its bounding box as [xmin, ymin, xmax, ymax], normalized
+  integer coordinates in 0-1000..."_):
 
-  | Target | True box (physical px) | True box, normalized/1000 xyxy | Model's raw reply |
-  |---|---|---|---|
-  | red square (60x50) | `[600,50,680,100]` | `[750,100,850,200]` | `[749, 96, 854, 204]` |
-  | blue square (150x60) | `[50,400,200,460]` | `[62.5,800,250,920]` | `[60, 800, 240, 920]` |
-  | green square (16x16, small-scale) | `[20,10,36,26]` | `[25,20,45,52]` | `[15, 15, 45, 45]` (stable across 3 repeats) |
+  | Target                            | True box (physical px) | True box, normalized/1000 xyxy | Model's raw reply                            |
+  | --------------------------------- | ---------------------- | ------------------------------ | -------------------------------------------- |
+  | red square (60x50)                | `[600,50,680,100]`     | `[750,100,850,200]`            | `[749, 96, 854, 204]`                        |
+  | blue square (150x60)              | `[50,400,200,460]`     | `[62.5,800,250,920]`           | `[60, 800, 240, 920]`                        |
+  | green square (16x16, small-scale) | `[20,10,36,26]`        | `[25,20,45,52]`                | `[15, 15, 45, 45]` (stable across 3 repeats) |
 
   **Result: when explicitly prompted for `[xmin,ymin,xmax,ymax]` normalized to
   [0,1000], Gemma 4 12B returns exactly that — the same convention LFM used.**
@@ -46,11 +46,12 @@ it first. For Gemma:
   normalized box; the small-target prediction is looser (as expected — this
   is the exact failure mode the task hypothesized) but still in the right
   region, not a different space entirely.
-- **Important side-finding, NOT what we prompt for**: asked *without* an
-  explicit format (*"Find the red square. Return its bounding box."*), Gemma
+
+- **Important side-finding, NOT what we prompt for**: asked _without_ an
+  explicit format (_"Find the red square. Return its bounding box."_), Gemma
   4 12B defaults to its own native Gemini-style shape: a markdown-fenced
   ```json
-  [{"box_2d": [96, 748, 204, 858]}]
+  [{ "box_2d": [96, 748, 204, 858] }]
   ```
   — **`[ymin, xmin, ymax, xmax]` order**, still normalized to [0,1000] (`96`
   ≈ true `y0=100`, `748` ≈ true `x0=750`). A `"point": [y, x]` request
@@ -82,17 +83,17 @@ Run: `HF_HUB_OFFLINE=1 /path/to/venv/bin/python -m server.vlm.grounding_bench --
 
 ### Overall
 
-| Prompt shape | In-box | Rate | LFM's rate (for comparison) |
-|---|---|---|---|
-| `single_target` | 2/34 | **6%** | 32% |
-| `element_list` | 4/34 | **12%** | 29% |
+| Prompt shape    | In-box | Rate    | LFM's rate (for comparison) |
+| --------------- | ------ | ------- | --------------------------- |
+| `single_target` | 2/34   | **6%**  | 32%                         |
+| `element_list`  | 4/34   | **12%** | 29%                         |
 
 ### By target size class (pooled across both prompt shapes)
 
-| Size class | In-box | Mean error (physical px) | Mean error (points) | LFM's in-box rate |
-|---|---|---|---|---|
-| `small` (≤24px) | **0/14 (0%)** | 201.8px | 100.9px | 0/14 (0%) — identical |
-| `large` | 6/54 (11%) | 493.3px | 246.7px | 21/54 (39%) — LFM clearly better |
+| Size class      | In-box        | Mean error (physical px) | Mean error (points) | LFM's in-box rate                |
+| --------------- | ------------- | ------------------------ | ------------------- | -------------------------------- |
+| `small` (≤24px) | **0/14 (0%)** | 201.8px                  | 100.9px             | 0/14 (0%) — identical            |
+| `large`         | 6/54 (11%)    | 493.3px                  | 246.7px             | 21/54 (39%) — LFM clearly better |
 
 **Small targets: same complete miss as LFM (0/14, both models).** Neither
 model localizes menu-bar/toolbar-scale UI chrome from a single-shot
@@ -115,12 +116,12 @@ localization accuracy.
 ### A concrete near-miss vs. a concrete wrong-region miss (both real, both single_target)
 
 - `info_icon` (small, one of the 8 fixtures): true box `[1637.5, 97.5,
-  1661.5, 121.5]` physical px; model raw `[554, 54, 574, 66]` → predicted
+1661.5, 121.5]` physical px; model raw `[554, 54, 574, 66]` → predicted
   center off by 25.2 physical px — a genuine near-miss, in the right
   neighborhood, just not quite in-box. This is the "model isn't blind, its
   aim is off" failure mode.
 - `agreement_checkbox` (large, same fixture set): true box `[650, 1410, 683,
-  1447]`; model raw `[755, 778, 785, 794]` → predicted center off by
+1447]`; model raw `[755, 778, 785, 794]` → predicted center off by
   **1551.2 physical px**, i.e. a different part of the screen entirely. This
   is a wrong-element/wrong-region failure, not a units confusion (the
   numbers are in-range for [0,1000] either way) — most consistent with the
@@ -267,19 +268,19 @@ venv; not fixed here, out of this task's scope.
 
 ### Side-by-side: xyxy vs yxyx, same raw replies
 
-| Prompt shape | xyxy in-box | yxyx in-box |
-|---|---|---|
-| `single_target` | 0/34 (0%) | 0/34 (0%) |
-| `element_list` | 0/34 (0%) | 0/34 (0%) |
+| Prompt shape    | xyxy in-box | yxyx in-box |
+| --------------- | ----------- | ----------- |
+| `single_target` | 0/34 (0%)   | 0/34 (0%)   |
+| `element_list`  | 0/34 (0%)   | 0/34 (0%)   |
 
-| Size class | xyxy in-box | yxyx in-box |
-|---|---|---|
-| `small` (≤24px, pooled both shapes) | 0/14 (0%) | 0/14 (0%) |
-| `large` (pooled both shapes) | 0/54 (0%) | 0/54 (0%) |
+| Size class                          | xyxy in-box | yxyx in-box |
+| ----------------------------------- | ----------- | ----------- |
+| `small` (≤24px, pooled both shapes) | 0/14 (0%)   | 0/14 (0%)   |
+| `large` (pooled both shapes)        | 0/54 (0%)   | 0/54 (0%)   |
 
-| Backing scale | xyxy in-box | yxyx in-box |
-|---|---|---|
-| `2.0` (all 8 fixtures — only scale present in this corpus) | 0/68 (0%) | 0/68 (0%) |
+| Backing scale                                              | xyxy in-box | yxyx in-box |
+| ---------------------------------------------------------- | ----------- | ----------- |
+| `2.0` (all 8 fixtures — only scale present in this corpus) | 0/68 (0%)   | 0/68 (0%)   |
 
 Mean center error across all 68 scored replies: **xyxy 746.7px physical,
 yxyx 1631.3px physical** — yxyx is over 2x WORSE, not better.

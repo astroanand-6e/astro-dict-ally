@@ -4,7 +4,7 @@
 teammate) with enough verified context to keep building without re-deriving anything.
 
 **How to read this.** Everything under "Verified" was checked by running a command or reading
-code on 2026-08-30. Everything under "Claimed" comes from notes written earlier and has *not*
+code on 2026-08-30. Everything under "Claimed" comes from notes written earlier and has _not_
 been re-verified — treat it as a lead, not a fact. Where an earlier note is now stale, it says
 so explicitly.
 
@@ -12,11 +12,11 @@ so explicitly.
 Four of the seven defects are now fixed and are marked ✅ FIXED rather than deleted, so that a
 reader who was handed the old text can see what changed and why. One new defect (§9.9) was found
 by finally running `server/setup.sh` end to end. The same Verified/Claimed discipline applies to
-the update: each ✅ says what was run to check it, and claims that were *not* re-checked still say
+the update: each ✅ says what was run to check it, and claims that were _not_ re-checked still say
 so.
 
 **First thing to do:** read [§9 Known defects](#9-known-defects--verified-2026-08-30). The live
-ones are §9.4, §9.7, §9.8 and the new §9.9; §9.2 also carries a live *warning* about
+ones are §9.4, §9.7, §9.8 and the new §9.9; §9.2 also carries a live _warning_ about
 `origin/rishi` even though the original defect is fixed.
 
 ---
@@ -42,14 +42,14 @@ code-switched ASR backend. Upstream's README is kept at `README.upstream.md`.
 A dictation app that is **also a harness** — you talk to it, and it sets up and carries out
 tasks with the precision Claude Code has on a repo, except the repo is your machine.
 
-| borrows from | what | why that one |
-|---|---|---|
-| Handy | ASR shell, model catalog, push-to-talk | already solved cross-platform model management |
-| OpenClicky | UI language — overlay, captions, pets | it is the part that feels good to use |
-| Clicky / CUA | how vision drives clicking (set-of-mark) | see below |
-| Claude Code | the agent loop — tools, multi-step work | the bar for "actually finished the task" |
+| borrows from | what                                     | why that one                                   |
+| ------------ | ---------------------------------------- | ---------------------------------------------- |
+| Handy        | ASR shell, model catalog, push-to-talk   | already solved cross-platform model management |
+| OpenClicky   | UI language — overlay, captions, pets    | it is the part that feels good to use          |
+| Clicky / CUA | how vision drives clicking (set-of-mark) | see below                                      |
+| Claude Code  | the agent loop — tools, multi-step work  | the bar for "actually finished the task"       |
 
-The backend is a harness, not an app with features bolted on. OpenClicky supplies the *look*,
+The backend is a harness, not an app with features bolted on. OpenClicky supplies the _look_,
 not the architecture.
 
 **The vision loop (set-of-mark prompting)** — noticed while using Aside browser:
@@ -63,7 +63,7 @@ The model picks **a label**, not a coordinate. Asking a VLM for raw coordinates 
 constantly; choosing among labelled candidates is a far easier question, and the labels come
 from something deterministic.
 
-*Unsettled:* where the boxes come from. The macOS **accessibility tree** gives element bounds
+_Unsettled:_ where the boxes come from. The macOS **accessibility tree** gives element bounds
 and roles for free, with no detection error, and works when a window is partly occluded.
 Visual marking is the fallback for apps that expose nothing. Probably both, AX tree first.
 
@@ -105,7 +105,7 @@ differentiator.
 **D3 triples: `(prior_script, spoken_command, edited_script)`.**
 
 Code-switch ASR fine-tunes are table stakes — Srota already sits around 15.85% WER. What does
-not exist anywhere is a corpus of *voice edits to existing text*. An "edit my previous script"
+not exist anywhere is a corpus of _voice edits to existing text_. An "edit my previous script"
 feature collects it as a side effect of normal use, needs no training to be useful, and is
 just context. Three other shared artifacts are meant to be built once and used by both the
 dictation and audiobook tracks: a versioned lexicon module (token → IPA), the Hinglish/Gujlish
@@ -115,78 +115,78 @@ pattern so datasets and checkpoints trace to exact data + weights.
 ### Where this is going commercially
 
 Near-term vehicle: **IDEA Venture Lab (Northeastern)**. A candidate pivot noted but explicitly
-deferred: YC's tutor / Primer RFS — a patient tutor speaking a student's *actual* mixed
+deferred: YC's tutor / Primer RFS — a patient tutor speaking a student's _actual_ mixed
 language, on-device, is a real wedge and genuinely adjacent to the code-switch work. The note
-also records the counter-argument: *pivoting before shipping is the mechanism by which shipping
-never happens.*
+also records the counter-argument: _pivoting before shipping is the mechanism by which shipping
+never happens._
 
 **Model story:** local first, subscription as an accelerant. Bringing your own Claude/ChatGPT
 subscription is not a fallback for weak local models — it is the fast path, and what makes
 background agents practical. Local models do not have to be good at everything; trained
 narrowly they are plausibly good enough for launching apps by voice, disk housekeeping, file
-ops, window management. The wedge is: *give your machine a command and go do something else.*
+ops, window management. The wedge is: _give your machine a command and go do something else._
 
 ---
 
 ## 2. Current state — verified 2026-08-30
 
-| | state |
-|---|---|
-| Working dir | `~/Github_project_portfolio/astro_dict_ally` (renamed from `handy-gemma`) |
-| Repo | `git@github.com:astroanand-6e/astro-dict-ally.git` — **public** |
-| Active branch | `astro` @ `4281903` (was `0bc6061` on 2026-08-30; 9 commits since) |
-| Default branch on GitHub | `main` (⚠ still points at upstream Handy — see §9.4) |
-| Other remote branches | `handy-gemma` (old name), `rishi` (teammate), `main` |
-| Upstream remote | `https://github.com/cjpais/Handy.git` |
-| Clone depth | **shallow** (`.git/shallow` present) — `main` has exactly 1 commit, `astro` has 34 |
-| App installed | `/Applications/Astro.app`, running, pid alive |
-| Installed executable | `Contents/MacOS/Astro` ✅ — rebuilt since; `CFBundleExecutable = Astro` (§9.3) |
-| Installed signature | `Apple Development: anandthakkar2208@gmail.com (BA23N3SZ37)`, Team `G8U744K8LN`, hardened runtime |
-| Bundle id | `com.anand.astro` |
-| Version label in tray | `astro_alpha0.01` (`src-tauri/src/tray.rs:182`) |
-| App data dir | `~/Library/Application Support/com.anand.astro/` |
-| History DB | `history.db`, `user_version = 7`, **621 rows** (2026-09-01) |
-| Recordings on disk | **621** WAVs — a clean paired corpus (see §8) |
-| Rust LOC | 25,952 across `src-tauri/src` |
-| TS/TSX LOC | 15,824 across `src` |
-| Model catalog | 67 models in `src-tauri/src/catalog/catalog.json` |
+|                          | state                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------- |
+| Working dir              | `~/Github_project_portfolio/astro_dict_ally` (renamed from `handy-gemma`)                         |
+| Repo                     | `git@github.com:astroanand-6e/astro-dict-ally.git` — **public**                                   |
+| Active branch            | `astro` @ `4281903` (was `0bc6061` on 2026-08-30; 9 commits since)                                |
+| Default branch on GitHub | `main` (⚠ still points at upstream Handy — see §9.4)                                             |
+| Other remote branches    | `handy-gemma` (old name), `rishi` (teammate), `main`                                              |
+| Upstream remote          | `https://github.com/cjpais/Handy.git`                                                             |
+| Clone depth              | **shallow** (`.git/shallow` present) — `main` has exactly 1 commit, `astro` has 34                |
+| App installed            | `/Applications/Astro.app`, running, pid alive                                                     |
+| Installed executable     | `Contents/MacOS/Astro` ✅ — rebuilt since; `CFBundleExecutable = Astro` (§9.3)                    |
+| Installed signature      | `Apple Development: anandthakkar2208@gmail.com (BA23N3SZ37)`, Team `G8U744K8LN`, hardened runtime |
+| Bundle id                | `com.anand.astro`                                                                                 |
+| Version label in tray    | `astro_alpha0.01` (`src-tauri/src/tray.rs:182`)                                                   |
+| App data dir             | `~/Library/Application Support/com.anand.astro/`                                                  |
+| History DB               | `history.db`, `user_version = 7`, **621 rows** (2026-09-01)                                       |
+| Recordings on disk       | **621** WAVs — a clean paired corpus (see §8)                                                     |
+| Rust LOC                 | 25,952 across `src-tauri/src`                                                                     |
+| TS/TSX LOC               | 15,824 across `src`                                                                               |
+| Model catalog            | 67 models in `src-tauri/src/catalog/catalog.json`                                                 |
 
 ### Live settings (`~/Library/Application Support/com.anand.astro/settings_store.json`)
 
-| key | value |
-|---|---|
-| `selected_model` | `astro-codeswitch-http` |
-| `http_asr_base_url` | `http://127.0.0.1:8766` |
+| key                          | value                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `selected_model`             | `astro-codeswitch-http`                                                                                          |
+| `http_asr_base_url`          | `http://127.0.0.1:8766`                                                                                          |
 | `http_asr_autostart_command` | `/Users/anand/miniconda3/envs/wispr/bin/python -m uvicorn wispr.asr.serve_http:app --host 127.0.0.1 --port 8766` |
-| `http_asr_autostart_cwd` | `/Users/anand/Github_project_portfolio/wispr-local` |
-| `http_asr_backends` | **absent from the store** — will be populated from defaults on next load |
-| bindings | `transcribe` = `option+space`, `transcribe_with_post_process` = `option+shift+space`, `cancel` = `escape` |
-| `model_unload_timeout` | `hour1` |
-| `post_process_enabled` | false |
+| `http_asr_autostart_cwd`     | `/Users/anand/Github_project_portfolio/wispr-local`                                                              |
+| `http_asr_backends`          | **absent from the store** — will be populated from defaults on next load                                         |
+| bindings                     | `transcribe` = `option+space`, `transcribe_with_post_process` = `option+shift+space`, `cancel` = `escape`        |
+| `model_unload_timeout`       | `hour1`                                                                                                          |
+| `post_process_enabled`       | false                                                                                                            |
 
 ⚠ **The dev machine's `settings_store.json` still points at the old `wispr-local` conda env**
-(re-read 2026-09-01, unchanged). That is now only a stale *live setting*, not a code defect: the
+(re-read 2026-09-01, unchanged). That is now only a stale _live setting_, not a code defect: the
 in-repo server has since been set up and started from a clean checkout (§9.1), and
 `server/.venv/` exists at the repo root. Selecting the code-switch model on a fresh profile now
 uses the in-repo defaults.
 
 ### Hardware
 
-| | |
-|---|---|
-| Primary | **MacBook Pro M5 Pro, 48 GB unified** — inference + analysis. All benchmarks in §6 are from this machine. |
-| Secondary | **RTX 5060 Ti 16 GB** — training + CUDA render |
-| Teammate | **M4 MacBook** (branch `rishi`) |
+|           |                                                                                                           |
+| --------- | --------------------------------------------------------------------------------------------------------- |
+| Primary   | **MacBook Pro M5 Pro, 48 GB unified** — inference + analysis. All benchmarks in §6 are from this machine. |
+| Secondary | **RTX 5060 Ti 16 GB** — training + CUDA render                                                            |
+| Teammate  | **M4 MacBook** (branch `rishi`)                                                                           |
 
 ### Ports
 
-| port | process | auth | state |
-|---|---|---|---|
-| 8766 | ASR server (Python / MLX) | `x-wispr-token`, 0600 file | ✅ live |
-| 32123 | OpenClicky control bridge (Swift) | `x-openclicky-token`, constant-time | shipped, fail-closed — **paused repo** |
-| 32124 | `llama-server` (LFM2.5-2.6B GGUF) | none — local-only, no secrets | used for agent experiments |
-| 5555 | astro-hands helper | — | ❌ **dead**; app deleted. `clicky_enabled` still true in settings and points here |
-| *new* | Astro model API (`GET /models`, `POST /select`) | `x-astro-token` | 🔴 designed, not built |
+| port  | process                                         | auth                                | state                                                                             |
+| ----- | ----------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------- |
+| 8766  | ASR server (Python / MLX)                       | `x-wispr-token`, 0600 file          | ✅ live                                                                           |
+| 32123 | OpenClicky control bridge (Swift)               | `x-openclicky-token`, constant-time | shipped, fail-closed — **paused repo**                                            |
+| 32124 | `llama-server` (LFM2.5-2.6B GGUF)               | none — local-only, no secrets       | used for agent experiments                                                        |
+| 5555  | astro-hands helper                              | —                                   | ❌ **dead**; app deleted. `clicky_enabled` still true in settings and points here |
+| _new_ | Astro model API (`GET /models`, `POST /select`) | `x-astro-token`                     | 🔴 designed, not built                                                            |
 
 **One rule, from the wiring note:** every hop across a process boundary carries a token.
 Loopback is not access control — every process on the machine can reach `127.0.0.1`, and these
@@ -207,22 +207,22 @@ endpoints carry microphone audio and its transcripts.
 
 ## 2b. Timeline — how it got here
 
-| date | event | status |
-|---|---|---|
-| 2026-07-20 | LibriSpeech WER benchmark, 40 clips. Gemma 4 12B dropped — E4B beat it (`f4b1d0f`) | ✅ |
-| 2026-07-21 | Model policy locked: Parakeet primary ASR, Qwen3-30B-A3B brain, MLX not Ollama | later overtaken |
-| 2026-07-30 | Chose `cjpais/Handy` (MIT, Rust+Tauri) over a bespoke Swift app — Handy had already solved cross-device model management | ✅ |
-| 2026-08-03 | Research settles on Qwen3-ASR-1.7B + normalizer, zero fine-tuning | a decision, never the runtime |
-| 2026-08-06 | **Project renamed Jarvis → Astro.** Bundle id `com.anand.handygemma` → `com.anand.astro` (settings + permissions reset, accepted) | ✅ |
-| 2026-08-11 | Rebrand lands: local HTTP ASR backend, Clicky helper management, ~45 ms app-launch fast path | ✅ |
-| 2026-08-12 | Signed with a stable identity so TCC grants survive rebuilds — ad-hoc signing had been silently resetting permissions every build | ✅ (regressed, §9.5) |
-| 2026-08-15 | YC Expo deadline | passed |
-| 2026-08-21 | Agent session store + Activity audit trail | ✅ |
-| 2026-08-22 → 28 | The OpenClicky detour, then **reversed** (§7) | 🔄 |
-| 2026-08-23 | Locked: keep `astro-codeswitch-http` / Gemma E4B 4-bit. "It works, and it is the dictation path; nothing displaces it until measured against it." | current |
-| 2026-08-24 | Corrected: **MLX for direct inference only** — the agent path needs GGUF/llama.cpp (§7). Clicky via OpenClicky (Jason Kneen, MIT), not Farzaa's. TTS: AVSpeechSynthesizer first, Chatterbox second. | locked |
-| 2026-08-29 | Directory renamed `handy-gemma` → `astro_dict_ally`; repo renamed; README rewritten; 18 commits scrubbed of AI attribution and force-pushed | ✅ |
-| 2026-08-30 | ASR server brought into the repo; HTTP ASR backends made pluggable; tray load/unload fixed; signing identity removed; `mainBinaryName` set | ✅ pushed, **unbuilt** |
+| date            | event                                                                                                                                                                                               | status                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| 2026-07-20      | LibriSpeech WER benchmark, 40 clips. Gemma 4 12B dropped — E4B beat it (`f4b1d0f`)                                                                                                                  | ✅                            |
+| 2026-07-21      | Model policy locked: Parakeet primary ASR, Qwen3-30B-A3B brain, MLX not Ollama                                                                                                                      | later overtaken               |
+| 2026-07-30      | Chose `cjpais/Handy` (MIT, Rust+Tauri) over a bespoke Swift app — Handy had already solved cross-device model management                                                                            | ✅                            |
+| 2026-08-03      | Research settles on Qwen3-ASR-1.7B + normalizer, zero fine-tuning                                                                                                                                   | a decision, never the runtime |
+| 2026-08-06      | **Project renamed Jarvis → Astro.** Bundle id `com.anand.handygemma` → `com.anand.astro` (settings + permissions reset, accepted)                                                                   | ✅                            |
+| 2026-08-11      | Rebrand lands: local HTTP ASR backend, Clicky helper management, ~45 ms app-launch fast path                                                                                                        | ✅                            |
+| 2026-08-12      | Signed with a stable identity so TCC grants survive rebuilds — ad-hoc signing had been silently resetting permissions every build                                                                   | ✅ (regressed, §9.5)          |
+| 2026-08-15      | YC Expo deadline                                                                                                                                                                                    | passed                        |
+| 2026-08-21      | Agent session store + Activity audit trail                                                                                                                                                          | ✅                            |
+| 2026-08-22 → 28 | The OpenClicky detour, then **reversed** (§7)                                                                                                                                                       | 🔄                            |
+| 2026-08-23      | Locked: keep `astro-codeswitch-http` / Gemma E4B 4-bit. "It works, and it is the dictation path; nothing displaces it until measured against it."                                                   | current                       |
+| 2026-08-24      | Corrected: **MLX for direct inference only** — the agent path needs GGUF/llama.cpp (§7). Clicky via OpenClicky (Jason Kneen, MIT), not Farzaa's. TTS: AVSpeechSynthesizer first, Chatterbox second. | locked                        |
+| 2026-08-29      | Directory renamed `handy-gemma` → `astro_dict_ally`; repo renamed; README rewritten; 18 commits scrubbed of AI attribution and force-pushed                                                         | ✅                            |
+| 2026-08-30      | ASR server brought into the repo; HTTP ASR backends made pluggable; tray load/unload fixed; signing identity removed; `mainBinaryName` set                                                          | ✅ pushed, **unbuilt**        |
 
 ---
 
@@ -292,12 +292,12 @@ pub struct HttpAsrBackend {
 }
 ```
 
-| field | line | default |
-|---|---|---|
-| `http_asr_base_url` | 402 | `http://127.0.0.1:8766` (@546) |
-| `http_asr_autostart_command` | 409 | `./server/.venv/bin/python -m uvicorn asr.serve_http:app --host 127.0.0.1 --port 8766` (@556) ⚠ **broken, see §9.1** |
-| `http_asr_autostart_cwd` | 414 | `""` (@564) ⚠ |
-| `http_asr_backends` | 419 | one entry, id `astro-codeswitch-http` (@569) |
+| field                        | line | default                                                                                                               |
+| ---------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------- |
+| `http_asr_base_url`          | 402  | `http://127.0.0.1:8766` (@546)                                                                                        |
+| `http_asr_autostart_command` | 409  | `./server/.venv/bin/python -m uvicorn asr.serve_http:app --host 127.0.0.1 --port 8766` (@556) ⚠ **broken, see §9.1** |
+| `http_asr_autostart_cwd`     | 414  | `""` (@564) ⚠                                                                                                        |
+| `http_asr_backends`          | 419  | one entry, id `astro-codeswitch-http` (@569)                                                                          |
 
 The three scalar `http_asr_*` fields are the **legacy single-backend path**, kept so an older
 settings file still opens. `http_asr_backends` is the path to build on.
@@ -351,16 +351,16 @@ Deliberately engine-agnostic: **anything answering `GET /health` and `POST /tran
 WAV works** — mlx-vlm, a llama.cpp server, a remote box, something not written yet. Swapping
 the model must not require rebuilding the app.
 
-| | |
-|---|---|
-| Auth header | `x-wispr-token` (`ASR_TOKEN_HEADER` @ 47) |
-| Token file | `~/Library/Application Support/com.anand.astro/asr-token`, mode **0600**, created before writing |
-| Token value | UUIDv4 simple hex, 128 CSPRNG bits, generated once |
-| Passed to child | `WISPR_HTTP_TOKEN_FILE` = the **path**, never the secret — a process environment is world-readable via `ps` |
-| Health | `GET {base}/health` |
-| Transcribe | `POST {base}/transcribe`, multipart, part `audio`, filename `audio.wav`, MIME `audio/wav`; response `{"text": "..."}` |
-| Timeout | 60 s (generous for cold model load) |
-| Server log | `/tmp/wispr_asr_server.log` (stdout+stderr) |
+|                 |                                                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Auth header     | `x-wispr-token` (`ASR_TOKEN_HEADER` @ 47)                                                                             |
+| Token file      | `~/Library/Application Support/com.anand.astro/asr-token`, mode **0600**, created before writing                      |
+| Token value     | UUIDv4 simple hex, 128 CSPRNG bits, generated once                                                                    |
+| Passed to child | `WISPR_HTTP_TOKEN_FILE` = the **path**, never the secret — a process environment is world-readable via `ps`           |
+| Health          | `GET {base}/health`                                                                                                   |
+| Transcribe      | `POST {base}/transcribe`, multipart, part `audio`, filename `audio.wav`, MIME `audio/wav`; response `{"text": "..."}` |
+| Timeout         | 60 s (generous for cold model load)                                                                                   |
+| Server log      | `/tmp/wispr_asr_server.log` (stdout+stderr)                                                                           |
 
 `ensure_running(cmd, cwd)` @ 138–189: health-check first; if the command is empty it returns
 the normal "not reachable" error rather than spawning; otherwise `sh -c` with `.current_dir(cwd)`,
@@ -423,7 +423,7 @@ Migrations 1–4 are history (`transcription_history`, then `post_processed_text
 
 > **This was a real crash.** `AgentStore` pushed `user_version` to 7 while `HistoryManager`
 > migrated with only 4 → `rusqlite_migration` returned `DatabaseTooFarAhead` → panic on the
-> *second* launch. An earlier diagnosis of "construction order fixes it" was **wrong** —
+> _second_ launch. An earlier diagnosis of "construction order fixes it" was **wrong** —
 > ordering only protects the first run. The fix (`c3dc4b8`) was to share one list:
 > `history.rs` now calls `crate::managers::agent_store::build_migrations()`.
 > **If you add a migration to either manager, add it to that one shared list.**
@@ -437,21 +437,21 @@ Recordings land in `{app_data}/recordings/` as `handy-<timestamp>.wav`, 16 kHz m
 
 ### 4.9 Everything else, one line each
 
-| module | what it does |
-|---|---|
-| `actions.rs` (1,016) | `RecordingAction` / `TranscribeAction`; orchestrates audio → model → paste; emits phase events; cancellation polling every 25 ms |
-| `llm_client.rs` (485) | post-processing against OpenAI / Anthropic / Groq / custom; structured output; reasoning disablement |
-| `clipboard.rs` (733) | paste via clipboard save+restore, keyboard chord, or direct typing; Linux typing tools; auto-submit key |
-| `paste_tx/` (macos 336, windows 613) | receipt-sequenced paste (debug-gated `reliable_paste`); macOS NSPasteboard promised provider |
-| `overlay.rs` (762) | the island UI; macOS `tauri-nspanel`, Linux `gtk-layer-shell`, Windows plain WebviewWindow; consumes `StreamTextEvent` |
-| `secure_input.rs` (660) | macOS Secure Event Input detection + Carbon shadow shortcuts |
-| `app_router.rs` (344) | fast-path app launch by voice with **no model call** (~45 ms); prebuilt bundle-id table; falls back to LLM |
-| `catalog/` (276 + 119 KB json) | bundled offline model list, mirrors, SHA-256 |
-| `managers/clicky_client.rs` (208) | HTTP client for the Clicky helper (screen capture / point / ask) — same spawn+Drop pattern as the ASR client |
-| `managers/gguf_meta.rs` (494) | GGUF header parser, metadata only |
-| `audio_toolkit/` | cpal device enumeration, rubato resampling, Silero VAD ONNX |
-| `portable.rs` | data-dir redirection for portable mode |
-| `apple_intelligence.rs` | macOS ARM64 only; `SystemLanguageModel` for post-processing. **Needs full Xcode to compile for real** — `build.rs:428` detects CLT-only and falls back to stubs with a warning |
+| module                               | what it does                                                                                                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `actions.rs` (1,016)                 | `RecordingAction` / `TranscribeAction`; orchestrates audio → model → paste; emits phase events; cancellation polling every 25 ms                                               |
+| `llm_client.rs` (485)                | post-processing against OpenAI / Anthropic / Groq / custom; structured output; reasoning disablement                                                                           |
+| `clipboard.rs` (733)                 | paste via clipboard save+restore, keyboard chord, or direct typing; Linux typing tools; auto-submit key                                                                        |
+| `paste_tx/` (macos 336, windows 613) | receipt-sequenced paste (debug-gated `reliable_paste`); macOS NSPasteboard promised provider                                                                                   |
+| `overlay.rs` (762)                   | the island UI; macOS `tauri-nspanel`, Linux `gtk-layer-shell`, Windows plain WebviewWindow; consumes `StreamTextEvent`                                                         |
+| `secure_input.rs` (660)              | macOS Secure Event Input detection + Carbon shadow shortcuts                                                                                                                   |
+| `app_router.rs` (344)                | fast-path app launch by voice with **no model call** (~45 ms); prebuilt bundle-id table; falls back to LLM                                                                     |
+| `catalog/` (276 + 119 KB json)       | bundled offline model list, mirrors, SHA-256                                                                                                                                   |
+| `managers/clicky_client.rs` (208)    | HTTP client for the Clicky helper (screen capture / point / ask) — same spawn+Drop pattern as the ASR client                                                                   |
+| `managers/gguf_meta.rs` (494)        | GGUF header parser, metadata only                                                                                                                                              |
+| `audio_toolkit/`                     | cpal device enumeration, rubato resampling, Silero VAD ONNX                                                                                                                    |
+| `portable.rs`                        | data-dir redirection for portable mode                                                                                                                                         |
+| `apple_intelligence.rs`              | macOS ARM64 only; `SystemLanguageModel` for post-processing. **Needs full Xcode to compile for real** — `build.rs:428` detects CLT-only and falls back to stubs with a warning |
 
 ### 4.10 Frontend — `src/` (15,824 LOC)
 
@@ -488,11 +488,11 @@ server/
 
 ### API
 
-| endpoint | auth | returns |
-|---|---|---|
-| `GET /health` | none | `{"status": "ok"}` and nothing more — backend/mode are useful reconnaissance for anything scanning loopback ports |
-| `GET /config` | `x-wispr-token` | `{"backend": ..., "mode": ...}` |
-| `POST /transcribe` | `x-wispr-token` | `{"text": "..."}` |
+| endpoint           | auth            | returns                                                                                                           |
+| ------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `GET /health`      | none            | `{"status": "ok"}` and nothing more — backend/mode are useful reconnaissance for anything scanning loopback ports |
+| `GET /config`      | `x-wispr-token` | `{"backend": ..., "mode": ...}`                                                                                   |
+| `POST /transcribe` | `x-wispr-token` | `{"text": "..."}`                                                                                                 |
 
 Auth: `_load_token()` @ 32 **refuses to start without a token** — there is no insecure default
 to fall into — and checks the file mode for group/world readability. Comparison uses
@@ -523,11 +523,11 @@ gemma-e2b       → GemmaE2BAdapter
 Gemma 4 E4B with the **decoder** quantized to 4-bit (group 64, affine) and the audio encoder
 left at bf16. Measured on M5 Pro / 48 GB, 40 LibriSpeech clips (clean+other):
 
-| variant | on disk | bits/wt | WER | CER | p50 latency | RTFx | verdict |
-|---|---|---|---|---|---|---|---|
-| bf16 baseline | 15.9 GB | 16.0 | 3.59% | 1.41% | 749 ms | 7.3× | reference |
-| **decoder @ 4-bit** | **4.82 GB** | 5.21 | **3.76%** | 2.05% | **386 ms** | **14.8×** | ✅ ships |
-| decoder @ 3-bit | 3.96 GB | 4.27 | **260%** | 296% | 373 ms | 12.6× | ❌ cliff |
+| variant             | on disk     | bits/wt | WER       | CER   | p50 latency | RTFx      | verdict   |
+| ------------------- | ----------- | ------- | --------- | ----- | ----------- | --------- | --------- |
+| bf16 baseline       | 15.9 GB     | 16.0    | 3.59%     | 1.41% | 749 ms      | 7.3×      | reference |
+| **decoder @ 4-bit** | **4.82 GB** | 5.21    | **3.76%** | 2.05% | **386 ms**  | **14.8×** | ✅ ships  |
+| decoder @ 3-bit     | 3.96 GB     | 4.27    | **260%**  | 296%  | 373 ms      | 12.6×     | ❌ cliff  |
 
 Why decoder-only: the `language_model` is **7.46 B params = 94.1%** of the weights;
 `audio_tower` is 0.305 B (3.8%) and `vision_tower` 0.167 B (2.1%). Quantizing the encoder costs
@@ -537,21 +537,21 @@ by default, so this happens automatically.
 **3-bit is a wall, not a slope.** It degrades into repetition loops ("a mercifully, a
 mercifully…"), phonetic garbage, chat-model refusals, and collapses into Telugu/Devanagari
 while ignoring a "Roman only" prompt. Mean WER 260% across all 40 clips. So the interesting
-frontier is *between* 4-bit and 3-bit — not below.
+frontier is _between_ 4-bit and 3-bit — not below.
 
-4-bit wins on **both** axes versus bf16: 3.3× smaller *and* ~2× faster (quantized weights =
+4-bit wins on **both** axes versus bf16: 3.3× smaller _and_ ~2× faster (quantized weights =
 less memory bandwidth per decode step on Apple Silicon), for +0.17 pp WER.
 
 Source: `wispr-local/research/decoder-quant/RESULTS.md`.
 
 ### The baseline that framed everything (2026-07-20, 40 clips)
 
-| model | WER | p50 | RTF | peak RSS |
-|---|---|---|---|---|
-| parakeet-tdt-0.6b-v3 | **1.35%** | **90 ms** | 56.4× | 1.3 GB |
-| mlx-whisper-large-v3-turbo | 1.66% | 352 ms | 15.5× | 1.9 GB |
-| gemma-4-e2b-it-bf16 | 4.41% | 382 ms | 14.0× | 11.3 GB |
-| gemma-4-e4b-it-bf16 | 3.30% | 752 ms | 7.2× | 12.6 GB |
+| model                      | WER       | p50       | RTF   | peak RSS |
+| -------------------------- | --------- | --------- | ----- | -------- |
+| parakeet-tdt-0.6b-v3       | **1.35%** | **90 ms** | 56.4× | 1.3 GB   |
+| mlx-whisper-large-v3-turbo | 1.66%     | 352 ms    | 15.5× | 1.9 GB   |
+| gemma-4-e2b-it-bf16        | 4.41%     | 382 ms    | 14.0× | 11.3 GB  |
+| gemma-4-e4b-it-bf16        | 3.30%     | 752 ms    | 7.2×  | 12.6 GB  |
 
 Parakeet wins on both axes **and cannot speak Hindi or Gujarati.** The whole project is
 downstream of that one fact.
@@ -561,7 +561,7 @@ downstream of that one fact.
 Goal: make Qwen3-ASR emit Roman script for Hinglish via prompting.
 
 - **0.6B** + system prompt + `language="English"` → 83% Roman, but unstable: 2 of 6 clips became
-  English *translations* rather than transcriptions.
+  English _translations_ rather than transcriptions.
 - **1.7B**, three prompt arms → **0% Roman**. Ignores the prompt entirely.
 
 **Steerability decreased with scale.** But 1.7B preserved the code-switch exactly (the Paneer
@@ -584,10 +584,10 @@ what makes it work — the 1.7B nativizes English (`जनरेट`), and pure 
 
 Gemma-4 audio encoder + Whisper decoder, aiming for ~1 GB:
 
-| corpus | WER |
-|---|---|
-| 900 clips | 1.047 |
-| 5,950 | 0.674 |
+| corpus           | WER                                    |
+| ---------------- | -------------------------------------- |
+| 900 clips        | 1.047                                  |
+| 5,950            | 0.674                                  |
 | 9,600 (balanced) | **0.464**, still descending at epoch 7 |
 
 Architecture works. **Data is the bottleneck, not the design.** Target was < 0.15, so not
@@ -595,14 +595,14 @@ production — but the curve was still falling when it stopped.
 
 ### Dropped, and why
 
-| dropped | reason |
-|---|---|
-| Gemma 4 12B | E4B beat it on WER and speed (commit `f4b1d0f`, 2026-07-20) |
-| Gemma E4B bf16 as demo backend | 752 ms + 12.6 GB too heavy for a live demo |
-| Prompt-based script steering | 0.6B unstable, 1.7B ignores prompts |
-| Fine-tuning for romanization | unnecessary — the normalizer solved it deterministically |
-| 3-bit quantization | 260% WER cliff |
-| Interpretability track | charter written, deferred until the fine-tuning question settles |
+| dropped                        | reason                                                           |
+| ------------------------------ | ---------------------------------------------------------------- |
+| Gemma 4 12B                    | E4B beat it on WER and speed (commit `f4b1d0f`, 2026-07-20)      |
+| Gemma E4B bf16 as demo backend | 752 ms + 12.6 GB too heavy for a live demo                       |
+| Prompt-based script steering   | 0.6B unstable, 1.7B ignores prompts                              |
+| Fine-tuning for romanization   | unnecessary — the normalizer solved it deterministically         |
+| 3-bit quantization             | 260% WER cliff                                                   |
+| Interpretability track         | charter written, deferred until the fine-tuning question settles |
 
 ---
 
@@ -618,7 +618,7 @@ and a Codex agent runtime. The decision was then reversed in favour of rebuildin
   reachable way to turn it off.
 - **18 overlapping model-selection surfaces.** `setSelectedModel` called from 6 places,
   `setVoiceTranscriptionProvider` from 7. Picking a reasoning model silently rewrote the TTS
-  provider. A profile selector rendered *above* the pipeline panel and overwrote three of its
+  provider. A profile selector rendered _above_ the pipeline panel and overwrote three of its
   four rows.
 - **It swallowed every mouse click** during a push-to-talk hold (circle-select on by default —
   every branch of the event handler returned nil).
@@ -655,12 +655,12 @@ stage" question lives in one pane.
 
 Four stages, one row each:
 
-| stage | default | other options |
-|---|---|---|
-| ① **VAD** | **Silero v4** (1.7 MB, installed) | None (use push-to-talk boundaries) |
-| ② **ASR** | **astro-codeswitch** (Gemma E4B 4-bit) | Nemotron Streaming 0.6B (716 MB) · Breeze-ASR-25 (1.1 GB) · Parakeet TDT 0.6B (2.3 GB) · 63 more in catalog (⤓) |
+| stage           | default                                       | other options                                                                                                      |
+| --------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| ① **VAD**       | **Silero v4** (1.7 MB, installed)             | None (use push-to-talk boundaries)                                                                                 |
+| ② **ASR**       | **astro-codeswitch** (Gemma E4B 4-bit)        | Nemotron Streaming 0.6B (716 MB) · Breeze-ASR-25 (1.1 GB) · Parakeet TDT 0.6B (2.3 GB) · 63 more in catalog (⤓)    |
 | ③ **Reasoning** | **Gemini Flash 3.7** (sign in — demo default) | Claude (Code CLI login) · Codex (ChatGPT login) · LFM2.5-2.6B (1.5 GB on-device) · LFM2.5-VL-3B (+ mmproj, vision) |
-| ④ **TTS** | **Chatterbox** (3.0 GB, installed) | System voice (AVSpeechSynthesizer, free) · ElevenLabs / Cartesia / Edge (⚠ cloud) |
+| ④ **TTS**       | **Chatterbox** (3.0 GB, installed)            | System voice (AVSpeechSynthesizer, free) · ElevenLabs / Cartesia / Edge (⚠ cloud)                                 |
 
 Row anatomy: `name · size · badges · actions`, where badges are ● selected, ○ available,
 ⤓ downloadable, ⚠ cloud, and actions are `Use · Delete` or `Download`.
@@ -671,8 +671,8 @@ enterprise login, zero API keys.
 
 ⚠ Two notes written the same day disagree on whether the downloaded Chatterbox is the **base
 multilingual** build or **Turbo**. 3.0 GB is on disk either way and nothing runs it. Check
-before designing around it. Separately, an unresolved hard gate: *does Chatterbox handle
-code-switched Devanagari/Gujarati at all?* That is an afternoon spike nobody has run.
+before designing around it. Separately, an unresolved hard gate: _does Chatterbox handle
+code-switched Devanagari/Gujarati at all?_ That is an afternoon spike nobody has run.
 
 ### VAD tuning, if the Swift VAD is ever wired in
 
@@ -693,8 +693,8 @@ minSilenceDuration 0.75s        ↔  hangover_frames
 `transcription_text` rows** — a clean paired corpus, verified by counting both.
 
 **But those transcripts are model output, not ground truth.** Training on them is
-self-distillation. The user was explicit: *"No no I'm not going to train on the current
-recordings."*
+self-distillation. The user was explicit: _"No no I'm not going to train on the current
+recordings."_
 
 The elicitation path instead:
 
@@ -735,7 +735,7 @@ path, which reads as a broken app.
 **Verified fixed 2026-09-01 at `4281903`** — each of these was checked by running it:
 
 - `settings.rs:564` now defaults to `./server/.venv/bin/python -m uvicorn
-  server.asr.serve_http:app --host 127.0.0.1 --port 8766`. Ran
+server.asr.serve_http:app --host 127.0.0.1 --port 8766`. Ran
   `find_spec('server.asr.serve_http')` under `server/.venv/bin/python` from the repo root: it
   returns a `ModuleSpec` pointing at `server/asr/serve_http.py`. Both halves now resolve against
   the same root.
@@ -753,7 +753,7 @@ what turned up §9.9, and two adjacent fixes landed alongside: `82365ee` pins th
 stops misreading a slow first model download as a crash, and `6d332b8` names the real failure
 when another server already holds port 8766 instead of blaming Python.
 
-*Not re-verified:* nothing here says the server produces good transcripts — only that it starts.
+_Not re-verified:_ nothing here says the server produces good transcripts — only that it starts.
 
 ### 9.2 ✅ FIXED — `bindings.ts` is current; ⚠ and `origin/rishi` must NOT be merged for it
 
@@ -772,10 +772,10 @@ redone". That was true on 2026-08-30 and is false now:
   `http_asr_backends` but **no `updateHttpAsrBackend`** — it predates `ffc8998`, which added that
   command. Taking rishi's copy of the file, or re-running the regeneration from rishi's Rust,
   deletes the setter and with it the settings pane §9.1 just added.
-- A plain three-way merge does *not* silently delete it: `git merge-tree --write-tree astro
-  origin/rishi` auto-merges `bindings.ts` with `updateHttpAsrBackend` intact and conflicts in
+- A plain three-way merge does _not_ silently delete it: `git merge-tree --write-tree astro
+origin/rishi` auto-merges `bindings.ts` with `updateHttpAsrBackend` intact and conflicts in
   exactly **one** file, `src/components/settings/models/ModelsSettings.tsx`. So the hazard is the
-  *conflict resolution*, not the merge algorithm — never resolve `bindings.ts` with `--theirs`,
+  _conflict resolution_, not the merge algorithm — never resolve `bindings.ts` with `--theirs`,
   and never regenerate bindings from a checkout older than `ffc8998`.
 
 **Also: use the three-dot / merge-base diff when you look at `origin/rishi`.** `git diff astro
@@ -808,7 +808,7 @@ name. Both have been rebuilt since.
 
 Bundle id is `com.anand.astro`, team `G8U744K8LN` (`codesign -dv`).
 
-*Not verified:* the System Settings → Privacy panes are a GUI surface this agent cannot read, so
+_Not verified:_ the System Settings → Privacy panes are a GUI surface this agent cannot read, so
 "Accessibility now lists **Astro** and not **handy**" is still a claim, not a fact. A stale
 `handy` row may also linger from the old bundle and need removing by hand.
 
@@ -835,7 +835,7 @@ The fix is not a pinned certificate but a build script. **On macOS the build com
 bun run build:macos          # → scripts/build-macos.sh; extra args pass through to tauri
 ```
 
-`scripts/build-macos.sh` resolves *this machine's* codesigning identity from the keychain at
+`scripts/build-macos.sh` resolves _this machine's_ codesigning identity from the keychain at
 build time and exports `APPLE_SIGNING_IDENTITY`, so no certificate lives in the repo and the
 signature is stable per developer. If the keychain holds no identity it **refuses to build**
 rather than quietly signing ad-hoc, and prints how to get one — or how to opt into ad-hoc
@@ -848,8 +848,8 @@ grants; the script exists precisely because the bare command's failure is silent
 Unchanged and still true: full Xcode is **not** required — `build.rs:428` detects a CLT-only
 toolchain and falls back to stubs for Apple Intelligence.
 
-*Verified 2026-09-01* by reading `package.json` (`"build:macos": "./scripts/build-macos.sh"`) and
-`scripts/build-macos.sh`. *Not verified:* no build was run in this session, so "grants survive a
+_Verified 2026-09-01_ by reading `package.json` (`"build:macos": "./scripts/build-macos.sh"`) and
+`scripts/build-macos.sh`. _Not verified:_ no build was run in this session, so "grants survive a
 rebuild" remains the script's design intent rather than something re-measured here.
 
 ### 9.6 ✅ FIXED — the stale worktrees are gone
@@ -867,14 +867,14 @@ never hits this.
 
 The 11 tray PNGs in `src-tauri/resources/` were regenerated from the Astro astronaut (helmet
 crop, visor punched out by luminance). Handy's originals are preserved in
-`resources/.handy-tray-backup/`. The user's verdict on the result: *"the astro silhoutte not
-proper"*, and on three subsequent geometric redesigns: *"Koi nahi — dobara design karo."*
+`resources/.handy-tray-backup/`. The user's verdict on the result: _"the astro silhoutte not
+proper"_, and on three subsequent geometric redesigns: _"Koi nahi — dobara design karo."_
 **No replacement has been chosen.** This is a design decision, not a bug.
 
 If you regenerate: the working pipeline (from `Astro — Unified Harness.md`) is
 **bright-mask → morphological closing → largest connected component → fill holes → dilate**.
 Naive approaches fail in specific ways worth not rediscovering — flood-filling black inward
-from the border eats the helmet visor, and taking the largest bright component *without*
+from the border eats the helmet visor, and taking the largest bright component _without_
 closing first returns only the thighs, because the black keylines split the figure.
 `scripts/prepare-tray-icon.py` and `scripts/prepare-logo.py` are the entry points.
 
@@ -914,14 +914,14 @@ ERROR:    Application startup failed. Exiting.
 
 **The open part:** an existing venv is not retroactively fixed, and the dev machine has one.
 Verified 2026-09-01 — `~/Github_project_portfolio/astro_dict_ally/server/.venv/bin/python -m pip
-show jinja2` reports *Package(s) not found*. That venv predates the fix and will still fail this
+show jinja2` reports _Package(s) not found_. That venv predates the fix and will still fail this
 way. Re-run `./server/setup.sh`, or:
 
 ```bash
 ./server/.venv/bin/python -m pip install -r server/requirements.txt
 ```
 
-If you see any startup abort *after* a full weights download, check the installed deps against
+If you see any startup abort _after_ a full weights download, check the installed deps against
 `requirements.txt` before suspecting the model.
 
 ---
@@ -930,7 +930,7 @@ If you see any startup abort *after* a full weights download, check the installe
 
 1. **Which ASR is the default.** The research chose Qwen3-ASR-1.7B + normalizer (2026-08-03,
    zero fine-tuning); what runs is `gemma-e4b-4bit`. Both defensible — but code-switch
-   *preservation* is a different property from LibriSpeech WER, and the existing benchmark
+   _preservation_ is a different property from LibriSpeech WER, and the existing benchmark
    measures the latter. Re-run on real Hinglish audio before settling.
 2. **Streaming.** Gemma E4B is batch, so there are no live partials.
    `nemotron-3.5-asr-streaming-0.6b` is already in the catalog. A hybrid — streaming for live
@@ -987,13 +987,13 @@ cmake workaround if the build errors: `CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run 
 
 ## 12. Next steps, in order
 
-*Rewritten 2026-09-01. Steps 1–3 of the 2026-08-30 list are done; this is what is left.*
+_Rewritten 2026-09-01. Steps 1–3 of the 2026-08-30 list are done; this is what is left._
 
 1. **Re-sync the dev machine's `server/.venv`** (§9.9) — one `pip install -r
-   server/requirements.txt`. Until that is done the in-repo server still dies at startup on the
+server/requirements.txt`. Until that is done the in-repo server still dies at startup on the
    machine where it matters, minutes after a full weights download.
 2. **Point the dev machine's live settings at the in-repo server.** `settings_store.json` still
-   names the `wispr-local` conda path (§2). The code defaults are correct now; the *profile* is
+   names the `wispr-local` conda path (§2). The code defaults are correct now; the _profile_ is
    stale, so the dev machine is the one place that never exercises the shipped path.
 3. **Decide the default branch** on GitHub (§9.4) — the only original 🟡 still open.
 4. **Decide whether Astro takes upstream Handy `v0.9.5`.** That is what `origin/rishi` actually
@@ -1012,11 +1012,11 @@ Done since 2026-08-30 — do not redo: the ASR autostart defaults and the settin
 (§9.5, `a3f571c`), the worktree prune (§9.6).
 
 **Repo conventions to respect while doing any of it** (from `AGENTS.md`): conventional commit
-prefixes (`feat:` `fix:` `docs:` `refactor:` `chore:`), messages about *why* not *what*, and
+prefixes (`feat:` `fix:` `docs:` `refactor:` `chore:`), messages about _why_ not _what_, and
 **all user-facing strings go through i18next** — ESLint rejects hardcoded strings in JSX, and
 new keys start in `src/i18n/locales/en/translation.json`. Note that `AGENTS.md` is inherited
 from upstream Handy, so its GitHub-workflow section (feature freeze, PR templates, Discussions)
-describes *upstream's* process, not this fork's.
+describes _upstream's_ process, not this fork's.
 
 ---
 
@@ -1024,17 +1024,17 @@ describes *upstream's* process, not this fork's.
 
 ### Obsidian — `~/Desktop/Organized Vault/02 - Projects/`
 
-| note | lines | what it is | freshness |
-|---|---|---|---|
-| `Astro — Full Storyline.md` | 337 | **the master narrative.** Research → app → the OpenClicky reversal → open decisions | 2026-08-28; dir/branch names stale (§9.8) |
-| `Astro MVP — One App, Two Hotkeys.md` | 267 | MVP plan + the long vision | plan **reversed**; vision section (2026-08-30) current |
-| `Jarvis Goal R&D.md` | 450 | 7-layer roadmap, model policy, phases A–F | model policy overtaken (§9.8) |
-| `Astro + OpenClicky — Build Status.md` | 180 | seam map, model R&D queue, disk | 2026-08-24 |
-| `Astro + OpenClicky — How They Connect.md` | 269 | 4 Mermaid wiring diagrams, ports, auth, the control-pane design | 2026-08-24 |
-| `Astro — Unified Harness.md` | 203 | layer map, **the privacy boundary** — read before building anything | 2026-08-22 |
-| `Hinglish Dictation MVP.md` | 277 | earlier framing | |
-| `Ally — R&D Notes.md` | 102 | | |
-| `Wispr Flow Personal Dictation.md` | 243 | the original inspiration | |
+| note                                       | lines | what it is                                                                          | freshness                                              |
+| ------------------------------------------ | ----- | ----------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `Astro — Full Storyline.md`                | 337   | **the master narrative.** Research → app → the OpenClicky reversal → open decisions | 2026-08-28; dir/branch names stale (§9.8)              |
+| `Astro MVP — One App, Two Hotkeys.md`      | 267   | MVP plan + the long vision                                                          | plan **reversed**; vision section (2026-08-30) current |
+| `Jarvis Goal R&D.md`                       | 450   | 7-layer roadmap, model policy, phases A–F                                           | model policy overtaken (§9.8)                          |
+| `Astro + OpenClicky — Build Status.md`     | 180   | seam map, model R&D queue, disk                                                     | 2026-08-24                                             |
+| `Astro + OpenClicky — How They Connect.md` | 269   | 4 Mermaid wiring diagrams, ports, auth, the control-pane design                     | 2026-08-24                                             |
+| `Astro — Unified Harness.md`               | 203   | layer map, **the privacy boundary** — read before building anything                 | 2026-08-22                                             |
+| `Hinglish Dictation MVP.md`                | 277   | earlier framing                                                                     |                                                        |
+| `Ally — R&D Notes.md`                      | 102   |                                                                                     |                                                        |
+| `Wispr Flow Personal Dictation.md`         | 243   | the original inspiration                                                            |                                                        |
 
 Also exported: `~/Downloads/astro-storyline-2026-08-28.md` (same content as the storyline note).
 

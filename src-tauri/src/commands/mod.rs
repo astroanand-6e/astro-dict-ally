@@ -1,4 +1,5 @@
 pub mod audio;
+pub mod chat;
 pub mod history;
 pub mod models;
 pub mod transcription;
@@ -185,4 +186,40 @@ pub fn initialize_shortcuts(app: AppHandle) -> Result<(), String> {
 
     log::info!("Shortcuts initialized successfully");
     Ok(())
+}
+
+#[specta::specta]
+#[tauri::command]
+pub fn open_harness_window(app: AppHandle) -> Result<(), String> {
+    crate::harness_window::open_or_focus_harness(&app)
+}
+
+#[specta::specta]
+#[tauri::command]
+pub fn toggle_avatar_window(app: AppHandle, visible: Option<bool>) -> bool {
+    crate::avatar::toggle_avatar(&app, visible)
+}
+
+#[specta::specta]
+#[tauri::command]
+pub fn set_avatar_tracking_mode(enabled: bool) {
+    crate::avatar::set_avatar_tracking(enabled);
+}
+
+#[specta::specta]
+#[tauri::command]
+pub fn is_avatar_tracking_mode() -> bool {
+    crate::avatar::is_avatar_tracking()
+}
+
+#[specta::specta]
+#[tauri::command]
+pub fn is_avatar_window_visible() -> bool {
+    crate::avatar::is_avatar_visible()
+}
+
+#[specta::specta]
+#[tauri::command]
+pub fn get_active_window_target() -> Option<crate::avatar::ActiveWindowTarget> {
+    crate::avatar::query_frontmost_window()
 }

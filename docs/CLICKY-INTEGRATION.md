@@ -13,14 +13,14 @@ was checked against the four repos on disk today and tagged:
 
 ## TL;DR — what's actually startable today
 
-| Phase | Status | Blocked on |
-|---|---|---|
-| **0 — repo hygiene** | **STALE/DONE**, except one regression | `gh` token is currently invalid (see below) — needs one interactive `gh auth refresh` |
+| Phase                        | Status                                    | Blocked on                                                                                                                                       |
+| ---------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **0 — repo hygiene**         | **STALE/DONE**, except one regression     | `gh` token is currently invalid (see below) — needs one interactive `gh auth refresh`                                                            |
 | **1 — Clicky goes headless** | **~90% DONE already**, diverged from spec | Old input-stack files (BuddyDictationManager etc., ~2,150 lines) are still present, undeleted; HTTP route names differ from the plan (see below) |
-| **2 — Astro drives Clicky** | **~85% DONE already**, diverged from spec | UI lives under `settings/agent/`, not a new `settings/clicky/ClickySettings.tsx` as the plan specified — a deliberate-looking rename, not a gap |
-| **3 — the eye** | **DONE**, per plan | Nothing — `astro-screeneye` exists and `POST`/`GET /capture` is live in `CompanionHTTPServer.swift` |
-| **4 — TTS** | **Startable now**, not started | `ElevenLabsTTSClient` still has no protocol; Worker deploy needs a human (Cloudflare account + ElevenLabs key) |
-| **5 — computer use** | **Blocked**, per plan's own gate | Needs the skill compressed to ~1k tokens before starting; upstream `Cua` project still the open path |
+| **2 — Astro drives Clicky**  | **~85% DONE already**, diverged from spec | UI lives under `settings/agent/`, not a new `settings/clicky/ClickySettings.tsx` as the plan specified — a deliberate-looking rename, not a gap  |
+| **3 — the eye**              | **DONE**, per plan                        | Nothing — `astro-screeneye` exists and `POST`/`GET /capture` is live in `CompanionHTTPServer.swift`                                              |
+| **4 — TTS**                  | **Startable now**, not started            | `ElevenLabsTTSClient` still has no protocol; Worker deploy needs a human (Cloudflare account + ElevenLabs key)                                   |
+| **5 — computer use**         | **Blocked**, per plan's own gate          | Needs the skill compressed to ~1k tokens before starting; upstream `Cua` project still the open path                                             |
 
 Net: **someone has already been executing Phases 0–2** on both repos since this
 plan was written, along a route that keeps the plan's contract ("Astro owns ears,
@@ -31,10 +31,10 @@ either repo.
 
 ## Corrected repo table (was: Context section)
 
-| | repo (plan said) | repo (today) | stack | role |
-|---|---|---|---|---|
-| **Astro** | `~/Github_project_portfolio/handy-gemma` → `cjpais/Handy` | **CORRECTED** → `~/Github_project_portfolio/astro_dict_ally`, branch `astro`, origin `git@github.com:astroanand-6e/astro-dict-ally.git`, upstream `cjpais/Handy.git` | Tauri 2.x, Rust + React | unchanged |
-| **Clicky** | `~/Github_project_portfolio/clicky-astro` → `astroanand-6e/clicky` | **VERIFIED** (repo path/remote unchanged), but branch is `feature/local-model-backend` (plan said it would become `feat/local-model-backend`) | Swift / SwiftUI / AppKit | unchanged |
+|            | repo (plan said)                                                   | repo (today)                                                                                                                                                         | stack                    | role      |
+| ---------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------- |
+| **Astro**  | `~/Github_project_portfolio/handy-gemma` → `cjpais/Handy`          | **CORRECTED** → `~/Github_project_portfolio/astro_dict_ally`, branch `astro`, origin `git@github.com:astroanand-6e/astro-dict-ally.git`, upstream `cjpais/Handy.git` | Tauri 2.x, Rust + React  | unchanged |
+| **Clicky** | `~/Github_project_portfolio/clicky-astro` → `astroanand-6e/clicky` | **VERIFIED** (repo path/remote unchanged), but branch is `feature/local-model-backend` (plan said it would become `feat/local-model-backend`)                        | Swift / SwiftUI / AppKit | unchanged |
 
 Note: `astro_dict_ally` still carries a stale local branch literally named
 `handy-gemma` (leftover from the rename) alongside `main` and `astro` — harmless,
@@ -43,7 +43,7 @@ boundaries.
 
 **A third, more current source exists and the plan doesn't know about it:**
 `~/Github_project_portfolio/openclicky` (remote `origin` not checked further,
-last commit `257fc111` 2026-08-12 21:26 +0200 — a few hours *after*
+last commit `257fc111` 2026-08-12 21:26 +0200 — a few hours _after_
 `clicky-astro`'s last commit `3f95d0f` 2026-08-12 00:41 -0400). It is **not** a
 fork of `clicky-astro`'s current state, it's a much larger, independently
 grown codebase:
@@ -60,8 +60,8 @@ grown codebase:
   computer-use models, a 3D viewer, and its own automation store — features
   `clicky-astro` doesn't have.
 - **This plan targets `clicky-astro`, not `openclicky`.** Stated plainly since
-  the task asked: `openclicky` looks like a *different, more feature-rich
-  fork lineage* someone has been actively growing in parallel, not a newer
+  the task asked: `openclicky` looks like a _different, more feature-rich
+  fork lineage_ someone has been actively growing in parallel, not a newer
   snapshot of the same `clicky-astro` codebase the plan was written against.
   Anyone deciding which Swift codebase to build the headless split from should
   treat this as a real fork-choice decision, not assume `clicky-astro` is simply
@@ -74,27 +74,27 @@ grown codebase:
 (`src-tauri/src/managers/http_asr_client.rs`, 878 lines today, up from whatever
 it was when the plan called it "the template" — still the right shape to copy).
 Clicky's headless companion (`leanring-buddyApp.swift:5`) already documents the
-same contract in its own header comment: *"Headless companion app. No dock icon,
+same contract in its own header comment: _"Headless companion app. No dock icon,
 no main window, no menu bar panel — it runs the push-to-talk voice pipeline and
 cursor overlay in the background, driven over a local HTTP server by a separate
-app."* — i.e. someone has already written Phase 1's intent into the file's own
+app."_ — i.e. someone has already written Phase 1's intent into the file's own
 doc comment.
 
 **STALE/ALREADY DONE** — the "deleted from Clicky" line-count table (~3,150
 lines across `MenuBarPanelManager.swift`, `CompanionPanelView.swift`, and the
 transcription-provider stack) is half-executed:
 
-| File | Plan says | On disk today |
-|---|---|---|
-| `MenuBarPanelManager.swift` | delete (part of ~1,004 lines w/ panel view) | **GONE** — not found anywhere in `clicky-astro` |
-| `CompanionPanelView.swift` | delete | **GONE** — not found anywhere in `clicky-astro` |
-| `BuddyDictationManager.swift` | delete (866 lines) | **STILL PRESENT**, 866 lines, unchanged |
-| `AssemblyAIStreamingTranscriptionProvider.swift` | delete (478 lines) | **STILL PRESENT**, 478 lines |
-| `OpenAIAudioTranscriptionProvider.swift` | delete (317 lines) | **STILL PRESENT**, 317 lines |
-| `AppleSpeechTranscriptionProvider.swift` | delete (147 lines) | **STILL PRESENT**, 147 lines |
-| `GlobalPushToTalkShortcutMonitor.swift` | delete (132 lines) | **STILL PRESENT**, 132 lines |
-| `BuddyTranscriptionProvider.swift` | delete (~104 of the ~208 combined) | **STILL PRESENT**, 100 lines |
-| `BuddyAudioConversionSupport.swift` | delete (~104 of the ~208 combined) | **STILL PRESENT**, 108 lines |
+| File                                             | Plan says                                   | On disk today                                   |
+| ------------------------------------------------ | ------------------------------------------- | ----------------------------------------------- |
+| `MenuBarPanelManager.swift`                      | delete (part of ~1,004 lines w/ panel view) | **GONE** — not found anywhere in `clicky-astro` |
+| `CompanionPanelView.swift`                       | delete                                      | **GONE** — not found anywhere in `clicky-astro` |
+| `BuddyDictationManager.swift`                    | delete (866 lines)                          | **STILL PRESENT**, 866 lines, unchanged         |
+| `AssemblyAIStreamingTranscriptionProvider.swift` | delete (478 lines)                          | **STILL PRESENT**, 478 lines                    |
+| `OpenAIAudioTranscriptionProvider.swift`         | delete (317 lines)                          | **STILL PRESENT**, 317 lines                    |
+| `AppleSpeechTranscriptionProvider.swift`         | delete (147 lines)                          | **STILL PRESENT**, 147 lines                    |
+| `GlobalPushToTalkShortcutMonitor.swift`          | delete (132 lines)                          | **STILL PRESENT**, 132 lines                    |
+| `BuddyTranscriptionProvider.swift`               | delete (~104 of the ~208 combined)          | **STILL PRESENT**, 100 lines                    |
+| `BuddyAudioConversionSupport.swift`              | delete (~104 of the ~208 combined)          | **STILL PRESENT**, 108 lines                    |
 
 So the panel is gone and the app is already headless in spirit
 (`leanring_buddyApp.swift` has no panel wiring, `LSUIElement=true` is set — see
@@ -113,6 +113,7 @@ run (out of scope for this card).
 ## Critical files — corrected
 
 **Clicky** (`clicky-astro/leanring-buddy/`)
+
 - `CompanionManager.swift` — **CORRECTED**: `sendTranscriptToClaudeWithScreenshot(transcript:)` is private, but at **`:748`**, not `:606` (file has grown to 1,188 lines). Confirmed still `private` (`leanring-buddy/CompanionManager.swift:748`).
 - `leanring_buddyApp.swift` — **STALE/ALREADY DONE**: this file no longer has "panel refs at :32, :48, :63" — the panel is gone entirely (114 lines total today; no `Panel` symbol anywhere in the file). It now documents the headless contract in its own header comment (`:5`) and wires `CompanionHTTPServer` directly (`:38`, `:70`).
 - `CompanionVisionModelClient.swift` / `LocalModelAPI.swift` / `LocalModelServerManager.swift` — **VERIFIED**, all three present, unchanged claim ("model backend is already swappable and already spawns/adopts a local server").
@@ -120,6 +121,7 @@ run (out of scope for this card).
 - `Info.plist` — **VERIFIED**: config still read via `AppBundleConfiguration.stringValue(forKey:)` pattern; confirmed keys present (`CompanionHTTPServerPort`, `CompanionModelProvider`, `LocalModel*`, `LSUIElement`).
 
 **Astro** (now `astro_dict_ally/`, not `handy-gemma/`)
+
 - `src-tauri/src/managers/http_asr_client.rs` — **VERIFIED**, 878 lines, still the template.
 - `src-tauri/src/lib.rs` — **VERIFIED**: `initialize_core_logic()` at `:152`, `collect_commands![` at `:673`, `collect_events![` at `:800`.
 - `src-tauri/src/settings.rs` — **VERIFIED**: `#[serde(default = "…")]` pattern present throughout.
@@ -155,15 +157,15 @@ run (out of scope for this card).
 
 3. **Add an HTTP control server using `Network.framework`.** **DONE, but under a different name and route set than the plan specifies.** The file is `CompanionHTTPServer.swift` (587 lines, not `CompanionControlServer.swift`), uses `NWListener` (verified, `:19` imports `Network`), and binds `127.0.0.1` only (verified in its own doc comments). **CORRECTED — routes**:
 
-   | Plan's route | Actual route today | Notes |
-   |---|---|---|
-   | `GET /health` | `GET /health` (`:224`) | **VERIFIED**, matches |
-   | `GET /state` | `GET /state` (`:229`) | **VERIFIED**, matches |
-   | `POST /transcript` | `POST /ask` (`:236`) | **CORRECTED** — different name, same shape: takes `{"prompt": "..."}`, runs screenshot+model pipeline |
-   | `POST /screenshot` | `GET /capture` (`:232`) | **CORRECTED** — different verb *and* name; returns labeled base64 JPEGs, same purpose |
-   | `POST /overlay` | `POST /point` (`:239`) | **CORRECTED** — narrower: takes `{x,y,label,screen}` and points; no separate show/hide overlay verb found |
-   | `GET /events` (SSE) | **not found** | **STALE/gap** — no SSE endpoint exists; state is currently poll-only via `GET /state` |
-   | *(none planned)* | `POST /permissions/request`, `GET/POST /config` (`:242`, `:245`, `:248`) | extra routes beyond the plan — permission-prompting and runtime provider switching (`local`/`claude`/`gemini`/`openai`), which the plan didn't anticipate |
+   | Plan's route        | Actual route today                                                       | Notes                                                                                                                                                     |
+   | ------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `GET /health`       | `GET /health` (`:224`)                                                   | **VERIFIED**, matches                                                                                                                                     |
+   | `GET /state`        | `GET /state` (`:229`)                                                    | **VERIFIED**, matches                                                                                                                                     |
+   | `POST /transcript`  | `POST /ask` (`:236`)                                                     | **CORRECTED** — different name, same shape: takes `{"prompt": "..."}`, runs screenshot+model pipeline                                                     |
+   | `POST /screenshot`  | `GET /capture` (`:232`)                                                  | **CORRECTED** — different verb _and_ name; returns labeled base64 JPEGs, same purpose                                                                     |
+   | `POST /overlay`     | `POST /point` (`:239`)                                                   | **CORRECTED** — narrower: takes `{x,y,label,screen}` and points; no separate show/hide overlay verb found                                                 |
+   | `GET /events` (SSE) | **not found**                                                            | **STALE/gap** — no SSE endpoint exists; state is currently poll-only via `GET /state`                                                                     |
+   | _(none planned)_    | `POST /permissions/request`, `GET/POST /config` (`:242`, `:245`, `:248`) | extra routes beyond the plan — permission-prompting and runtime provider switching (`local`/`claude`/`gemini`/`openai`), which the plan didn't anticipate |
 
    Port: **CORRECTED** — Info.plist key is `CompanionHTTPServerPort` as planned, but the **default is `5555`**, not `5757` (`CompanionHTTPServer.swift:62`, `Info.plist:6`). Whoever writes Astro's `clicky_client.rs` (see Phase 2 — already done) needs to know it's `5555`, and indeed the Astro-side `default_clicky_base_url()` should be checked against this before trusting either in isolation.
 
@@ -176,7 +178,7 @@ run (out of scope for this card).
 1. **`clicky_client.rs`** — **DONE**, and it's a close mirror of the plan's spec: `src-tauri/src/managers/clicky_client.rs` (208 lines) has `Arc<Mutex<Option<Child>>>` (`:47`), `ensure_running()` that presumably health-checks first (`:130`, name matches plan exactly), a `Drop` impl that kills the tracked child (`:169`, `:176`), `health_check()` (`:60`), plus **extras beyond the plan**: `fetch_state()` (`:85`) and `request_permissions()` (`:107`) — these map onto Clicky's `GET /state` and `POST /permissions/request` routes, so the Rust and Swift sides already agree with each other even where they disagree with the plan.
 2. **Settings** — **DONE**: `settings.rs` has `clicky_enabled`, `clicky_base_url`, `clicky_autostart_command`, `clicky_autostart_cwd` exactly as specified, **plus** `clicky_orchestrator` (not in the plan) — likely the `local|claude|gemini|openai` provider selector surfaced via `POST /config`.
 3. **Commands + registration** — **DONE**: seven `clicky_*`/`change_clicky_*` commands registered in `collect_commands![` (`lib.rs:729-737`); `ClickyClient` is `app_handle.manage()`d in `initialize_core_logic()` (`lib.rs:188-205`), including adopt-or-spawn-at-launch logic gated on `clicky_enabled` (`lib.rs:208-222`) — this is the exact discipline the plan asked for.
-4. **Sidebar section / settings UI** — **CORRECTED, not a gap**: there is no `src/components/settings/clicky/ClickySettings.tsx` and no Clicky-specific export in `settings/index.ts` as the plan specified. Instead, the Clicky toggle lives inside **`src/components/settings/agent/AgentSettings.tsx`** alongside onboarding flows (`src/components/onboarding/OrchestratorOnboarding.tsx`, `src/components/onboarding/AgentOnboarding.tsx`). A `Sidebar.tsx:87-88` code comment confirms this was a deliberate fix, not an oversight: *"its own enable toggle. Gating it on clicky_enabled hid the only control that can set clicky_enabled, so the agent could never be turned on."* — i.e. someone tried the plan's literal shape (a section gated on the very setting it's meant to control), hit the chicken-and-egg bug, and folded Clicky into the existing "agent" settings surface instead. `settingUpdaters` in `settingsStore.ts:169-178` has all five `clicky_*` updaters wired.
+4. **Sidebar section / settings UI** — **CORRECTED, not a gap**: there is no `src/components/settings/clicky/ClickySettings.tsx` and no Clicky-specific export in `settings/index.ts` as the plan specified. Instead, the Clicky toggle lives inside **`src/components/settings/agent/AgentSettings.tsx`** alongside onboarding flows (`src/components/onboarding/OrchestratorOnboarding.tsx`, `src/components/onboarding/AgentOnboarding.tsx`). A `Sidebar.tsx:87-88` code comment confirms this was a deliberate fix, not an oversight: _"its own enable toggle. Gating it on clicky_enabled hid the only control that can set clicky_enabled, so the agent could never be turned on."_ — i.e. someone tried the plan's literal shape (a section gated on the very setting it's meant to control), hit the chicken-and-egg bug, and folded Clicky into the existing "agent" settings surface instead. `settingUpdaters` in `settingsStore.ts:169-178` has all five `clicky_*` updaters wired.
 5. **Wire the loop** (route non-dictation utterances to `/transcript` instead of pasting) — **UNVERIFIABLE without deeper trace**: not confirmed whether Astro's transcription-complete path actually branches to Clicky yet; the plumbing (client, commands, settings) is there but this specific call site wasn't located in this pass. Flag as open/needs-check, not confirmed-done.
 6. **`ClickyStateEvent`** — **NOT FOUND**: no `tauri_specta::Event` deriving type named `ClickyStateEvent` located, and no SSE source exists on the Swift side yet (see Phase 1.3 gap) to feed it. Genuinely open.
 
@@ -187,6 +189,7 @@ run (out of scope for this card).
 ## Phase 4 — TTS
 
 **Startable now, unchanged from the plan.**
+
 1. `CompanionTTSClient` protocol extraction — **NOT DONE**, `ElevenLabsTTSClient` verified still a bare `final class` (see Critical Files above). Task as-written is accurate and ready to start.
 2. Worker deploy — **UNVERIFIABLE / requires a human**: `clicky-astro/worker/` directory exists (confirmed in the repo's top-level listing) but its deploy state (secrets set, `wrangler deploy` run) wasn't checked — needs Cloudflare account access, out of scope here. The placeholder is **VERIFIED still in place**: `CompanionManager.swift:73` — `private static let workerBaseURL = "https://your-worker-name.your-subdomain.workers.dev"` — line number matches the plan exactly.
 3. `KokoroTTSClient` stub / Chatterbox note — **NOT FOUND**, no Kokoro or Chatterbox references anywhere in `clicky-astro`. Task as-written is accurate and ready to start. (The referenced `Full-Cast Audiobook Pipeline` note wasn't located on disk in this pass — treat that pointer as **UNVERIFIABLE**.)
@@ -223,16 +226,16 @@ in `src-tauri/src/settings.rs`.
 
 **Verdict: the two sides already agree on every route the Rust side actually calls.** No auth on either side (loopback-only, `127.0.0.1`, no token/header checked by the Swift router). No Rust fix was needed; this section is docs-only.
 
-| Route | Method | Swift handler | Request body | Response body | Rust caller | Agreement |
-|---|---|---|---|---|---|---|
-| `/health` | GET | `route():224` → literal 200 | none | `{"status":"ok"}` | `ClickyClient::health_check` (`clicky_client.rs:60`) — GETs, only checks `error_for_status()`, ignores body | **AGREE** — Rust doesn't need the body shape since it only checks the status code |
-| `/state` | GET | `handleStateRequest` (`:260`) | none | `{"voiceState","hasAccessibilityPermission","hasScreenRecordingPermission","hasMicrophonePermission","hasScreenContentPermission"}` (all top-level, no nesting) | `ClickyClient::fetch_state` (`clicky_client.rs:85`) → deserializes into `ClickyState` with `#[serde(rename_all = "camelCase")]` and matching field names | **AGREE** — every JSON key the Swift side sends has a matching Rust field; serde matches by name, so the two sides' differing field *order* (Swift: voice/access/recording/mic/content; Rust struct: voice/access/recording/content/mic) is irrelevant |
-| `/permissions/request` | POST | `handlePermissionRequest` (`:371`) | none | `{"requested":true,"hasScreenContentPermission":…,"hint":"…"}` | `ClickyClient::request_permissions` (`clicky_client.rs:107`) — POSTs, only checks `error_for_status()`, ignores body | **AGREE** |
-| `/capture` | GET (`?cursorOnly=true` optional) | `handleCaptureRequest` (`:285`) | none | `{"captures":[{"label","isCursorScreen","screenshotWidthInPixels","screenshotHeightInPixels","imageBase64Jpeg"}]}` | **not called from Rust** | **N/A — not a mismatch.** No Rust method targets `/capture` at all; nothing to reconcile because nothing exists to disagree. Wiring this is the pre-existing open item ("wire the loop") already tracked in Phase 2 item 5 above, not a route-name/shape bug. |
-| `/ask` | POST | `handleAskRequest` (`:320`), body `{"prompt":"..."}` | `{"prompt":"..."}` | `{"text":"...","durationSeconds":…}` | **not called from Rust** | **N/A — not a mismatch**, same reasoning as `/capture` |
-| `/point` | POST | `handlePointRequest` (`:390`), body `{"x","y","label","screen"}` | `{"x":n,"y":n,"label":"...","screen":n}` | `{"status":"ok"}` | **not called from Rust** | **N/A — not a mismatch**, same reasoning |
-| `/config` | GET / POST | `handleGetConfigRequest`/`handlePostConfigRequest` (`:425`, `:445`) | POST: `{"provider"?,"localPresetId"?,"apiKey"?}` | `{"provider","localPresetId","availablePresets","hasStoredApiKey"}` | **not called from Rust** — `clicky_orchestrator` setting is local-only/descriptive (per settings.rs comment, `settings.rs:455-458`) | **N/A — not a mismatch**, intentional per existing code comment, not a gap this card addresses |
-| Port | — | `CompanionHTTPServer.swift:62` — Info.plist `CompanionHTTPServerPort`, default `5555` | — | — | `settings.rs:622-624` — `default_clicky_base_url() = "http://127.0.0.1:5555"` | **AGREE** — already `5555` on both sides, not `5757` as the original plan assumed |
+| Route                  | Method                            | Swift handler                                                                         | Request body                                     | Response body                                                                                                                                                   | Rust caller                                                                                                                                              | Agreement                                                                                                                                                                                                                                                     |
+| ---------------------- | --------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/health`              | GET                               | `route():224` → literal 200                                                           | none                                             | `{"status":"ok"}`                                                                                                                                               | `ClickyClient::health_check` (`clicky_client.rs:60`) — GETs, only checks `error_for_status()`, ignores body                                              | **AGREE** — Rust doesn't need the body shape since it only checks the status code                                                                                                                                                                             |
+| `/state`               | GET                               | `handleStateRequest` (`:260`)                                                         | none                                             | `{"voiceState","hasAccessibilityPermission","hasScreenRecordingPermission","hasMicrophonePermission","hasScreenContentPermission"}` (all top-level, no nesting) | `ClickyClient::fetch_state` (`clicky_client.rs:85`) → deserializes into `ClickyState` with `#[serde(rename_all = "camelCase")]` and matching field names | **AGREE** — every JSON key the Swift side sends has a matching Rust field; serde matches by name, so the two sides' differing field _order_ (Swift: voice/access/recording/mic/content; Rust struct: voice/access/recording/content/mic) is irrelevant        |
+| `/permissions/request` | POST                              | `handlePermissionRequest` (`:371`)                                                    | none                                             | `{"requested":true,"hasScreenContentPermission":…,"hint":"…"}`                                                                                                  | `ClickyClient::request_permissions` (`clicky_client.rs:107`) — POSTs, only checks `error_for_status()`, ignores body                                     | **AGREE**                                                                                                                                                                                                                                                     |
+| `/capture`             | GET (`?cursorOnly=true` optional) | `handleCaptureRequest` (`:285`)                                                       | none                                             | `{"captures":[{"label","isCursorScreen","screenshotWidthInPixels","screenshotHeightInPixels","imageBase64Jpeg"}]}`                                              | **not called from Rust**                                                                                                                                 | **N/A — not a mismatch.** No Rust method targets `/capture` at all; nothing to reconcile because nothing exists to disagree. Wiring this is the pre-existing open item ("wire the loop") already tracked in Phase 2 item 5 above, not a route-name/shape bug. |
+| `/ask`                 | POST                              | `handleAskRequest` (`:320`), body `{"prompt":"..."}`                                  | `{"prompt":"..."}`                               | `{"text":"...","durationSeconds":…}`                                                                                                                            | **not called from Rust**                                                                                                                                 | **N/A — not a mismatch**, same reasoning as `/capture`                                                                                                                                                                                                        |
+| `/point`               | POST                              | `handlePointRequest` (`:390`), body `{"x","y","label","screen"}`                      | `{"x":n,"y":n,"label":"...","screen":n}`         | `{"status":"ok"}`                                                                                                                                               | **not called from Rust**                                                                                                                                 | **N/A — not a mismatch**, same reasoning                                                                                                                                                                                                                      |
+| `/config`              | GET / POST                        | `handleGetConfigRequest`/`handlePostConfigRequest` (`:425`, `:445`)                   | POST: `{"provider"?,"localPresetId"?,"apiKey"?}` | `{"provider","localPresetId","availablePresets","hasStoredApiKey"}`                                                                                             | **not called from Rust** — `clicky_orchestrator` setting is local-only/descriptive (per settings.rs comment, `settings.rs:455-458`)                      | **N/A — not a mismatch**, intentional per existing code comment, not a gap this card addresses                                                                                                                                                                |
+| Port                   | —                                 | `CompanionHTTPServer.swift:62` — Info.plist `CompanionHTTPServerPort`, default `5555` | —                                                | —                                                                                                                                                               | `settings.rs:622-624` — `default_clicky_base_url() = "http://127.0.0.1:5555"`                                                                            | **AGREE** — already `5555` on both sides, not `5757` as the original plan assumed                                                                                                                                                                             |
 
 **Why no Rust changes were made:** every route `clicky_client.rs` actually
 calls (`/health`, `/state`, `/permissions/request`) already matches the Swift

@@ -1,8 +1,14 @@
 {
   "description": "The only 'Submit' button is disabled. Enabled-state filtering must never discard the sole candidate -- a disabled Submit is still Submit, and the caller (not the resolver) decides whether clicking a disabled control is allowed.",
   "elements": [
-    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "Submit", "enabled": false}
+    {
+      "element_index": 1,
+      "role": "AXButton",
+      "window_id": "win-A",
+      "ax_title": "Submit",
+      "enabled": false
+    }
   ],
-  "query": {"label": "Submit"},
-  "expected": {"outcome": "match", "element_index": 1}
+  "query": { "label": "Submit" },
+  "expected": { "outcome": "match", "element_index": 1 }
 }

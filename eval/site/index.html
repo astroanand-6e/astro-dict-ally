@@ -1,81 +1,107 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>Code-switch benchmark &mdash; 5 models, 76 clips, no ground truth</title>
-<link rel="stylesheet" href="app.css">
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>
+      Code-switch benchmark &mdash; 5 models, 76 clips, no ground truth
+    </title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
 
-<header class="top">
-  <div class="wrap">
-    <p class="eyebrow">Astro &middot; reference-free ASR evaluation &middot; Tier A</p>
-    <h1>Five models heard the same 76&nbsp;clips.<br>Nobody knows what was said.</h1>
-    <p class="lede">
-      This corpus has <strong>zero human reference transcripts</strong>. Every number on
-      this page measures whether a model is <em>consistent</em> &mdash; with itself, or with
-      the other four. None of them measures whether a model was <em>right</em>.
-    </p>
-    <div class="nogt" role="note">
-      <div class="nogt-mark" aria-hidden="true">WER</div>
-      <div>
-        <p><strong>There is no accuracy ranking on this site, and there cannot be one yet.</strong></p>
-        <p>Word error rate needs a reference transcript to subtract the hypothesis from.
-        None exists for any of these 76&nbsp;clips. A model can be perfectly self-consistent
-        and consistently wrong. If you catch this page implying one model is
-        &ldquo;more accurate&rdquo;, that is a bug &mdash; report it.</p>
-        <p class="nogt-fix">The fix is 27&nbsp;clips and about an hour of your time &rarr;
-        <a href="#" data-goto="e1">the E1 worksheet</a>.</p>
+    <header class="top">
+      <div class="wrap">
+        <p class="eyebrow">
+          Astro &middot; reference-free ASR evaluation &middot; Tier A
+        </p>
+        <h1>
+          Five models heard the same 76&nbsp;clips.<br />Nobody knows what was
+          said.
+        </h1>
+        <p class="lede">
+          This corpus has <strong>zero human reference transcripts</strong>.
+          Every number on this page measures whether a model is
+          <em>consistent</em> &mdash; with itself, or with the other four. None
+          of them measures whether a model was <em>right</em>.
+        </p>
+        <div class="nogt" role="note">
+          <div class="nogt-mark" aria-hidden="true">WER</div>
+          <div>
+            <p>
+              <strong
+                >There is no accuracy ranking on this site, and there cannot be
+                one yet.</strong
+              >
+            </p>
+            <p>
+              Word error rate needs a reference transcript to subtract the
+              hypothesis from. None exists for any of these 76&nbsp;clips. A
+              model can be perfectly self-consistent and consistently wrong. If
+              you catch this page implying one model is &ldquo;more
+              accurate&rdquo;, that is a bug &mdash; report it.
+            </p>
+            <p class="nogt-fix">
+              The fix is 27&nbsp;clips and about an hour of your time &rarr;
+              <a href="#" data-goto="e1">the E1 worksheet</a>.
+            </p>
+          </div>
+        </div>
+        <ul class="facts">
+          <li><b>76</b><span>clips</span></li>
+          <li><b>6.6</b><span>minutes of audio</span></li>
+          <li><b>5</b><span>models</span></li>
+          <li><b>1</b><span>speaker, mic, room</span></li>
+          <li><b>0</b><span>reference transcripts</span></li>
+        </ul>
       </div>
-    </div>
-    <ul class="facts">
-      <li><b>76</b><span>clips</span></li>
-      <li><b>6.6</b><span>minutes of audio</span></li>
-      <li><b>5</b><span>models</span></li>
-      <li><b>1</b><span>speaker, mic, room</span></li>
-      <li><b>0</b><span>reference transcripts</span></li>
-    </ul>
-  </div>
-</header>
+    </header>
 
-<nav class="tabs" aria-label="Views">
-  <div class="wrap">
-    <button data-tab="models" class="on">ASR model comparison</button>
-    <button data-tab="disagree">Disagreement explorer</button>
-    <button data-tab="tracks">All tracks</button>
-    <button data-tab="harness">Live harness runs</button>
-    <button data-tab="e1">The 27-clip set</button>
-    <button data-tab="method">What this is</button>
-  </div>
-</nav>
+    <nav class="tabs" aria-label="Views">
+      <div class="wrap">
+        <button data-tab="models" class="on">ASR model comparison</button>
+        <button data-tab="disagree">Disagreement explorer</button>
+        <button data-tab="tracks">All tracks</button>
+        <button data-tab="harness">Live harness runs</button>
+        <button data-tab="e1">The 27-clip set</button>
+        <button data-tab="method">What this is</button>
+      </div>
+    </nav>
 
-<main id="main" class="wrap">
-  <section id="tab-models" class="tab on"></section>
-  <section id="tab-disagree" class="tab"></section>
-  <section id="tab-tracks" class="tab"></section>
-  <section id="tab-harness" class="tab"></section>
-  <section id="tab-e1" class="tab"></section>
-  <section id="tab-method" class="tab"></section>
-</main>
+    <main id="main" class="wrap">
+      <section id="tab-models" class="tab on"></section>
+      <section id="tab-disagree" class="tab"></section>
+      <section id="tab-tracks" class="tab"></section>
+      <section id="tab-harness" class="tab"></section>
+      <section id="tab-e1" class="tab"></section>
+      <section id="tab-method" class="tab"></section>
+    </main>
 
-<footer class="wrap foot">
-  <p>Generated <b>2026-09-05</b> by <code>eval/site/build.py</code> from
-     <code>eval/results/codeswitch_bench_5model.json</code>,
-     <code>codeswitch_bench.json</code>, <code>incumbent_repro.json</code>,
-     <code>eval/candidates.csv</code> and the doc set under <code>docs/</code>.
-     Numbers are copied, never recomputed.</p>
-  <p>Offline by construction: no network requests, no CDN, no web fonts, no
-     analytics, no telemetry, when opened as a plain file. Served via
-     <code>serve.py</code>, the page additionally polls its own loopback
-     origin for live updates — still nothing leaves this machine. Audio is
-     streamed from <code>/Users/anand/Library/Application Support/com.anand.astro/recordings</code> and is never copied into this
-     repo.</p>
-</footer>
+    <footer class="wrap foot">
+      <p>
+        Generated <b>2026-09-05</b> by <code>eval/site/build.py</code> from
+        <code>eval/results/codeswitch_bench_5model.json</code>,
+        <code>codeswitch_bench.json</code>, <code>incumbent_repro.json</code>,
+        <code>eval/candidates.csv</code> and the doc set under
+        <code>docs/</code>. Numbers are copied, never recomputed.
+      </p>
+      <p>
+        Offline by construction: no network requests, no CDN, no web fonts, no
+        analytics, no telemetry, when opened as a plain file. Served via
+        <code>serve.py</code>, the page additionally polls its own loopback
+        origin for live updates — still nothing leaves this machine. Audio is
+        streamed from
+        <code
+          >/Users/anand/Library/Application
+          Support/com.anand.astro/recordings</code
+        >
+        and is never copied into this repo.
+      </p>
+    </footer>
 
-<script src="data.js"></script>
-<script src="app.js"></script>
-</body>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>

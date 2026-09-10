@@ -499,6 +499,55 @@ pub struct AppSettings {
     /// `server/vlm/serve_http.py`).
     #[serde(default = "default_vlm_http_autostart_cwd")]
     pub vlm_http_autostart_cwd: String,
+    /// Whether Astro speaks replies aloud (`server/tts/serve_http.py`,
+    /// T-085). Off by default: synthesis loads an extra model and starts an
+    /// extra process, and an app that unexpectedly makes noise is worse than
+    /// one that unexpectedly stays quiet.
+    #[serde(default = "default_tts_enabled")]
+    pub tts_enabled: bool,
+    /// Base URL of the local TTS HTTP server. Only consulted when
+    /// `tts_enabled` is true.
+    #[serde(default = "default_tts_http_base_url")]
+    pub tts_http_base_url: String,
+    /// Shell command that starts the TTS server if it isn't already running.
+    /// Empty string disables autostart, mirroring the ASR and VLM settings.
+    #[serde(default = "default_tts_http_autostart_command")]
+    pub tts_http_autostart_command: String,
+    /// Working directory `tts_http_autostart_command` runs in — same
+    /// empty-means-find-the-checkout-or-inherit convention as its two
+    /// siblings (`HttpTtsClient::resolve_spawn_cwd` walks up looking for
+    /// `server/tts/serve_http.py`).
+    #[serde(default = "default_tts_http_autostart_cwd")]
+    pub tts_http_autostart_cwd: String,
+    /// Kokoro voice id for English spans (e.g. `bm_george`). Empty means
+    /// "whatever the server defaults to" — the voice bank lives in
+    /// `server/tts/engines/kokoro_mlx.py`, and hardcoding a mirror of it here
+    /// would let the two drift.
+    #[serde(default = "default_tts_voice")]
+    pub tts_voice: String,
+    /// Whether Surface B — the assistant chat window that streams replies
+    /// (`server/s2s/serve_http.py`) — is available. Off by default for the
+    /// same reason as `tts_enabled`, plus a stronger one: the reply brain is
+    /// the single largest resident model, and on the 16 GB tier loading it
+    /// costs the user memory they may want for dictation. Surface A must
+    /// keep working whether this is on or off.
+    #[serde(default = "default_s2s_enabled")]
+    pub s2s_enabled: bool,
+    /// Base URL of the local streamed-reply server. Only consulted when
+    /// `s2s_enabled` is true.
+    #[serde(default = "default_s2s_http_base_url")]
+    pub s2s_http_base_url: String,
+    /// Shell command that starts the reply server if it isn't already
+    /// running. Empty string disables autostart, mirroring its three
+    /// siblings.
+    #[serde(default = "default_s2s_http_autostart_command")]
+    pub s2s_http_autostart_command: String,
+    /// Working directory `s2s_http_autostart_command` runs in — same
+    /// empty-means-find-the-checkout-or-inherit convention as its siblings
+    /// (`HttpChatClient::resolve_spawn_cwd` walks up looking for
+    /// `server/s2s/serve_http.py`).
+    #[serde(default = "default_s2s_http_autostart_cwd")]
+    pub s2s_http_autostart_cwd: String,
     #[serde(default)]
     pub onboarding_completed: bool,
     #[serde(default = "default_always_on_microphone")]
@@ -713,6 +762,50 @@ fn default_vlm_http_autostart_command() -> String {
 }
 
 fn default_vlm_http_autostart_cwd() -> String {
+    String::new()
+}
+
+fn default_tts_enabled() -> bool {
+    false
+}
+
+/// Port 8768 — one above the VLM server's 8767, continuing the ASR 8766 /
+/// VLM 8767 / TTS 8768 run that `server/tts/serve_http.py` documents.
+fn default_tts_http_base_url() -> String {
+    "http://127.0.0.1:8768".to_string()
+}
+
+fn default_tts_http_autostart_command() -> String {
+    "./server/.venv/bin/python -m uvicorn server.tts.serve_http:app --host 127.0.0.1 --port 8768"
+        .to_string()
+}
+
+fn default_tts_http_autostart_cwd() -> String {
+    String::new()
+}
+
+/// Empty on purpose: the server owns the voice bank, so the default is
+/// deferred to it rather than duplicated here.
+fn default_tts_voice() -> String {
+    String::new()
+}
+
+fn default_s2s_enabled() -> bool {
+    false
+}
+
+/// Port 8769 — one above the TTS server's 8768, continuing the ASR 8766 /
+/// VLM 8767 / TTS 8768 run.
+fn default_s2s_http_base_url() -> String {
+    "http://127.0.0.1:8769".to_string()
+}
+
+fn default_s2s_http_autostart_command() -> String {
+    "./server/.venv/bin/python -m uvicorn server.s2s.serve_http:app --host 127.0.0.1 --port 8769"
+        .to_string()
+}
+
+fn default_s2s_http_autostart_cwd() -> String {
     String::new()
 }
 
@@ -1116,6 +1209,15 @@ pub fn get_default_settings() -> AppSettings {
         vlm_http_base_url: default_vlm_http_base_url(),
         vlm_http_autostart_command: default_vlm_http_autostart_command(),
         vlm_http_autostart_cwd: default_vlm_http_autostart_cwd(),
+        tts_enabled: default_tts_enabled(),
+        tts_http_base_url: default_tts_http_base_url(),
+        tts_http_autostart_command: default_tts_http_autostart_command(),
+        tts_http_autostart_cwd: default_tts_http_autostart_cwd(),
+        tts_voice: default_tts_voice(),
+        s2s_enabled: default_s2s_enabled(),
+        s2s_http_base_url: default_s2s_http_base_url(),
+        s2s_http_autostart_command: default_s2s_http_autostart_command(),
+        s2s_http_autostart_cwd: default_s2s_http_autostart_cwd(),
         onboarding_completed: false,
         always_on_microphone: false,
         selected_microphone: None,

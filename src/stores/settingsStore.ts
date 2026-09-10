@@ -178,6 +178,26 @@ const settingUpdaters: {
     commands.changeClickyOrchestratorSetting(value as string),
   cua_agent_brain: (value) =>
     commands.changeCuaAgentBrainSetting(value as string),
+  cua_agent_enabled: (value) =>
+    commands.changeCuaAgentEnabledSetting(value as boolean),
+  cua_driver_enabled: (value) =>
+    commands.changeCuaDriverEnabledSetting(value as boolean),
+  cua_driver_binary_path: (value) =>
+    commands.changeCuaDriverBinaryPathSetting(value as string),
+  vlm_http_base_url: (value) =>
+    commands.changeVlmHttpBaseUrlSetting(value as string),
+  vlm_http_autostart_command: (value) =>
+    commands.changeVlmHttpAutostartCommandSetting(value as string),
+  vlm_http_autostart_cwd: (value) =>
+    commands.changeVlmHttpAutostartCwdSetting(value as string),
+  tts_enabled: (value) => commands.changeTtsEnabledSetting(value as boolean),
+  tts_http_base_url: (value) =>
+    commands.changeTtsHttpBaseUrlSetting(value as string),
+  tts_http_autostart_command: (value) =>
+    commands.changeTtsHttpAutostartCommandSetting(value as string),
+  tts_http_autostart_cwd: (value) =>
+    commands.changeTtsHttpAutostartCwdSetting(value as string),
+  tts_voice: (value) => commands.changeTtsVoiceSetting(value as string),
 };
 
 export const useSettingsStore = create<SettingsStore>()(

@@ -46,11 +46,11 @@ Why not the pure alternatives:
   burns a meaningful fraction of the 256K window on tree text alone (see §4), and the
   tree cannot see canvas/Electron/game content at all (§5) — so paying its cost on every
   turn buys nothing on exactly the surfaces where it matters most.
-- **Screenshot-only always** — rejected as *always*, kept as the *default*. A raw
+- **Screenshot-only always** — rejected as _always_, kept as the _default_. A raw
   screenshot has no `element_index`, no programmatic click target, and no guaranteed
   correspondence between "what the model points at" and "what AX-level click event
   fires" (see §3). It is cheap and it is what a general encoder-free VLM is good at
-  reading, but with nothing to click by, every action still needs *some* structured
+  reading, but with nothing to click by, every action still needs _some_ structured
   handle, even if that handle is not the full tree.
 - **Hybrid, tree by default** — rejected as the default because it pays the 47,500-token
   tax on turns that a screenshot alone would have resolved (e.g. "click the send
@@ -64,13 +64,13 @@ When each wins, concretely:
 - **Tree wins** (worth the 47,500-token spend) when: the screenshot is visually
   ambiguous (multiple similar-looking targets, e.g. a list of rows with identical icons
   differing only in off-screen or truncated text), the target is off-screen/scrolled out
-  of the captured viewport, or the action needs a *keyboard-commit* path (`set_value`,
+  of the captured viewport, or the action needs a _keyboard-commit_ path (`set_value`,
   `type_text` with `element_index`) that specifically requires an `element_index`, not
   pixel coordinates — coordinate `click` is blocked in HeyClicky's config per
   `CUA-RUNTIME.md` §1, and no pixel-native alternative is being proposed here either
   (see §3 on why coordinates are the fallback, not the primary, addressing scheme).
 - **Hybrid within a single turn** wins when the first (screenshot-only) attempt fails to
-  resolve — i.e. tree-fetch is a *retry escalation*, not a standing per-turn cost.
+  resolve — i.e. tree-fetch is a _retry escalation_, not a standing per-turn cost.
 
 ## 2. If hybrid: triggers and pruning
 
@@ -91,7 +91,7 @@ When each wins, concretely:
 
 **Pruning, so a 47,500-token Finder-scale tree doesn't have to be spent whole:**
 
-- `get_window_state` returns `tree_markdown` for the *whole* window; there is no
+- `get_window_state` returns `tree_markdown` for the _whole_ window; there is no
   documented server-side filter in `cua-driver`'s contract (`CUA-RUNTIME.md` §1 lists no
   region/depth argument) — so pruning has to happen client-side, in Astro's Rust layer,
   before the tree text is added to the model's context, not by asking `cua-driver` for a
@@ -117,7 +117,7 @@ below); AX element ids are not a separate scheme, they're what `element_index` a
 is.**
 
 > **AMENDMENT (god, 2026-09-05, T-062).** This section originally treated `element_index`
-> as the *only* addressing scheme the model would use. **Measurement contradicts that.**
+> as the _only_ addressing scheme the model would use. **Measurement contradicts that.**
 > T-055's transcript shows LFM2.5-VL-3B emitting `click(element_id='Submit')` — the
 > button's **visible label** — even though the prompt supplied the internal id
 > `submit_btn`. The model addresses controls the way a human reads them, and it does so
@@ -138,7 +138,7 @@ Reasoning:
   mapping `cua-driver` already solves internally via its tree walk.
 - This makes **Set-of-Mark numbering and "AX element ids" the same mechanism**, not two
   competing schemes to choose between: `tree_markdown` tags every actionable element
-  `[N]`, and that `[N]` *is* the `element_index` sent back to `click`/etc. There's no
+  `[N]`, and that `[N]` _is_ the `element_index` sent back to `click`/etc. There's no
   separate raw-AX-id addressing exposed by the contract to weigh against it.
 - **Survival across scrolling:** `element_index` is cached "per `(pid, window_id)`" and
   is documented as **stale across turns and across windows** (`CUA-RUNTIME.md` §1). A
@@ -166,14 +166,14 @@ Reasoning:
 ## 4. Token budget per turn, and what 256K actually buys
 
 Per-turn cost, worst case (screenshot + full untriggered tree, which per §1/§2 should be
-the *exception* not the default):
+the _exception_ not the default):
 
-| Component | Tokens |
-|---|---|
-| Screenshot (1280px cap) | ~978 |
-| Full AX tree (Finder-scale, worst case measured) | ~47,500 |
-| **Worst-case single turn** | **~48,478** |
-| Typical turn (screenshot only, tree not triggered) | **~978** |
+| Component                                                 | Tokens                                        |
+| --------------------------------------------------------- | --------------------------------------------- |
+| Screenshot (1280px cap)                                   | ~978                                          |
+| Full AX tree (Finder-scale, worst case measured)          | ~47,500                                       |
+| **Worst-case single turn**                                | **~48,478**                                   |
+| Typical turn (screenshot only, tree not triggered)        | **~978**                                      |
 | Skill/system prompt (per `CUA-BRAIN.md` §3, "skill file") | ~10,900 (paid once, not per turn — see below) |
 
 The skill-file cost is a **one-time system-prompt cost per session**, not a per-turn
@@ -187,7 +187,7 @@ figure from `CUA-BRAIN.md` §2, 262,144):
 - Usable budget after the one-time skill/system prompt: 262,144 − 10,900 ≈ **251,244
   tokens**.
 - At the **typical** per-turn cost (~978 tokens, screenshot-only, no tree fetch):
-  251,244 / 978 ≈ **~257 turns** of history before the window fills, *before* accounting
+  251,244 / 978 ≈ **~257 turns** of history before the window fills, _before_ accounting
   for the model's own output tokens (click decisions, reasoning) or conversation text —
   so treat this as an optimistic upper bound, not a working number to build a UI limit
   from.
@@ -196,18 +196,18 @@ figure from `CUA-BRAIN.md` §2, 262,144):
   that would apply if the "tree on every turn" alternative from §1 were chosen instead
   of the recommended trigger-based hybrid.
 - At a **mixed realistic rate** — say 1 tree-fetch per 5 turns (4 screenshot-only turns
-  + 1 tree-fetch turn, per the escalation triggers in §2): average cost per turn ≈
-  (4×978 + 48,478) / 5 ≈ **~10,478 tokens/turn** → 251,244 / 10,478 ≈ **~24 turns**.
-  This is the number this design should actually be evaluated against, not the
-  optimistic 257 or the pessimistic 5.
+  - 1 tree-fetch turn, per the escalation triggers in §2): average cost per turn ≈
+    (4×978 + 48,478) / 5 ≈ **~10,478 tokens/turn** → 251,244 / 10,478 ≈ **~24 turns**.
+    This is the number this design should actually be evaluated against, not the
+    optimistic 257 or the pessimistic 5.
 
 **Does the 256K window change the answer? Yes, plainly — and the task is right to flag
 it.** The plan `CUA-BRAIN.md` superseded (Phase 5's own framing, "configured
 16,384-token window") would have forced tree-fetches to be pruned aggressively on
-*every* turn just to survive a single exchange (47,500 tokens alone is ~2.9x a
+_every_ turn just to survive a single exchange (47,500 tokens alone is ~2.9x a
 16K-token window). Against 256K, even the worst-case single-turn cost (~48,478 tokens)
-is under 20% of the total window — the design no longer needs pruning to *survive one
-turn*, it needs pruning (§2) purely to *afford more turns of history*, which is a much
+is under 20% of the total window — the design no longer needs pruning to _survive one
+turn_, it needs pruning (§2) purely to _afford more turns of history_, which is a much
 weaker, throughput-oriented constraint rather than a correctness-of-a-single-call
 constraint. Concretely, this is why §1's recommendation is "screenshot-by-default,
 tree-on-demand" rather than "screenshot-only, no tree ever" — the 256K window means
@@ -241,7 +241,7 @@ break turn 1.
   content (`CUA-RUNTIME.md` §1) — so an Electron app's AX tree can be present but
   incomplete, and its DOM-access fallback can be blocked by sandboxing in a way that
   isn't visible from the tree alone. For all of these, screenshot-based visual reasoning
-  is not just the cheaper option, it is the *only* option — reinforcing §1's design that
+  is not just the cheaper option, it is the _only_ option — reinforcing §1's design that
   screenshot must be the always-available default, with tree as a strict on-demand
   add-on rather than a required baseline.
 - **Cache staleness / cross-window reuse.** `element_index` is explicitly documented as
@@ -289,8 +289,8 @@ This is a design-only task; nothing below was run.
   be in practice, which this task did not test.
 - Gemma 4 12B's actual pointing/OCR accuracy against a real screenshot, and therefore
   how often the §2 triggers would really fire, is not tested here — `docs/CUA-BRAIN.md`
-  §5 already flags this as unverified for model *selection*; it is equally unverified
-  for *this* card's trigger-rate assumption, which inherits the same gap.
+  §5 already flags this as unverified for model _selection_; it is equally unverified
+  for _this_ card's trigger-rate assumption, which inherits the same gap.
 
 ## References
 

@@ -43,6 +43,14 @@ class TTSRouter:
     def _adapter_for(self, language: str) -> TTSAdapter:
         return self.by_language.get(language, self.fallback)
 
+    def load(self) -> None:
+        """Eagerly loads all underlying adapters in the router."""
+        for adapter in set(self.by_language.values()):
+            if hasattr(adapter, "load") and callable(adapter.load):
+                adapter.load()
+        if hasattr(self.fallback, "load") and callable(self.fallback.load):
+            self.fallback.load()
+
     def synthesize_reply(self, text: str) -> ReplySynthesis:
         spans: list[LanguageSpan] = segment(text)
         results: list[SynthesisResult] = []

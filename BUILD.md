@@ -128,17 +128,17 @@ bun run build:macos          # == ./scripts/build-macos.sh
 `signingIdentity` — pinning one developer's certificate makes every other
 developer's `codesign` step fail (that is why it was removed in `0bc6061`, and
 the failure misleadingly looks like a missing-Xcode problem; it is not — full
-Xcode is *not* required, `build.rs` detects a CLT-only toolchain and stubs out
+Xcode is _not_ required, `build.rs` detects a CLT-only toolchain and stubs out
 Apple Intelligence).
 
 But with no identity configured, Tauri signs the bundle **ad-hoc**, and an
 ad-hoc signature has a different code-directory hash on every build. macOS keys
 its TCC (privacy) grants to that signature, so each plain `bun run tauri build`
-produces an app macOS considers *new*: Accessibility and Microphone permissions
+produces an app macOS considers _new_: Accessibility and Microphone permissions
 are silently dropped and the global hotkey stops working until you re-grant
 them in System Settings.
 
-`scripts/build-macos.sh` resolves the signing identity from *your own* keychain
+`scripts/build-macos.sh` resolves the signing identity from _your own_ keychain
 at build time and exports `APPLE_SIGNING_IDENTITY` before invoking Tauri. No
 certificate is committed to the repo, and your signature stays stable across
 rebuilds, so the TCC grants survive.

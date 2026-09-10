@@ -13,8 +13,8 @@ Everything runs on your machine. No audio leaves the device.
 
 ## Why this exists
 
-Every dictation tool makes you pick one language per utterance. Say *"paneer stock mein
-available hai, ya nahi confirm karo"* and they either mangle the Hindi or transliterate the
+Every dictation tool makes you pick one language per utterance. Say _"paneer stock mein
+available hai, ya nahi confirm karo"_ and they either mangle the Hindi or transliterate the
 English. Around 600 million people speak this way by default and none of the good tools
 handle it.
 
@@ -45,12 +45,12 @@ Two moving parts: this app, and a small local ASR server it starts for you.
 
 Working and in daily use. Measured on an M5 Pro (48 GB):
 
-| | |
-|---|---|
-| ASR backend | Gemma 4 E4B, 4-bit decoder quantization |
-| Model size | 4.82 GB (down from 15.9 GB bf16) |
-| WER | 3.76% (bf16 baseline: 3.59%) |
-| Median latency | 386 ms |
+|                |                                         |
+| -------------- | --------------------------------------- |
+| ASR backend    | Gemma 4 E4B, 4-bit decoder quantization |
+| Model size     | 4.82 GB (down from 15.9 GB bf16)        |
+| WER            | 3.76% (bf16 baseline: 3.59%)            |
+| Median latency | 386 ms                                  |
 
 The quantization is decoder-only — the audio encoder stays bf16. The decoder is 94% of the
 weights, so it is the whole lever, and quantizing the encoder costs transcription quality
@@ -101,7 +101,7 @@ own, and on Intel it also picks up Homebrew's ONNX Runtime automatically.
 Details in [BUILD.md](BUILD.md).
 
 If your keychain holds no codesigning certificate the script says so and stops.
-A free Apple ID gets you an *Apple Development* certificate through Xcode, and
+A free Apple ID gets you an _Apple Development_ certificate through Xcode, and
 that is enough here: it cannot be notarized, but it is **stable**, which is the
 property the permission grants depend on.
 
@@ -155,23 +155,23 @@ export ASTRO_CODESWITCH_LOCAL_DIR=/path/to/e4b-dec4bit
 
 ### Troubleshooting
 
-| symptom | cause |
-|---|---|
-| "cannot be opened" | not notarized — System Settings → Privacy & Security → Open Anyway |
-| hotkey does nothing | Accessibility permission not granted |
-| Code-Switch model fails to load | server venv missing, or working directory not set in Settings |
-| `setup.sh` refuses to run | not Apple Silicon — MLX cannot run on Intel |
-| build fails at codesign | a certificate is configured that you do not have — unset `APPLE_SIGNING_IDENTITY` |
-| permissions reset after every rebuild | built with bare `tauri build` (ad-hoc signing) — use `bun run build:macos` |
-| shows as "handy" in System Settings | old build — `mainBinaryName` fixes this |
+| symptom                               | cause                                                                             |
+| ------------------------------------- | --------------------------------------------------------------------------------- |
+| "cannot be opened"                    | not notarized — System Settings → Privacy & Security → Open Anyway                |
+| hotkey does nothing                   | Accessibility permission not granted                                              |
+| Code-Switch model fails to load       | server venv missing, or working directory not set in Settings                     |
+| `setup.sh` refuses to run             | not Apple Silicon — MLX cannot run on Intel                                       |
+| build fails at codesign               | a certificate is configured that you do not have — unset `APPLE_SIGNING_IDENTITY` |
+| permissions reset after every rebuild | built with bare `tauri build` (ad-hoc signing) — use `bun run build:macos`        |
+| shows as "handy" in System Settings   | old build — `mainBinaryName` fixes this                                           |
 
 ## Shortcuts
 
-| | |
-|---|---|
-| `option + space` | hold to dictate |
+|                          |                                  |
+| ------------------------ | -------------------------------- |
+| `option + space`         | hold to dictate                  |
 | `option + shift + space` | dictate with LLM post-processing |
-| `escape` | cancel |
+| `escape`                 | cancel                           |
 
 Push-to-talk is hold, not toggle. Text appears on release — the backend is batch, not
 streaming.

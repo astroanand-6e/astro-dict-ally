@@ -8,8 +8,8 @@ his, imported not re-derived. Read it first.
 **What was missing.** T-021 benchmarked 4 candidate models but not
 `gemma-e4b-4bit` — the backend that actually serves Astro today and the model
 that produced all 631 hypotheses in `history.db` (`docs/PROVENANCE.md`). Without
-it the table could not answer the only question that decides anything: *can any
-of these beat what I already have?* This adds that row.
+it the table could not answer the only question that decides anything: _can any
+of these beat what I already have?_ This adds that row.
 
 **n = 76 clips, 398.1 s (6.6 min), ONE speaker, ONE microphone, ONE room, 21 days.**
 Every number below carries that n and that speaker. Nothing here generalises to
@@ -32,12 +32,12 @@ python eval/codeswitch_bench.py --report-only \
 python eval/incumbent_repro.py
 ```
 
-| output | file |
-|---|---|
-| Creed's 4-model report (**untouched**) | `eval/results/codeswitch_bench.json` |
-| this 5-model report | `eval/results/codeswitch_bench_5model.json` |
-| incumbent per-clip raw | `eval/results/raw/gemma-e4b-4bit.jsonl` |
-| reproducibility per-clip | `eval/results/incumbent_repro.json` |
+| output                                 | file                                        |
+| -------------------------------------- | ------------------------------------------- |
+| Creed's 4-model report (**untouched**) | `eval/results/codeswitch_bench.json`        |
+| this 5-model report                    | `eval/results/codeswitch_bench_5model.json` |
+| incumbent per-clip raw                 | `eval/results/raw/gemma-e4b-4bit.jsonl`     |
+| reproducibility per-clip               | `eval/results/incumbent_repro.json`         |
 
 ### ⚠ The incumbent's number is not externally reproducible
 
@@ -49,7 +49,7 @@ wispr-local commit `ed0d07d`). The adapter names a fallback HF repo
 local directory, not that repo, and the two have not been shown to be identical.**
 No external reader can reproduce this row. The other four models are public
 checkpoints from the HF cache and their rows are reproducible; this one is not.
-Treat it as a measurement of *the user's own installed system*, which is exactly
+Treat it as a measurement of _the user's own installed system_, which is exactly
 what makes it worth having.
 
 ---
@@ -58,13 +58,13 @@ what makes it worth having.
 
 Creed's sort order, unchanged: cross-script lexeme instability, then policy purity.
 
-| # | model | script_consist. | lexeme_stab. | cross-script unstable | policy purity | off-script | no output | load s | p50 ms | p95 ms | rtfx | peak RSS MB |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **1** | **qwen3-asr-1.7b** (8-bit) | 1.000 | 0.913 | **4 / 150** | 0.920 | 1.3 % | 0 % | 2.5 | 434 | 1220 | 9.2 | 3117 |
-| 2 | qwen3-asr-0.6b (8-bit) | 1.000 | 0.919 | 9 / 148 | 0.875 | 5.3 % | 0 % | 2.5 | **241** | 518 | 17.9 | 1652 |
-| 3 | whisper-large-v3-turbo | 1.000 | 0.893 | 12 / 140 | **0.529** | **10.5 %** | 0 % | **1.3** | 419 | **1805** | 8.9 | 1930 |
-| 4 | **gemma-e4b-4bit** (incumbent) | 1.000 | 0.907 | 13 / 161 | **0.974** | **0 %** | **0 %** | **4.7** | 333 | 751 | 12.2 | **6482** |
-| — | parakeet-tdt-0.6b-v3 | 1.000\* | 1.000\* | 0 / 92\* | 1.000\* | 0 % | **9.2 %** | 0.9 | **106** | **188** | **38.3** | **1106** |
+| #     | model                          | script_consist. | lexeme_stab. | cross-script unstable | policy purity | off-script | no output | load s  | p50 ms  | p95 ms   | rtfx     | peak RSS MB |
+| ----- | ------------------------------ | --------------- | ------------ | --------------------- | ------------- | ---------- | --------- | ------- | ------- | -------- | -------- | ----------- |
+| **1** | **qwen3-asr-1.7b** (8-bit)     | 1.000           | 0.913        | **4 / 150**           | 0.920         | 1.3 %      | 0 %       | 2.5     | 434     | 1220     | 9.2      | 3117        |
+| 2     | qwen3-asr-0.6b (8-bit)         | 1.000           | 0.919        | 9 / 148               | 0.875         | 5.3 %      | 0 %       | 2.5     | **241** | 518      | 17.9     | 1652        |
+| 3     | whisper-large-v3-turbo         | 1.000           | 0.893        | 12 / 140              | **0.529**     | **10.5 %** | 0 %       | **1.3** | 419     | **1805** | 8.9      | 1930        |
+| 4     | **gemma-e4b-4bit** (incumbent) | 1.000           | 0.907        | 13 / 161              | **0.974**     | **0 %**    | **0 %**   | **4.7** | 333     | 751      | 12.2     | **6482**    |
+| —     | parakeet-tdt-0.6b-v3           | 1.000\*         | 1.000\*      | 0 / 92\*              | 1.000\*       | 0 %        | **9.2 %** | 0.9     | **106** | **188**  | **38.3** | **1106**    |
 
 \* Parakeet's perfect scores remain the artifact Creed documented (69/76 clips in
 Latin, zero Devanagari, nothing at all on 7 clips). It is ranked out, not first.
@@ -145,32 +145,32 @@ wrong, and gemma's coherence result says nothing about whether it heard the word
 
 ## 3. Does a fresh run reproduce the stored corpus? — **yes, 97.4 %**
 
-This is the finding the brief asked for explicitly, and it is a *good* result.
+This is the finding the brief asked for explicitly, and it is a _good_ result.
 
 `gemma-e4b-4bit` produced the hypotheses stored in `history.db` for all 76 of
 these clips, live, weeks ago. `eval/incumbent_repro.py` re-ran the same weights on
 the same WAVs on the same machine and compared. `history.db` was opened
 **read-only** (`mode=ro`); nothing under `com.anand.astro/` was written.
 
-| level | match rate | n |
-|---|---|---|
-| **byte-identical** (after strip) | **92.1 %** | 70 / 76 |
+| level                                                                            | match rate | n       |
+| -------------------------------------------------------------------------------- | ---------- | ------- |
+| **byte-identical** (after strip)                                                 | **92.1 %** | 70 / 76 |
 | **identical after normalisation** (`eval/score.py` D1/D2, Phyllis's, unmodified) | **97.4 %** | 74 / 76 |
-| stored-vs-fresh token divergence = 0 | 97.4 % | 74 / 76 |
-| divergence ≥ 0.5 | **0 %** | 0 / 76 |
+| stored-vs-fresh token divergence = 0                                             | 97.4 %     | 74 / 76 |
+| divergence ≥ 0.5                                                                 | **0 %**    | 0 / 76  |
 
 mean divergence **0.002**, median **0.000**.
 
 **All 6 byte-level mismatches, in full** (this is the entire set, not a sample):
 
-| utt_id | stored → fresh | post-norm |
-|---|---|---|
-| `U0791` | inserted `uh` | **match** |
-| `U0242` | inserted `Eh` (utterance-initial) | **match** |
-| `U0754` | inserted `uh` | **match** |
-| `U0655` | inserted `uh` | **match** |
-| `U0394` | `bolo` → `bolu` | **differs** (div 0.048) |
-| `U0761` | inserted `ha` | **differs** (div 0.077) |
+| utt_id  | stored → fresh                    | post-norm               |
+| ------- | --------------------------------- | ----------------------- |
+| `U0791` | inserted `uh`                     | **match**               |
+| `U0242` | inserted `Eh` (utterance-initial) | **match**               |
+| `U0754` | inserted `uh`                     | **match**               |
+| `U0655` | inserted `uh`                     | **match**               |
+| `U0394` | `bolo` → `bolu`                   | **differs** (div 0.048) |
+| `U0761` | inserted `ha`                     | **differs** (div 0.077) |
 
 **4 of the 6 are pure filler insertions** (`uh`, `Eh`) that Phyllis's
 normalisation drops by design, so they are not drift. **Only 2 clips differ
@@ -183,11 +183,11 @@ with these weights, `history.db`'s Tier A hypotheses regenerate at 97.4 % after
 normalisation and 92.1 % byte-exact, with zero substantive rewrites. The residual
 2.6 % is MLX/Metal sampling non-determinism at the single-token level, not corpus
 rot. `history.db` is safe to treat as a fixed baseline for these 76 clips, with
-the caveat that the *exact bytes* will wobble on fillers and that this was tested
+the caveat that the _exact bytes_ will wobble on fillers and that this was tested
 on one machine, one OS, one MLX version, n=76, one speaker. It was **not** tested
 across machines or MLX versions, and the 4-bit weights are unpublished (see the
-warning above), so "reproducible" here means *re-runnable by this user*, not
-*independently verifiable*.
+warning above), so "reproducible" here means _re-runnable by this user_, not
+_independently verifiable_.
 
 ---
 
@@ -217,18 +217,18 @@ median 0.668 → **0.637**, and clips at ≥0.80 drop from **26 → 14**. That i
 corpus getting easier — it is a fifth model that transcribes this speaker's Hindi
 reducing the share of pairs that are simply failing. Consistent with the pair matrix:
 
-| pair | mean divergence |
-|---|---|
-| qwen3-asr-1.7b ↔ qwen3-asr-0.6b | **0.401** |
-| **gemma ↔ qwen3-asr-0.6b** | **0.476** |
-| **gemma ↔ qwen3-asr-1.7b** | 0.559 |
-| whisper ↔ qwen3-asr-0.6b | 0.604 |
-| whisper ↔ qwen3-asr-1.7b | 0.627 |
-| **gemma ↔ whisper** | 0.649 |
-| **gemma ↔ parakeet** | 0.792 |
-| whisper ↔ parakeet | 0.804 |
-| parakeet ↔ qwen3-asr-0.6b | 0.800 |
-| parakeet ↔ qwen3-asr-1.7b | 0.895 |
+| pair                             | mean divergence |
+| -------------------------------- | --------------- |
+| qwen3-asr-1.7b ↔ qwen3-asr-0.6b | **0.401**       |
+| **gemma ↔ qwen3-asr-0.6b**      | **0.476**       |
+| **gemma ↔ qwen3-asr-1.7b**      | 0.559           |
+| whisper ↔ qwen3-asr-0.6b        | 0.604           |
+| whisper ↔ qwen3-asr-1.7b        | 0.627           |
+| **gemma ↔ whisper**             | 0.649           |
+| **gemma ↔ parakeet**            | 0.792           |
+| whisper ↔ parakeet              | 0.804           |
+| parakeet ↔ qwen3-asr-0.6b       | 0.800           |
+| parakeet ↔ qwen3-asr-1.7b       | 0.895           |
 
 The incumbent's nearest neighbour is **qwen3-asr-0.6b (0.476)**, despite the two
 disagreeing about script policy entirely (Roman vs Devanagari) — the normalisation
@@ -247,7 +247,7 @@ Extension only; nothing of Creed's or Phyllis's was rewritten.
 - `eval/codeswitch_bench.py` — **one new optional flag**, `--report-json`
   (default `codeswitch_bench.json`, i.e. every pre-existing invocation writes
   exactly where it always did). Added so the 5-model aggregate could be written
-  *alongside* the merged 4-model report instead of clobbering a file that
+  _alongside_ the merged 4-model report instead of clobbering a file that
   `codeswitch_bench.md` cites by name. No metric, adapter or aggregation logic
   touched — re-running Creed's 4 models through the patched driver reproduces his
   published numbers to the digit.
@@ -266,13 +266,13 @@ Extension only; nothing of Creed's or Phyllis's was rewritten.
 Everything in Creed's §4 applies unchanged. Additionally:
 
 - **Nothing about accuracy for the incumbent either.** 97.4 % reproducibility means
-  the model is *self-consistent across runs*, not that it heard correctly. The
+  the model is _self-consistent across runs_, not that it heard correctly. The
   stored `history.db` text is the same model's own earlier output; treating it as a
   reference would manufacture exactly the fake WER this harness exists to prevent.
 - **No external party can reproduce the gemma row** (unpublished 4-bit weights,
   local directory, wispr-local `ed0d07d`, 2026-07-22).
 - **"Can qwen beat gemma" is still unanswerable.** qwen-1.7b is more
-  orthographically stable; whether it is more *correct* requires the references
+  orthographically stable; whether it is more _correct_ requires the references
   that do not exist. Creed's conclusion stands and is now better supported: the
   highest-value next action is not a sixth model, it is hand-transcribing the
-  27-clip shortlist in §4 — which this run has just shown is the *right* 27 clips.
+  27-clip shortlist in §4 — which this run has just shown is the _right_ 27 clips.

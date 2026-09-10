@@ -3,7 +3,7 @@
 This closes out `docs/AGENT-LOOP.md`'s addendum and `managers/cua_agent/mod.rs`'s
 old "not yet wired into `lib.rs`" note. Every piece named below now exists and is
 connected; this doc is the assembled data flow plus an explicit accounting of what
-is *wired* versus what is *proven* — those are different claims, and conflating
+is _wired_ versus what is _proven_ — those are different claims, and conflating
 them is exactly what the task that produced this doc was told not to do.
 
 **No real `cua-driver` binary or TCC (Accessibility/Screen Recording) grant exists

@@ -385,3 +385,74 @@ public func freeNativeScreenCaptureResponse(
     if let err = response.pointee.error_message { free(UnsafeMutablePointer(mutating: err)) }
     response.deallocate()
 }
+
+@_cdecl("get_frontmost_window_bounds")
+public func getFrontmostWindowBounds(
+    outX: UnsafeMutablePointer<Double>,
+    outY: UnsafeMutablePointer<Double>,
+    outW: UnsafeMutablePointer<Double>,
+    outH: UnsafeMutablePointer<Double>,
+    outTitle: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>,
+    outAppName: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>
+) -> Int32 {
+    guard let frontApp = NSWorkspace.shared.frontmostApplication else {
+        return 0
+    }
+    let pid = frontApp.processIdentifier
+    let appName = frontApp.localizedName ?? ""
+
+    // First try AXUIElement focused window for precise user focus
+    let appElement = AXUIElementCreateApplication(pid)
+    var focusedWindowRef: CFTypeRef?
+    if AXUIElementCopyAttributeValue(appElement, kAXFocusedWindowAttribute as CFString, &focusedWindowRef) == .success,
+       let win = focusedWindowRef, CFGetTypeID(win) == AXUIElementGetTypeID() {
+        let winElement = win as! AXUIElement
+        var titleRef: CFTypeRef?
+        var title = ""
+        if AXUIElementCopyAttributeValue(winElement, kAXTitleAttribute as CFString, &titleRef) == .success,
+           let t = titleRef as? String {
+            title = t
+        }
+        if let frame = axFrame(winElement) {
+            outX.pointee = Double(frame.origin.x)
+            outY.pointee = Double(frame.origin.y)
+            outW.pointee = Double(frame.size.width)
+            outH.pointee = Double(frame.size.height)
+            outTitle.pointee = duplicateCString(title)
+            outAppName.pointee = duplicateCString(appName)
+            return 1
+        }
+    }
+
+    // Fallback: CGWindowListCopyWindowInfo
+    guard let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else {
+        return 0
+    }
+    for w in windowList {
+        let ownerPID = w[kCGWindowOwnerPID as String] as? pid_t ?? 0
+        let layer = w[kCGWindowLayer as String] as? Int ?? -1
+        if ownerPID == pid && layer == 0 {
+            if let bounds = w[kCGWindowBounds as String] as? [String: Any],
+               let x = bounds["X"] as? Double,
+               let y = bounds["Y"] as? Double,
+               let width = bounds["Width"] as? Double,
+               let height = bounds["Height"] as? Double {
+                let winName = (w[kCGWindowName as String] as? String) ?? ""
+                outX.pointee = x
+                outY.pointee = y
+                outW.pointee = width
+                outH.pointee = height
+                outTitle.pointee = duplicateCString(winName)
+                outAppName.pointee = duplicateCString(appName)
+                return 1
+            }
+        }
+    }
+
+    return 0
+}
+
+@_cdecl("free_c_string")
+public func freeCString(_ str: UnsafeMutablePointer<CChar>?) {
+    if let str = str { free(str) }
+}

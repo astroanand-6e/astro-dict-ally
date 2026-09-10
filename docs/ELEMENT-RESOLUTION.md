@@ -10,7 +10,7 @@ contradicts that assumption**: given a synthetic UI whose prompt supplied
 <|tool_call_start|>[click(element_id='Submit')]<|tool_call_end|>
 ```
 
-— `'Submit'`, the button's *visible label*, not the id it was given. The
+— `'Submit'`, the button's _visible label_, not the id it was given. The
 tool-call format parsed cleanly; the argument did not address anything our
 current tree contract knows how to look up directly. This card designs and
 prototypes the translation layer that sits between "the model's opinion of
@@ -24,14 +24,14 @@ not a running integration.
 
 ## 0. Conflict with `docs/PERCEPTION-DESIGN.md` — read this first
 
-PERCEPTION-DESIGN.md §3 states plainly: *"Set-of-Mark numbering and 'AX
-element ids' are the same mechanism, not two competing schemes"* — i.e. it
+PERCEPTION-DESIGN.md §3 states plainly: _"Set-of-Mark numbering and 'AX
+element ids' are the same mechanism, not two competing schemes"_ — i.e. it
 assumes the model will emit `[N]` and that number becomes the `element_index`
 argument, full stop. T-055's transcript shows that assumption does not hold
 even when:
 
 - the prompt explicitly supplied the control's id (`submit_btn`), and
-- the tool-call schema was followed correctly (proof the model *can* emit
+- the tool-call schema was followed correctly (proof the model _can_ emit
   well-formed structured output when it wants to).
 
 The model still chose to name the target the way a human would: by what it
@@ -42,12 +42,12 @@ button's printed text is more salient to a model reasoning over a screenshot
 than an opaque id it was merely handed in a text prompt it may not
 attend to as strongly as the image.
 
-**Conclusion: `element_index`/SoM-tag addressing cannot be the *only*
+**Conclusion: `element_index`/SoM-tag addressing cannot be the _only_
 addressing path Astro accepts. A label-resolution layer is not optional
 polish on top of PERCEPTION-DESIGN.md's scheme — it is a required
 translation step the design is currently missing.** Recommended fix to that
 design, not made here (PERCEPTION-DESIGN.md is Erin's card): treat any
-`click`/`set_value`/etc. argument that is *not* a bare integer already known
+`click`/`set_value`/etc. argument that is _not_ a bare integer already known
 to be a valid, currently-cached `element_index` as a **label**, and route it
 through this resolver before it ever reaches `cua-driver`. The two designs
 now agree once that one sentence is added; until it is, they contradict each
@@ -55,32 +55,32 @@ other on what a tool-call argument means.
 
 ## 1. Failure modes (what "which Submit?" actually decomposes into)
 
-| # | Failure mode | Why it breaks naive string matching | Fixture |
-|---|---|---|---|
-| 1 | **Duplicate labels, different windows/panes.** Three "Open" buttons across three open windows. | Exact string match returns 3 hits; no signal in the string itself picks one. | `three_open_buttons_ambiguous.json` / `..._resolved_by_window.json` |
-| 2 | **Icon-only control, no visible text.** A close/X button has no `AXTitle` at all — only `AXDescription` ("Close") carries the human-readable name, and the model can only have gotten "Close" from having seen the icon and inferred/read a tooltip or alt text. | A resolver that only looks at `AXTitle` (the most common "label" field) sees nothing and reports NOT_FOUND on a control that is in fact uniquely identifiable. | `icon_only_button.json` |
-| 3 | **`AXTitle` vs `AXDescription` vs `AXValue` vs `AXHelp` disagree.** One element's `AXTitle` is "OK" but its `AXDescription` is "Confirm"; a decorative `AXStaticText` caption elsewhere also says "Confirm". | Which field is "the label a human reads" is role- and app-dependent, not a fixed field; a naive resolver that only checks one field misses real matches or matches the wrong (non-clickable) element. | `title_vs_description_conflict.json` |
-| 4 | **Truncated labels.** UI shows "Save Doc…"; the model reads/reconstructs "Save Document". | Exact and even case/whitespace-normalized matching both fail; the *shorter* string is a true prefix of the *longer* one (or vice versa, if the model itself truncated what it read), so only a truncation-aware comparison catches it. | `truncated_label.json` |
-| 5 | **Duplicated labels across windows or panes.** Same as #1, generalized: two "Submit" buttons in two independent windows with no other distinguishing text. | Same ambiguity as #1; solved (when solvable at all) only by out-of-band context — which window is frontmost/active — not by anything in the label string. | `three_open_buttons_*.json` |
-| 6 | **Localized / RTL text.** The only plausible "Save" control is actually labeled `حفظ` (Arabic), with no English `AXDescription`/`AXHelp` fallback. | The model's English guess has *nothing* in the tree to match against. The correct behavior is to say so, not to guess "well, there's only one save-shaped button here." | `localized_no_match.json` |
-| 7 | **Whitespace and case.** Model emits `"  SUBMIT  "`; AX title is `"Submit"`. | Naive `==` comparison fails on a semantically identical label. | `whitespace_and_case.json` |
-| 8 | **Invisible or offscreen elements that still match.** A background/minimized pane still has a mounted, matching "Cancel" button in the AX tree even though it's not on screen. | Counting it as a real candidate manufactures ambiguity (or worse, a wrong click) for a control the user cannot even see. | `offscreen_excluded.json` |
-| 9 | **Enabled vs disabled controls, as a tie-break, not a filter.** Two "Delete" buttons in one window, one grayed out. | The disabled one is a real UI state, not noise — it must not be silently dropped as a candidate if it is the *only* one (a disabled Submit is still "Submit"; whether the caller may click a disabled control is a separate policy question this resolver doesn't own), but it should lose a tie to an enabled twin. | `disabled_tiebreak.json`, `sole_disabled_still_matches.json` |
-| 10 | **Mnemonic/accelerator markers and stray punctuation.** Menu-style labels carry `&Submit` or `_Submit`; AX text sometimes carries a trailing colon or ellipsis that isn't part of the "name". | A marker character in the *field* text (not the model's guess) must not prevent a match, but must not be so aggressively stripped that it eats legitimate ampersands ("Save & Close"). | `normalize.py` unit tests |
-| 11 | **Genuine typos / near-misses in what the model read.** Model emits "Sbumit" for a button titled "Submit" (misread a screenshot, or transliteration noise). | Worth resolving when the match is close and unambiguous; worth refusing when it isn't (see failure mode below). | `fuzzy_typo_match.json` |
-| 12 | **No real match at all.** Model's label bears no resemblance to anything in the tree (hallucinated a control, or is describing an app/window Astro isn't looking at). | The failure mode symmetric to #11: fuzzy matching must have a floor, below which it reports NOT_FOUND rather than picking the least-bad string in the tree. | `dissimilar_label_not_found.json` |
+| #   | Failure mode                                                                                                                                                                                                                                                     | Why it breaks naive string matching                                                                                                                                                                                                                                                                                  | Fixture                                                             |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 1   | **Duplicate labels, different windows/panes.** Three "Open" buttons across three open windows.                                                                                                                                                                   | Exact string match returns 3 hits; no signal in the string itself picks one.                                                                                                                                                                                                                                         | `three_open_buttons_ambiguous.json` / `..._resolved_by_window.json` |
+| 2   | **Icon-only control, no visible text.** A close/X button has no `AXTitle` at all — only `AXDescription` ("Close") carries the human-readable name, and the model can only have gotten "Close" from having seen the icon and inferred/read a tooltip or alt text. | A resolver that only looks at `AXTitle` (the most common "label" field) sees nothing and reports NOT_FOUND on a control that is in fact uniquely identifiable.                                                                                                                                                       | `icon_only_button.json`                                             |
+| 3   | **`AXTitle` vs `AXDescription` vs `AXValue` vs `AXHelp` disagree.** One element's `AXTitle` is "OK" but its `AXDescription` is "Confirm"; a decorative `AXStaticText` caption elsewhere also says "Confirm".                                                     | Which field is "the label a human reads" is role- and app-dependent, not a fixed field; a naive resolver that only checks one field misses real matches or matches the wrong (non-clickable) element.                                                                                                                | `title_vs_description_conflict.json`                                |
+| 4   | **Truncated labels.** UI shows "Save Doc…"; the model reads/reconstructs "Save Document".                                                                                                                                                                        | Exact and even case/whitespace-normalized matching both fail; the _shorter_ string is a true prefix of the _longer_ one (or vice versa, if the model itself truncated what it read), so only a truncation-aware comparison catches it.                                                                               | `truncated_label.json`                                              |
+| 5   | **Duplicated labels across windows or panes.** Same as #1, generalized: two "Submit" buttons in two independent windows with no other distinguishing text.                                                                                                       | Same ambiguity as #1; solved (when solvable at all) only by out-of-band context — which window is frontmost/active — not by anything in the label string.                                                                                                                                                            | `three_open_buttons_*.json`                                         |
+| 6   | **Localized / RTL text.** The only plausible "Save" control is actually labeled `حفظ` (Arabic), with no English `AXDescription`/`AXHelp` fallback.                                                                                                               | The model's English guess has _nothing_ in the tree to match against. The correct behavior is to say so, not to guess "well, there's only one save-shaped button here."                                                                                                                                              | `localized_no_match.json`                                           |
+| 7   | **Whitespace and case.** Model emits `"  SUBMIT  "`; AX title is `"Submit"`.                                                                                                                                                                                     | Naive `==` comparison fails on a semantically identical label.                                                                                                                                                                                                                                                       | `whitespace_and_case.json`                                          |
+| 8   | **Invisible or offscreen elements that still match.** A background/minimized pane still has a mounted, matching "Cancel" button in the AX tree even though it's not on screen.                                                                                   | Counting it as a real candidate manufactures ambiguity (or worse, a wrong click) for a control the user cannot even see.                                                                                                                                                                                             | `offscreen_excluded.json`                                           |
+| 9   | **Enabled vs disabled controls, as a tie-break, not a filter.** Two "Delete" buttons in one window, one grayed out.                                                                                                                                              | The disabled one is a real UI state, not noise — it must not be silently dropped as a candidate if it is the _only_ one (a disabled Submit is still "Submit"; whether the caller may click a disabled control is a separate policy question this resolver doesn't own), but it should lose a tie to an enabled twin. | `disabled_tiebreak.json`, `sole_disabled_still_matches.json`        |
+| 10  | **Mnemonic/accelerator markers and stray punctuation.** Menu-style labels carry `&Submit` or `_Submit`; AX text sometimes carries a trailing colon or ellipsis that isn't part of the "name".                                                                    | A marker character in the _field_ text (not the model's guess) must not prevent a match, but must not be so aggressively stripped that it eats legitimate ampersands ("Save & Close").                                                                                                                               | `normalize.py` unit tests                                           |
+| 11  | **Genuine typos / near-misses in what the model read.** Model emits "Sbumit" for a button titled "Submit" (misread a screenshot, or transliteration noise).                                                                                                      | Worth resolving when the match is close and unambiguous; worth refusing when it isn't (see failure mode below).                                                                                                                                                                                                      | `fuzzy_typo_match.json`                                             |
+| 12  | **No real match at all.** Model's label bears no resemblance to anything in the tree (hallucinated a control, or is describing an app/window Astro isn't looking at).                                                                                            | The failure mode symmetric to #11: fuzzy matching must have a floor, below which it reports NOT_FOUND rather than picking the least-bad string in the tree.                                                                                                                                                          | `dissimilar_label_not_found.json`                                   |
 
 ## 2. The resolution algorithm
 
 Implemented in `server/element_resolution/resolver.py`. Two phases: **scored
 text match**, then **AX-native disambiguation** among anything tied for best
-score. *(T-062 originally added a third phase — a visual/grounding signal as
+score. _(T-062 originally added a third phase — a visual/grounding signal as
 a last-resort, explicitly weak tiebreaker — but it is no longer part of this
-algorithm; see §3 and §7 for why it was removed.)*
+algorithm; see §3 and §7 for why it was removed.)_
 
 ### Phase 1 — scored match, per candidate element
 
-For each on-screen AX element, compare the model's label against *all four*
+For each on-screen AX element, compare the model's label against _all four_
 of `AXTitle`, `AXDescription`, `AXValue`, `AXHelp` (not just one "the" label
 field — failure mode #3) and keep the best-scoring field. Tiers, best to
 worst:
@@ -93,7 +93,7 @@ worst:
    Close"), strip trailing punctuation/ellipsis, casefold. Handles failure
    modes #7 and #10.
 3. **`PREFIX_TRUNCATION`** — after normalizing and stripping any trailing
-   ellipsis from *both* sides, one string is a prefix of the other. Handles
+   ellipsis from _both_ sides, one string is a prefix of the other. Handles
    failure mode #4 in either direction (model truncated what it read, or the
    UI truncated what it displays).
 4. **`FUZZY`** — `difflib.SequenceMatcher` ratio on the normalized strings, at
@@ -103,18 +103,18 @@ worst:
    constant; see "What I could not verify."
 
 `AXValue` is included deliberately even though it's usually a control's
-*content* rather than its *name* (a text field's typed text, a checkbox's
+_content_ rather than its _name_ (a text field's typed text, a checkbox's
 0/1) — cheap to check, and it is exactly the field a model might read for a
 toggle/label-less control, at the cost of one extra comparison per element.
 
 Elements that are `on_screen: false` are dropped from the candidate pool
-*before* scoring, by default (failure mode #8) — a hidden duplicate must
+_before_ scoring, by default (failure mode #8) — a hidden duplicate must
 never manufacture ambiguity for a control the user can actually see.
 
 ### Phase 2 — disambiguation among tied candidates
 
 If exactly one element has the best tier, it wins — done. If more than one
-ties, apply disambiguators in this order, each only narrowing the *tied* set
+ties, apply disambiguators in this order, each only narrowing the _tied_ set
 (never discarding the sole remaining candidate):
 
 1. **Active window.** If the caller supplies which window/pane the model was
@@ -132,17 +132,17 @@ ties, apply disambiguators in this order, each only narrowing the *tied* set
    candidate (failure mode #9).
 
 Anything still tied after all three is reported as **AMBIGUOUS** (§3), never
-guessed. *(A fourth disambiguator — a grounding hint point — was part of
+guessed. _(A fourth disambiguator — a grounding hint point — was part of
 T-062's original design and is described, with the reason it was removed, in
 §6. It is gone from both the Rust port and this Python reference; the chain
-above is window → role → enabled, full stop.)*
+above is window → role → enabled, full stop.)_
 
 ## 3. The AMBIGUOUS contract, and the recovery path
 
 **A wrong click is worse than a refusal.** This system has hands
 (`docs/AGENT-LOOP.md`'s structural safety model is built on exactly that
 premise for destructive actions) — the same principle applies here: an
-under-confident resolver that clicks *something* is strictly worse than one
+under-confident resolver that clicks _something_ is strictly worse than one
 that stops and asks, because the former's failure is silent (the AX action
 succeeds, just on the wrong element — PERCEPTION-DESIGN.md §5 already flags
 this as "ambiguous visual targets with no tree escalation," the closest prior
@@ -153,7 +153,7 @@ art to this exact risk).
 - **`MATCH`** — a `Candidate` (element + which field matched + tier +
   disambiguation reason), plus the full sorted candidate list for audit.
 - **`AMBIGUOUS`** — no `best`; the full tied candidate list, sorted, is the
-  payload. This list *is* the recovery mechanism (see below), not just a
+  payload. This list _is_ the recovery mechanism (see below), not just a
   debug artifact.
 - **`NOT_FOUND`** — nothing cleared the fuzzy floor. Distinct from
   `AMBIGUOUS`: "nothing looks like this" is a different problem (hallucinated
@@ -196,7 +196,7 @@ Which one? Reply with the window name or element_index.
   independently gated by `AGENT-LOOP.md`'s `DestructiveActionNeedsConfirmation`
   structural check) — surfaced through that same `ConfirmationRequired`
   event path, not a bespoke prompt-the-human path invented here. It is not
-  the *default* AMBIGUOUS recovery because every ambiguous label would then
+  the _default_ AMBIGUOUS recovery because every ambiguous label would then
   stall the loop on a human round-trip, defeating the point of an autonomous
   agent for the overwhelmingly common case (three "Open" buttons, re-prompted
   with window names, is very likely resolvable by the model on the very next
@@ -240,7 +240,7 @@ asserted by `tests/test_resolver.py` (17 tests, `python -m unittest discover
 - **The fuzzy-match floor (0.82) and grounding-tiebreak radius/margin
   (60px / 30px) are chosen defensively, not tuned against any real
   model-output corpus.** No real LFM2.5-VL-3B (or any model) transcripts of
-  *labels* (as opposed to T-057's grounding-*coordinate* transcripts) were
+  _labels_ (as opposed to T-057's grounding-_coordinate_ transcripts) were
   available to calibrate against — this task authored fixtures by hand from
   the failure-mode list, not from observed model mistakes at scale. Treat
   both constants as a documented starting point to revisit once real
@@ -285,7 +285,7 @@ the model's small-target localization, not a units/coordinate-space bug.
 
 This inverts §2's design rationale rather than merely weakening it: small,
 visually-similar controls (icons, toolbar buttons, duplicate menu items) are
-*exactly* where AX-text disambiguators #1-3 tie and disambiguator #4 gets
+_exactly_ where AX-text disambiguators #1-3 tie and disambiguator #4 gets
 invoked — and that is exactly the regime T-064 measured at 0%. A tiebreaker
 that is 0% accurate precisely where it's used does not just fail to help: it
 converts a would-be AMBIGUOUS refusal into a confident wrong click, which
@@ -299,7 +299,7 @@ gone from `element_resolution.rs`; the disambiguator chain there is now
 window → role → enabled, full stop. Anything still tied after those three is
 `AMBIGUOUS`, matching §3's contract exactly — no replacement tiebreaker was
 added to fill the gap, and ties do not fall through to "first match wins."
-The expected effect is a *higher* AMBIGUOUS rate than before, which is the
+The expected effect is a _higher_ AMBIGUOUS rate than before, which is the
 intended outcome, not a regression: every case that used to be silently
 resolved by a 0%-accurate signal now correctly re-prompts instead.
 `lfm_engine.rs` (the one other consumer of the VLM's bbox hint point) still
@@ -331,7 +331,7 @@ checks, not the one it used to. `grounding_tiebreak_still_ambiguous.json`
 already asserted `AMBIGUOUS` and needed only its now-meaningless
 `hint_point` key dropped. §2 and §3 above have been edited to describe the
 current three-disambiguator chain as it now stands for both implementations;
-this section and §6 remain the historical record of *why* and *when* each
+this section and §6 remain the historical record of _why_ and _when_ each
 implementation dropped disambiguator #4 — §6 for the Rust port, this section
 for the Python reference — and are deliberately not rewritten to read as if
 grounding were never part of the design. `server/` and `src-tauri/` no

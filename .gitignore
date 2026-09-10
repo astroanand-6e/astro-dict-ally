@@ -61,3 +61,9 @@ server/**/__pycache__/
 # manifest.jsonl is metadata only (reference text + hashes, no audio) and IS
 # committed, same as the e1 filled worksheet.
 eval/readaloud/audio/
+
+# Build artifact: cua-driver binary (produced by build, not source)
+src-tauri/resources/cua-driver/cua-driver
+
+# Downloaded eval datasets (FLEURS etc.) - redownloadable, not source
+eval/data/

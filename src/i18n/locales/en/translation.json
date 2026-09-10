@@ -11,14 +11,21 @@
     "secureInputWarning": "⚠ Shortcuts blocked by Secure Input"
   },
   "sidebar": {
-    "general": "General",
-    "models": "Models",
-    "advanced": "Advanced",
-    "postProcessing": "Post Process",
+    "label": "Settings sections",
+    "groups": {
+      "pipeline": "Pipeline",
+      "automation": "Automation",
+      "app": "App"
+    },
+    "capture": "Capture",
+    "asr": "Speech to Text",
+    "llm": "LLM",
+    "tts": "Text to Speech",
+    "output": "Output",
+    "computerUse": "Computer Use",
     "history": "History",
     "activity": "Activity",
-    "agent": "Agent",
-    "computerUse": "Computer Use",
+    "settings": "Settings",
     "debug": "Debug",
     "about": "About"
   },
@@ -635,6 +642,9 @@
         "cancel": "Cancel",
         "selectToEdit": "Select a prompt above to view and edit its details.",
         "createFirst": "Click 'Create New Prompt' above to create your first post-processing prompt."
+      },
+      "enable": {
+        "title": "LLM Cleanup"
       }
     },
     "history": {
@@ -862,6 +872,72 @@
           "details": "Astro's local speech-to-text is built on transcribe.cpp and ggml. Thanks to the amazing work by Georgi Gerganov and contributors."
         }
       }
+    },
+    "capture": {
+      "groups": {
+        "trigger": "Trigger",
+        "input": "Microphone",
+        "feedback": "Feedback Sounds"
+      }
+    },
+    "asr": {
+      "groups": {
+        "recognition": "Recognition"
+      }
+    },
+    "output": {
+      "groups": {
+        "insertion": "Text Insertion",
+        "formatting": "Formatting"
+      }
+    },
+    "tts": {
+      "groups": {
+        "server": "Speech Server",
+        "voice": "Voice"
+      },
+      "enabled": {
+        "label": "Speak replies aloud",
+        "description": "Runs a local speech server (Kokoro-82M on Apple Silicon) so Astro can talk back. Off by default: it loads an extra model and starts an extra process. Nothing is sent off this machine."
+      },
+      "baseUrl": {
+        "label": "Server URL",
+        "description": "Where the local TTS server listens. Port 8768 by default, one above the VLM server's 8767.",
+        "placeholder": "http://127.0.0.1:8768"
+      },
+      "autostartCommand": {
+        "label": "Autostart command",
+        "description": "Shell command Astro runs to start the speech server when it isn't already running. Leave empty to start it yourself.",
+        "placeholder": "./server/.venv/bin/python -m uvicorn server.tts.serve_http:app --host 127.0.0.1 --port 8768"
+      },
+      "autostartCwd": {
+        "label": "Working directory",
+        "description": "Directory the autostart command runs in. Leave empty and Astro looks for your checkout by walking up from where it was launched.",
+        "placeholder": "Auto-detect the Astro checkout"
+      },
+      "status": {
+        "label": "Server status",
+        "description": "Starts the speech server, or adopts one you already have running, and reports what it can speak.",
+        "startButton": "Start server",
+        "starting": "Starting…",
+        "running": "Running · {{count}} language available",
+        "running_other": "Running · {{count}} languages available",
+        "notRunning": "Not running",
+        "languages": "Speaks: {{languages}}"
+      },
+      "voice": {
+        "label": "Voice",
+        "description": "Which voice speaks English. The list comes from the running server, so start it first to see the real options.",
+        "serverDefault": "Server default"
+      },
+      "hindiDisabled": "Hindi voices are turned off. Kokoro ships four, but nobody has verified how they sound, so Hindi is spoken by nothing rather than spoken badly. Set TTS_ALLOW_HINDI_VOICES=1 on the server to try them.",
+      "preview": {
+        "label": "Preview",
+        "description": "Synthesizes and plays a phrase through your selected output device.",
+        "speakButton": "Speak",
+        "speaking": "Speaking…",
+        "partial": "Spoken except for: {{languages}} — no engine is wired up for those yet."
+      }
     }
   },
   "footer": {
@@ -939,5 +1015,33 @@
     "learnMore": "How to fix",
     "recorderBlocked": "Can't record shortcuts right now — macOS Secure Input is blocking key events. Resolve the Secure Input warning first.",
     "dismiss": "Dismiss"
+  },
+  "chat": {
+    "title": "Assistant",
+    "empty": {
+      "title": "Ask Astro something",
+      "hint": "Replies stream in as they are generated, entirely on this device."
+    },
+    "status": {
+      "loading": "Loading the reply brain…",
+      "thinking": "Thinking…",
+      "streaming": "Streaming"
+    },
+    "thinking": {
+      "label": "Reasoning"
+    },
+    "toolCall": {
+      "unnamed": "tool call",
+      "malformed": "malformed tool call"
+    },
+    "latency": {
+      "firstToken": "first token {{value}}",
+      "total": "total {{value}}"
+    },
+    "composer": {
+      "placeholder": "Message Astro…",
+      "send": "Send",
+      "stop": "Stop generating"
+    }
   }
 }

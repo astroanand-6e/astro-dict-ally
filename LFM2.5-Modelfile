@@ -1,0 +1,1 @@
+FROM /Users/anand/.cache/huggingface/hub/models--unsloth--LFM2.5-VL-3B-GGUF/snapshots/22f063714556bd4daa81c40dc1ff15ca37ae92ea/LFM2.5-VL-3B-BF16.gguf

@@ -11,6 +11,14 @@ pub struct CliArgs {
     #[arg(long)]
     pub start_hidden: bool,
 
+    /// Open the dedicated evaluation and CUA harness window
+    #[arg(long)]
+    pub harness: bool,
+
+    /// Toggle the windowless floating avatar companion
+    #[arg(long)]
+    pub avatar: bool,
+
     /// Disable the system tray icon
     #[arg(long)]
     pub no_tray: bool,

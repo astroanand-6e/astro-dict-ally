@@ -75,6 +75,7 @@ in-process with PIL; no screen capture, no TCC). Target: the "Delete" button,
 ground-truth center `(430, 225)`, box `(360, 200, 500, 250)`.
 
 Prompt:
+
 > This is a screenshot of a 800x500 pixel application window. Find the
 > 'Delete' button and reply with ONLY its pixel coordinates as 'x,y' (the
 > center of the button), nothing else.
@@ -95,7 +96,7 @@ to first yielded token from the generator).
 
 Caveat worth flagging for anyone re-running this: LFM2.5-VL-3B's published
 ScreenSpot-v2 numbers (78–82%, see `docs/LFM-VLM-EVAL.md` §1) were almost
-certainly measured with the model's *native* grounding convention (VLMs
+certainly measured with the model's _native_ grounding convention (VLMs
 commonly expect normalized 0–1000 coordinates or a `<box>` tag rather than
 raw pixel numbers in an English sentence) — this probe did not try to
 discover or match that convention; it asked in the most naive way a
@@ -131,7 +132,7 @@ the installed `mlx-vlm==0.6.17` and matches this exact
 `<|tool_call_start|>[...]<|tool_call_end|>` shape):
 
 ```json
-{"name": "click", "arguments": {"element_id": "Submit"}}
+{ "name": "click", "arguments": { "element_id": "Submit" } }
 ```
 
 **One real finding buried in that parse:** the model filled `element_id` with

@@ -12,14 +12,14 @@ Kokoro was picked over the alternatives.
 
 Into `server/.venv` (all now pinned in `server/requirements.txt`):
 
-- `mlx-audio==0.5.1` — already an *unpinned transitive* dependency of
+- `mlx-audio==0.5.1` — already an _unpinned transitive_ dependency of
   `mlx-vlm==0.6.17` (already in `server/.venv`); pinned explicitly here so a
   future `mlx-vlm` bump can't silently change it out from under this seam —
   see requirements.txt's comment for why that class of bug matters (T-074).
 - `misaki==0.7.4` — Kokoro's English G2P; not a declared `mlx-audio`
   dependency, imported lazily with a helpful `ImportError` if missing.
 - `num2words==0.5.14`, `spacy==3.8.16`, `phonemizer==3.4.0` — misaki's own
-  runtime deps, none declared as *its* dependencies either. Found by running
+  runtime deps, none declared as _its_ dependencies either. Found by running
   the actual import chain, not by reading misaki's docs.
 - `en_core_web_sm==3.8.0` (spaCy's small English model, via spaCy's release
   URL, not the plain PyPI index) — misaki's G2P uses it for POS-tagging
@@ -56,7 +56,7 @@ See the file's own module docstring for the full detail; summary:
    as written.** It returns an `mlx.nn.Module`, not a "pipeline" (the
    adapter's `self._pipeline` name is misleading, not wrong — left as-is).
 2. **Result-object shape** — **wrong as written, now fixed.**
-   `Model.generate(...)` returns a *generator* of `GenerationResult` objects
+   `Model.generate(...)` returns a _generator_ of `GenerationResult` objects
    (one per text chunk), not a single result with a `.audio` attribute. The
    original code called `getattr(result, "audio", None)` on the generator
    itself, which always silently returned `None` — every call would have
@@ -106,13 +106,13 @@ Sandbox note: MLX needs real Metal access (`[metal::load_device] No Metal
 device available` under the default sandbox) — all synthesis measured with
 `dangerouslyDisableSandbox: true`.
 
-| Metric | Value |
-|---|---|
-| Model load (`load_model(...)`, weights already cached) | ~0.4–0.5s |
-| **Cold** call (first synthesis on a fresh process — pays MLX's one-time graph compile for this voice/lang_code) | ~1.3s for 6.4s of audio → **RTF ≈ 0.20** |
-| **Warm** call (steady state, same process, same voice/lang_code) | ~0.23s for 6.4s of audio → **RTF ≈ 0.036** |
-| Peak RSS, this process (model + spaCy + misaki + transformers imports, one synthesis) | ~625–635MB |
-| Word timings | **Estimated** (`timings_are_estimated=True`), evenly divided by word count — never real per-word timing, confirmed above; never fabricated as real |
+| Metric                                                                                                          | Value                                                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model load (`load_model(...)`, weights already cached)                                                          | ~0.4–0.5s                                                                                                                                          |
+| **Cold** call (first synthesis on a fresh process — pays MLX's one-time graph compile for this voice/lang_code) | ~1.3s for 6.4s of audio → **RTF ≈ 0.20**                                                                                                           |
+| **Warm** call (steady state, same process, same voice/lang_code)                                                | ~0.23s for 6.4s of audio → **RTF ≈ 0.036**                                                                                                         |
+| Peak RSS, this process (model + spaCy + misaki + transformers imports, one synthesis)                           | ~625–635MB                                                                                                                                         |
+| Word timings                                                                                                    | **Estimated** (`timings_are_estimated=True`), evenly divided by word count — never real per-word timing, confirmed above; never fabricated as real |
 
 `docs/TTS-BAKEOFF.md`'s "0.17 RTF reported on M5 Pro via Core ML" —
 **different backend (Core ML) and different hardware, not independently
@@ -126,7 +126,7 @@ treated as a one-time cold-disk-cache effect (first `mmap` of the
 safetensors weights, or first-ever Metal shader compile on that specific
 process) rather than a steady-state number. **Practical implication:** a
 real integration should fire one throwaway warm-up `speak()` call at
-`load()` time so the user's *first real* utterance gets the warm number, not
+`load()` time so the user's _first real_ utterance gets the warm number, not
 the cold one.
 
 Peak RSS here (~630MB) is a real but small addition against this project's

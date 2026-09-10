@@ -1,6 +1,6 @@
 [package]
 name = "astro"
-version = "0.0.1"
+version = "0.2.0-alpha"
 description = "Astro"
 authors = ["cjpais"]
 edition = "2021"
@@ -47,6 +47,9 @@ rusqlite_migration = "2.3"
 # Already in the lockfile transitively; declared here so `agent_store` can mint
 # session ids without hand-rolling a UUID.
 uuid = { version = "1", features = ["v4"] }
+# Already in the lockfile transitively at 0.22.1; declared here so `tts_client`
+# can decode the audio the TTS server returns inline with its word timings.
+base64 = "0.22"
 tauri-plugin-fs = "2.4.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

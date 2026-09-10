@@ -3,7 +3,7 @@
 **What this gets you:** a scoreable gold set with **zero hand-transcription**.
 Every reference sentence in `elicitation-script.md` was written before any
 audio exists, so recording it is the entire job — there is no E1
-self-agreement gate to pass (that gate is for the *dictation* set,
+self-agreement gate to pass (that gate is for the _dictation_ set,
 `elicitation-dictation.md`, T-024, which is a different, harder, still-blocked
 problem). This path does not wait on anything.
 
@@ -27,9 +27,9 @@ disjoint split can't tell "the model struggles with this speaker" apart from
 would be perfectly confounded. The overlapping-core design fixes that:
 
 - **Core (23 utterances, both speakers read every one of them):** roughly a
-  third of each lang_set (`hi-en` 7, `gu-en` 5, `hi-gu-en` 4, `hi` 2, `gu` 2,
+  third of each lang*set (`hi-en` 7, `gu-en` 5, `hi-gu-en` 4, `hi` 2, `gu` 2,
   `en` 3), never fewer than 2 per lang_set. Because both speakers read the
-  *same* sentence, any WER gap between their two recordings of a core row is
+  \_same* sentence, any WER gap between their two recordings of a core row is
   attributable to the speaker, not the wording.
 - **Tail (48 utterances, disjoint — 24 for `anand`, 24 for `rishi`):**
   everything left after each lang_set's core is taken, handed out speaker A /
@@ -85,7 +85,7 @@ the scoreable eval-set as distinct, separately-scoreable rows.
 1. Read the `native` line (the actual Devanagari/Gujarati text) and the `read`
    line (its Roman transliteration) — they're the same sentence, just so you
    can double check the wording before it counts.
-2. Press ENTER when you're ready to speak. Recording starts *then*, not the
+2. Press ENTER when you're ready to speak. Recording starts _then_, not the
    instant the prompt appears — you get a beat to actually read the line
    first, so the take doesn't clip your first syllable.
 3. Say it, press ENTER to stop. Ctrl-C at that second prompt discards the take
@@ -102,18 +102,18 @@ one clean pass. Add time if you retake several rows.
 ## A good take vs. a retake
 
 This is a **read-aloud** set — its entire value over the dictation set is that
-the reference is *exact*, held constant while script/phonetics is what's under
+the reference is _exact_, held constant while script/phonetics is what's under
 test. That inverts the dictation set's rules:
 
-| | this set (read-aloud) | dictation set |
-|---|---|---|
-| pace | **normal dictation pace** — do not slow down for the Devanagari/Gujarati words; slow, careful speech is the failure mode that makes this unrepresentative of real use | naturally spoken |
-| English words | pronounced the way you actually say them mid-sentence (Indian-English realisation) — `delivery` ≠ US accent | as spoken |
-| fumbles, self-corrections | **not wanted here.** If you say the wrong word, mispronounce, or add a filler that isn't in the line — **retake that row**, don't leave it in | wanted — that's the entire point of the other set |
-| wording | must match the printed line. Paraphrasing defeats this set's purpose (fixed wording is what makes it script-policy-only) | paraphrase freely — the cue is disposable |
+|                           | this set (read-aloud)                                                                                                                                                 | dictation set                                     |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| pace                      | **normal dictation pace** — do not slow down for the Devanagari/Gujarati words; slow, careful speech is the failure mode that makes this unrepresentative of real use | naturally spoken                                  |
+| English words             | pronounced the way you actually say them mid-sentence (Indian-English realisation) — `delivery` ≠ US accent                                                           | as spoken                                         |
+| fumbles, self-corrections | **not wanted here.** If you say the wrong word, mispronounce, or add a filler that isn't in the line — **retake that row**, don't leave it in                         | wanted — that's the entire point of the other set |
+| wording                   | must match the printed line. Paraphrasing defeats this set's purpose (fixed wording is what makes it script-policy-only)                                              | paraphrase freely — the cue is disposable         |
 
 If in doubt: would this take let you argue "the model got the wording wrong"
-and mean it? If yes, it's a good take. If the ambiguity is actually *your*
+and mean it? If yes, it's a good take. If the ambiguity is actually _your_
 delivery (mumbled word, restart, wrong stress), retake it.
 
 ## Redoing ONE utterance without redoing the session
@@ -132,7 +132,7 @@ redoing a **core** row (one both speakers read) only overwrites that
 speaker's take, not the other speaker's. This re-records exactly that
 `(id, speaker)` pair, overwrites its WAV and manifest row, and bumps its
 `take` counter. Every other row is untouched. (The plain command above
-already has this property for anything *not yet recorded* — it only ever
+already has this property for anything _not yet recorded_ — it only ever
 records what's missing — `--redo` is for overwriting something that already
 has a take you didn't like.) `record.py` refuses `--redo` for an id that
 isn't assigned to the given `--speaker` (see `speaker_split.json`).
@@ -159,7 +159,7 @@ produces `{"utt_id", "reference", "tags"}` JSONL — exactly what
 from the script the reference was originally authored in (Devanagari → `hi`,
 Gujarati → `gu`, Latin → `en`) — see `eval/readaloud/tags.py` for why that is
 data, not a guess, and how it differs from `score.py --guess-tags` (which
-*is* a guess, and which `--publish` refuses).
+_is_ a guess, and which `--publish` refuses).
 
 Then score exactly like any other eval-set — **no second normaliser, no new
 scoring path**:
@@ -189,7 +189,7 @@ this file, and not by a small margin:
   `record_corpus.py --prompts corpus/elicitation-script.md` — the wrong
   filename for that file's own bullet-list content. Worth fixing in the vault;
   not fixed here per the read-only boundary on that directory.)
-- Its whole design assumes the reference is *not yet known* — it records
+- Its whole design assumes the reference is _not yet known_ — it records
   audio, then requires a separate `--transcribe` pass where a human types
   `text_native` / `text_romanized` by hand and (for the dictation set) a
   second pass ≥6h later for Gate E1. The read-aloud set's entire point is that
@@ -239,15 +239,15 @@ Ran the parser against the real 71-row file:
 
 ## Files
 
-| file | what it is |
-|---|---|
-| `readaloud/elicitation_script.py` | the one parser for `elicitation-script.md`'s table format |
-| `readaloud/speaker_split.py` | T-037: derives the overlapping-core two-speaker split; regenerates `speaker_split.json` |
-| `readaloud/speaker_split.json` | committed output of the above — which id(s) belong to which speaker |
-| `readaloud/record.py` | the recording harness — run this |
-| `readaloud/tags.py` | derives D11 language tags from the native-script column |
-| `readaloud/to_evalset.py` | `manifest.jsonl` → scoreable `{utt_id, reference, tags}` JSONL |
-| `readaloud/test_readaloud.py` | stdlib tests: parsing, tag derivation, the speaker split, and a real `score.py` round trip |
-| `readaloud/fixtures/example_script.md` | tiny synthetic fixture (not the real corpus) for the tests above |
-| `readaloud/manifest.jsonl` | generated by `record.py` — one row per (utterance, speaker) recorded. Metadata only (no audio), committed |
-| `readaloud/audio/<speaker>/*.wav` | generated by `record.py` — gitignored, does not sync via git (same policy as `record_corpus.py`'s corpus audio) |
+| file                                   | what it is                                                                                                      |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `readaloud/elicitation_script.py`      | the one parser for `elicitation-script.md`'s table format                                                       |
+| `readaloud/speaker_split.py`           | T-037: derives the overlapping-core two-speaker split; regenerates `speaker_split.json`                         |
+| `readaloud/speaker_split.json`         | committed output of the above — which id(s) belong to which speaker                                             |
+| `readaloud/record.py`                  | the recording harness — run this                                                                                |
+| `readaloud/tags.py`                    | derives D11 language tags from the native-script column                                                         |
+| `readaloud/to_evalset.py`              | `manifest.jsonl` → scoreable `{utt_id, reference, tags}` JSONL                                                  |
+| `readaloud/test_readaloud.py`          | stdlib tests: parsing, tag derivation, the speaker split, and a real `score.py` round trip                      |
+| `readaloud/fixtures/example_script.md` | tiny synthetic fixture (not the real corpus) for the tests above                                                |
+| `readaloud/manifest.jsonl`             | generated by `record.py` — one row per (utterance, speaker) recorded. Metadata only (no audio), committed       |
+| `readaloud/audio/<speaker>/*.wav`      | generated by `record.py` — gitignored, does not sync via git (same policy as `record_corpus.py`'s corpus audio) |

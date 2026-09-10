@@ -295,6 +295,21 @@ pub fn update_tray_menu(app: &AppHandle, locale: Option<&str>) {
             .expect("failed to create load model item")
     };
 
+    let harness_i = MenuItem::with_id(
+        app,
+        "harness",
+        "Open Evaluation & CUA Harness",
+        true,
+        None::<&str>,
+    )
+    .expect("failed to create harness item");
+
+    let chat_i = MenuItem::with_id(app, "chat", "Open Assistant", true, None::<&str>)
+        .expect("failed to create chat item");
+
+    let avatar_i = MenuItem::with_id(app, "avatar", "Toggle Floating Avatar", true, None::<&str>)
+        .expect("failed to create avatar item");
+
     let menu = match state {
         TrayIconState::Recording | TrayIconState::Transcribing => {
             let cancel_i = MenuItem::with_id(app, "cancel", &strings.cancel, true, None::<&str>)
@@ -307,6 +322,10 @@ pub fn update_tray_menu(app: &AppHandle, locale: Option<&str>) {
                     &cancel_i,
                     &separator(),
                     &copy_last_transcript_i,
+                    &separator(),
+                    &chat_i,
+                    &harness_i,
+                    &avatar_i,
                     &separator(),
                     &settings_i,
                     &separator(),
@@ -324,6 +343,10 @@ pub fn update_tray_menu(app: &AppHandle, locale: Option<&str>) {
                 &separator(),
                 &model_submenu,
                 &load_unload_model_i,
+                &separator(),
+                &chat_i,
+                &harness_i,
+                &avatar_i,
                 &separator(),
                 &settings_i,
                 &separator(),

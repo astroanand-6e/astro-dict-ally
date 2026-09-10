@@ -35,13 +35,13 @@ and hearing them is the point — use `serve.py`.
 
 ## The views
 
-| view | what it answers |
-|---|---|
-| **ASR model comparison** | The reference-free metrics side by side, with latency, memory and no-output rate. Every metric card states what it measures **and what it does not**. |
-| **Disagreement explorer** | Pick a clip, hear it, and read all five model outputs stacked with a script badge on each. Filter to the clips where the models used 3+ scripts, went off-script, or went silent. |
-| **All tracks** | Every other track measured so far — VLM grounding (LFM, Gemma), TTS, memory budget, `lily`, CUA-brain selection — one card each, headline figure copied verbatim from that track's doc, with a link to the raw file where one exists. A NO-GO reads as NO-GO here; nothing is softened. |
-| **Live harness runs** | Read-only view of `eval/results/harness/*.jsonl` + `*.meta.json`, written by the LLM harness (T-073). Run list, live status, step-by-step transcript as it appends — tokens, latency, stop reason. Needs `serve.py`; empty (not broken) if the harness hasn't written anything yet. |
-| **The 27-clip set** | Why those 27 clips, and what filling in `eval/e1/worksheet.md` would unlock. |
+| view                      | what it answers                                                                                                                                                                                                                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ASR model comparison**  | The reference-free metrics side by side, with latency, memory and no-output rate. Every metric card states what it measures **and what it does not**.                                                                                                                                   |
+| **Disagreement explorer** | Pick a clip, hear it, and read all five model outputs stacked with a script badge on each. Filter to the clips where the models used 3+ scripts, went off-script, or went silent.                                                                                                       |
+| **All tracks**            | Every other track measured so far — VLM grounding (LFM, Gemma), TTS, memory budget, `lily`, CUA-brain selection — one card each, headline figure copied verbatim from that track's doc, with a link to the raw file where one exists. A NO-GO reads as NO-GO here; nothing is softened. |
+| **Live harness runs**     | Read-only view of `eval/results/harness/*.jsonl` + `*.meta.json`, written by the LLM harness (T-073). Run list, live status, step-by-step transcript as it appends — tokens, latency, stop reason. Needs `serve.py`; empty (not broken) if the harness hasn't written anything yet.     |
+| **The 27-clip set**       | Why those 27 clips, and what filling in `eval/e1/worksheet.md` would unlock.                                                                                                                                                                                                            |
 
 ## Live updates
 
@@ -55,7 +55,7 @@ to the static `data.js` snapshot baked in at build time. `eval/results/harness/`
 is never written by this site; it's read-only here, owned by the harness.
 
 Start at `U0677`. It is 1.8 seconds long, and the five models returned Roman
-Hindi, Japanese, English and Chinese *twice* — different Chinese. They do not
+Hindi, Japanese, English and Chinese _twice_ — different Chinese. They do not
 disagree about spelling. They disagree about which language they heard.
 
 ## There is no accuracy number here, by design
@@ -63,7 +63,7 @@ disagree about spelling. They disagree about which language they heard.
 This corpus has **zero human reference transcripts**, so there is no WER, no
 CER, and no accuracy ranking — not in the site, not in the generator, not in the
 JSON it reads. See `eval/results/codeswitch_bench.md` §0. Everything shown is a
-*coherence* measure: consistency with itself, or distance from the other models.
+_coherence_ measure: consistency with itself, or distance from the other models.
 A model can be perfectly self-consistent and consistently wrong.
 
 The model table is sorted the way the published report sorts it — cross-script
@@ -90,17 +90,17 @@ hand-edit).
 
 Every number is copied out of a file another agent published, never recomputed:
 
-| on the page | source |
-|---|---|
-| metric values, per-clip hypotheses, divergence | `eval/results/codeswitch_bench_5model.json` |
-| per-clip latency | `eval/results/raw/{adapter}.jsonl` |
-| the 4-model divergence comparison | `eval/results/codeswitch_bench.json` |
-| reproducibility figures | `eval/results/incumbent_repro.json` |
-| the 27-clip set | `eval/e1/make_worksheet.py:load_shortlist()`, imported |
-| clip → WAV, tags, day | `eval/candidates.csv` |
-| metric definitions and caveats | `eval/results/codeswitch_bench.md`, `eval/NORMALISATION.md` |
-| track cards (VLM/TTS/memory/lily/CUA) | `docs/LFM-GROUNDING-REAL.md`, `docs/GEMMA-VLM-EVAL.md`, `docs/TTS-BAKEOFF.md`, `docs/TTS-HINGLISH.md`, `docs/MEMORY-BUDGET.md`, `docs/LILY-EVAL.md`, `docs/CUA-BRAIN.md` — figures transcribed verbatim into `TRACKS` in `build.py`, cited on the card |
-| live harness runs | `eval/results/harness/*.jsonl` + `*.meta.json`, read by `serve.py`, never by `build.py` |
+| on the page                                    | source                                                                                                                                                                                                                                                 |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| metric values, per-clip hypotheses, divergence | `eval/results/codeswitch_bench_5model.json`                                                                                                                                                                                                            |
+| per-clip latency                               | `eval/results/raw/{adapter}.jsonl`                                                                                                                                                                                                                     |
+| the 4-model divergence comparison              | `eval/results/codeswitch_bench.json`                                                                                                                                                                                                                   |
+| reproducibility figures                        | `eval/results/incumbent_repro.json`                                                                                                                                                                                                                    |
+| the 27-clip set                                | `eval/e1/make_worksheet.py:load_shortlist()`, imported                                                                                                                                                                                                 |
+| clip → WAV, tags, day                          | `eval/candidates.csv`                                                                                                                                                                                                                                  |
+| metric definitions and caveats                 | `eval/results/codeswitch_bench.md`, `eval/NORMALISATION.md`                                                                                                                                                                                            |
+| track cards (VLM/TTS/memory/lily/CUA)          | `docs/LFM-GROUNDING-REAL.md`, `docs/GEMMA-VLM-EVAL.md`, `docs/TTS-BAKEOFF.md`, `docs/TTS-HINGLISH.md`, `docs/MEMORY-BUDGET.md`, `docs/LILY-EVAL.md`, `docs/CUA-BRAIN.md` — figures transcribed verbatim into `TRACKS` in `build.py`, cited on the card |
+| live harness runs                              | `eval/results/harness/*.jsonl` + `*.meta.json`, read by `serve.py`, never by `build.py`                                                                                                                                                                |
 
 `eval/results/` and `docs/` are read-only to this generator. The one quantity derived here is
 the per-hypothesis script badge (Latin / Devanagari / Han / Kana / …), computed

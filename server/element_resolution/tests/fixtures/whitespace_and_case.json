@@ -1,8 +1,13 @@
 {
   "description": "Model output has stray whitespace and different case from the AX title.",
   "elements": [
-    {"element_index": 1, "role": "AXButton", "window_id": "win-A", "ax_title": "Submit"}
+    {
+      "element_index": 1,
+      "role": "AXButton",
+      "window_id": "win-A",
+      "ax_title": "Submit"
+    }
   ],
-  "query": {"label": "  SUBMIT  "},
-  "expected": {"outcome": "match", "element_index": 1}
+  "query": { "label": "  SUBMIT  " },
+  "expected": { "outcome": "match", "element_index": 1 }
 }

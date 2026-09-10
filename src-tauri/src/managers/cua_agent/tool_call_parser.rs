@@ -462,6 +462,89 @@ fn parse_gemma_value(v: &str) -> Result<ParsedArgValue, ParseError> {
     )))
 }
 
+/// Extracts `<think>...</think>` scratchpad if present, returning (thought, text_without_thought).
+pub fn extract_hermes_thought(raw: &str) -> (Option<String>, String) {
+    if let Some(start_idx) = raw.find("<think>") {
+        let after_start = &raw[start_idx + "<think>".len()..];
+        if let Some(end_idx) = after_start.find("</think>") {
+            let thought = after_start[..end_idx].trim().to_string();
+            let remainder = format!(
+                "{}{}",
+                &raw[..start_idx],
+                &after_start[end_idx + "</think>".len()..]
+            );
+            return (Some(thought), remainder.trim().to_string());
+        } else {
+            let thought = after_start.trim().to_string();
+            return (Some(thought), raw[..start_idx].trim().to_string());
+        }
+    }
+    (None, raw.to_string())
+}
+
+/// Parses Hermes XML tool calls: `<tool_call>{"name": "...", "arguments": {...}}</tool_call>`
+pub fn parse_hermes_tool_calls(raw: &str) -> Result<Vec<ParsedToolCall>, ParseError> {
+    let mut calls = Vec::new();
+    let mut rest = raw;
+
+    while let Some(start_idx) = rest.find("<tool_call>") {
+        let after_start = &rest[start_idx + "<tool_call>".len()..];
+        let (call_json_str, remainder) = match after_start.find("</tool_call>") {
+            Some(end_idx) => (
+                &after_start[..end_idx],
+                &after_start[end_idx + "</tool_call>".len()..],
+            ),
+            None => (after_start, ""),
+        };
+
+        if let Ok(val) = serde_json::from_str::<Value>(call_json_str.trim()) {
+            if let Some(obj) = val.as_object() {
+                if let Some(name_val) = obj.get("name").and_then(|n| n.as_str()) {
+                    let mut arguments = HashMap::new();
+                    let args_obj = obj
+                        .get("arguments")
+                        .and_then(|a| a.as_object())
+                        .unwrap_or(obj);
+                    for (k, v) in args_obj {
+                        if k == "name" {
+                            continue;
+                        }
+                        let parsed_val = match v {
+                            Value::String(s) => ParsedArgValue::Str(s.clone()),
+                            Value::Number(n) => {
+                                if let Some(i) = n.as_i64() {
+                                    ParsedArgValue::Int(i)
+                                } else if let Some(f) = n.as_f64() {
+                                    ParsedArgValue::Float(f)
+                                } else {
+                                    continue;
+                                }
+                            }
+                            Value::Bool(b) => ParsedArgValue::Bool(*b),
+                            _ => continue,
+                        };
+                        arguments.insert(k.clone(), parsed_val);
+                    }
+                    calls.push(ParsedToolCall {
+                        name: name_val.to_string(),
+                        arguments,
+                    });
+                }
+            }
+        }
+
+        if remainder.is_empty() {
+            break;
+        }
+        rest = remainder;
+    }
+
+    if calls.is_empty() {
+        return Err(ParseError::EmptyCallList);
+    }
+    Ok(calls)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -767,6 +850,30 @@ mod tests {
         assert_eq!(
             calls[1].arguments.get("element_id").unwrap().as_str(),
             Some("b")
+        );
+    }
+
+    #[test]
+    fn hermes_thought_extraction_isolates_scratchpad() {
+        let raw = "<think>User wants to search for movies on Netflix</think>Sure, let me check Netflix for you.";
+        let (thought, clean) = extract_hermes_thought(raw);
+        assert_eq!(
+            thought.as_deref(),
+            Some("User wants to search for movies on Netflix")
+        );
+        assert_eq!(clean, "Sure, let me check Netflix for you.");
+    }
+
+    #[test]
+    fn hermes_tool_calls_parse_structured_json() {
+        let raw =
+            r#"<tool_call>{"name": "launch_app", "arguments": {"app_name": "Safari"}}</tool_call>"#;
+        let calls = parse_hermes_tool_calls(raw).unwrap();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].name, "launch_app");
+        assert_eq!(
+            calls[0].arguments.get("app_name"),
+            Some(&ParsedArgValue::Str("Safari".to_string()))
         );
     }
 }

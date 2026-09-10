@@ -29,8 +29,8 @@ from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from .script_normalizer import ScriptNormalizer
 from .registry import make_adapter
 
-BACKEND = os.environ.get("WISPR_HTTP_BACKEND", "gemma-e4b-4bit")
-MODE = os.environ.get("WISPR_HTTP_MODE", "off")  # off | native | roman | auto
+BACKEND = os.environ.get("WISPR_HTTP_BACKEND", "astro")
+MODE = os.environ.get("WISPR_HTTP_MODE", "roman")  # off | native | roman | auto
 
 TOKEN_HEADER = "x-wispr-token"
 

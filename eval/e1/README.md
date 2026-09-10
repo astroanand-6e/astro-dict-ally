@@ -12,14 +12,14 @@ writes down what was actually said, **every accuracy claim about every model is
 unfalsifiable**, and that is the single thing blocking the project. That human
 is you, and this is the hour.
 
-| file | what it is |
-|---|---|
-| `worksheet.md` | **the thing you open.** 27 clips, hardest first, one blank `REFERENCE:` line each, with the normalisation rules at the top. Generated. |
-| `hypotheses.md` | what the five models said. **Read it after, not before** — see §3. Generated. |
-| `make_worksheet.py` | regenerates both from committed JSON. Run it if the shortlist changes; never hand-edit the scaffolding. |
-| `to_evalset.py` | turns your filled worksheet into scoreable JSONL, and refuses it if it breaks the rules. |
-| `test_e1.py` | 25 stdlib tests, including the round trip. `python3 eval/e1/test_e1.py` |
-| `fixtures/` | a filled worksheet built from `eval/fixtures/example_evalset.jsonl`, for the round-trip test. **Not real transcripts, not spoken by anyone.** |
+| file                | what it is                                                                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `worksheet.md`      | **the thing you open.** 27 clips, hardest first, one blank `REFERENCE:` line each, with the normalisation rules at the top. Generated.        |
+| `hypotheses.md`     | what the five models said. **Read it after, not before** — see §3. Generated.                                                                 |
+| `make_worksheet.py` | regenerates both from committed JSON. Run it if the shortlist changes; never hand-edit the scaffolding.                                       |
+| `to_evalset.py`     | turns your filled worksheet into scoreable JSONL, and refuses it if it breaks the rules.                                                      |
+| `test_e1.py`        | 25 stdlib tests, including the round trip. `python3 eval/e1/test_e1.py`                                                                       |
+| `fixtures/`         | a filled worksheet built from `eval/fixtures/example_evalset.jsonl`, for the round-trip test. **Not real transcripts, not spoken by anyone.** |
 
 ---
 
@@ -72,7 +72,7 @@ Not next week — long enough that you have genuinely forgotten your own choices
 Put `e1_pass1.jsonl` somewhere you won't accidentally open. Regenerate a clean
 worksheet (`make_worksheet.py`), fill it, and write `e1_pass2.jsonl`.
 
-Then measure how much you agree with yourself, by running the *same normaliser*
+Then measure how much you agree with yourself, by running the _same normaliser_
 over both sides — pass 1 as the reference, pass 2 as the "hypothesis":
 
 ```bash
@@ -103,7 +103,7 @@ WER without it is a number with no error bar.
 
 Two honest caveats about the design. The rules in the cheat-sheet are what makes
 pass 2 comparable to pass 1 — which also means self-agreement measures your
-consistency *under those rules*, and a rule that is simply ambiguous will show
+consistency _under those rules_, and a rule that is simply ambiguous will show
 up as disagreement even when you heard identically both times. And self-
 agreement is a floor, not a ceiling: you can be perfectly consistent and
 consistently mishear the same word. One transcriber, one pair of ears. A second
@@ -123,7 +123,7 @@ layout. The hypotheses are moved out of the worksheet entirely, into
 for anyone who deliberately overrides it; nothing generates that by default.
 
 **Why, and why this is stronger than a fold.** The bias here is not a general
-worry about anchoring — it is specifically self-defeating for *this* eval set:
+worry about anchoring — it is specifically self-defeating for _this_ eval set:
 
 1. **It contaminates the only thing E1 produces.** The output is a reference
    used to score those same five models. A reference anchored toward the models
@@ -134,7 +134,7 @@ worry about anchoring — it is specifically self-defeating for *this* eval set:
    was built to prevent, arriving through the front door.
 
 2. **These 27 clips are the worst possible place to allow it.** They were
-   selected *because* the models disagree most here. Several are 1.5-second
+   selected _because_ the models disagree most here. Several are 1.5-second
    Gujarati greetings where the outputs were Japanese, Chinese and English
    (`Kem chho chho` → `Game chosen` / `Kim Choson` / `game结束。`). A plausible-
    looking wrong string, on a short ambiguous clip, is the maximally anchoring
@@ -147,12 +147,12 @@ worry about anchoring — it is specifically self-defeating for *this* eval set:
    cost of the stronger control is one extra file — trivially cheap.
 
 4. **The contamination is invisible afterwards.** A wrong reference does not
-   announce itself: it produces a clean, confident, *precise* WER table that is
+   announce itself: it produces a clean, confident, _precise_ WER table that is
    simply wrong, and nothing downstream can detect it. Asymmetric risk gets the
    conservative default.
 
 **Why keep the hypotheses at all**, rather than delete them: they are genuinely
-useful *after* you have committed a line. When your reference disagrees with all
+useful _after_ you have committed a line. When your reference disagrees with all
 five, that clip is worth a second listen. When it disagrees with exactly one,
 that is the finding you came for. `hypotheses.md` therefore exists, is
 cross-linked per clip, and says at the top that reading it early destroys the
@@ -161,10 +161,10 @@ suggestion.** No model, heuristic, or script ever writes into a `REFERENCE:`
 line — `test_e1.py::test_no_reference_is_ever_prefilled` asserts it in both
 layouts.
 
-**Residual risk, stated:** if you *do* peek, nothing detects it. The control is
+**Residual risk, stated:** if you _do_ peek, nothing detects it. The control is
 procedural, not enforced. Pass 2 does not catch it either — if you were anchored
 in pass 1 you will likely be anchored the same way in pass 2, and self-agreement
-will look *better*, not worse. That asymmetry is the reason for the strongest
+will look _better_, not worse. That asymmetry is the reason for the strongest
 practical default rather than a fold.
 
 ---

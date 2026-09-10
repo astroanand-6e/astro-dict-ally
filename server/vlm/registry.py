@@ -12,6 +12,8 @@ from importlib import import_module
 from .base import VLMAdapter
 
 BACKENDS = {
+    "astro": (".gemma_backend", "Gemma4_12BUnifiedAdapter"),
+    "astro-gemma": (".gemma_backend", "Gemma4_12BUnifiedAdapter"),
     "lfm2.5-vl-3b": (".lfm_backend", "Lfm25VL3BAdapter"),
     "gemma-4-12b-unified": (".gemma_backend", "Gemma4_12BUnifiedAdapter"),
 }

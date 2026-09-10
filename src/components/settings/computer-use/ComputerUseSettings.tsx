@@ -303,16 +303,18 @@ export const ComputerUseSettings: React.FC = () => {
             >
               <Select
                 value={agentBrain}
-                options={[
-                  {
-                    value: "gemma-4-12b-unified",
-                    label: t("settings.computerUse.agent.brain.gemma"),
-                  },
-                  {
-                    value: "lfm2.5-vl-3b",
-                    label: t("settings.computerUse.agent.brain.lfm"),
-                  },
-                ] as SelectOption[]}
+                options={
+                  [
+                    {
+                      value: "gemma-4-12b-unified",
+                      label: t("settings.computerUse.agent.brain.gemma"),
+                    },
+                    {
+                      value: "lfm2.5-vl-3b",
+                      label: t("settings.computerUse.agent.brain.lfm"),
+                    },
+                  ] as SelectOption[]
+                }
                 onChange={(value) => {
                   if (value !== null) {
                     updateSetting("cua_agent_brain", value);

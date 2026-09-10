@@ -580,7 +580,11 @@ mod tests {
     fn resolve_spawn_cwd_never_yields_an_empty_path_for_an_empty_setting() {
         let resolved = resolve_spawn_cwd("").expect("empty cwd must not be an error");
         if let Some(path) = resolved {
-            assert!(path.is_dir(), "resolved {} is not a directory", path.display());
+            assert!(
+                path.is_dir(),
+                "resolved {} is not a directory",
+                path.display()
+            );
             assert_ne!(path.as_os_str(), "");
         }
     }

@@ -16,7 +16,7 @@ instead.
 
 ## 1. What is `lily`, exactly?
 
-A single-purpose **inference *server***, not a general engine and not a model. Its own
+A single-purpose **inference _server_**, not a general engine and not a model. Its own
 README states it plainly: "A small Metal inference server for one checkpoint:
 Qwen3.6-35B-A3B converted to MLX affine 4-bit weights." It is not meant to serve any
 model you point it at — it validates the exact architecture and quantization layout of
@@ -93,21 +93,21 @@ reading the README's stated behavior, not by running the server.
 
 There is one, and it's a real model independent of `lily`'s harness:
 
-| Property | Value | Source |
-|---|---|---|
-| Architecture | Sparse MoE — 35B total params, 3B active per token; hybrid Gated DeltaNet + Gated Attention | Model listings (Qwen3.6 release material) |
-| Context | 262,144 native, extensible to ~1,010,000 via YaRN | Model listings |
-| Vision | Native — ships with a vision encoder for unified multimodal (text/image/video) reasoning | Model listings |
-| License | Apache-2.0 | Model listings, matches `lily`'s own license |
-| Quantizations available | MLX 4-bit (`mlx-community`/`unsloth` conversions), GGUF, NVFP4 (Nvidia) among others | HuggingFace listings |
-| Multilingual | Marketed generally as covering "100+ languages and dialects" | General Qwen3.x release material |
-| Hindi/Gujarati code-switch | **No specific claim found.** General multilingual breadth is claimed; nothing found calling out Indic-language handling specifically, and nothing at all about intra-utterance code-switching (text or speech) for this model | Search — see §6 |
+| Property                   | Value                                                                                                                                                                                                                         | Source                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Architecture               | Sparse MoE — 35B total params, 3B active per token; hybrid Gated DeltaNet + Gated Attention                                                                                                                                   | Model listings (Qwen3.6 release material)    |
+| Context                    | 262,144 native, extensible to ~1,010,000 via YaRN                                                                                                                                                                             | Model listings                               |
+| Vision                     | Native — ships with a vision encoder for unified multimodal (text/image/video) reasoning                                                                                                                                      | Model listings                               |
+| License                    | Apache-2.0                                                                                                                                                                                                                    | Model listings, matches `lily`'s own license |
+| Quantizations available    | MLX 4-bit (`mlx-community`/`unsloth` conversions), GGUF, NVFP4 (Nvidia) among others                                                                                                                                          | HuggingFace listings                         |
+| Multilingual               | Marketed generally as covering "100+ languages and dialects"                                                                                                                                                                  | General Qwen3.x release material             |
+| Hindi/Gujarati code-switch | **No specific claim found.** General multilingual breadth is claimed; nothing found calling out Indic-language handling specifically, and nothing at all about intra-utterance code-switching (text or speech) for this model | Search — see §6                              |
 
 **Two separate disqualifiers for our CUA-brain use case, on top of the hardware gate:**
 
 1. **`lily`'s own API strips vision out.** Even though the underlying `Qwen3.6-35B-A3B`
    checkpoint is natively multimodal, `lily`'s serving contract explicitly rejects
-   "multimodal content" — so *as served by lily*, the model is text-only. A CUA brain
+   "multimodal content" — so _as served by lily_, the model is text-only. A CUA brain
    that has to read UI screenshots cannot use `lily` as the front door to this model at
    all, regardless of the hardware question. You'd have to serve the checkpoint some
    other way (e.g. `mlx_vlm`) to get its vision path back, which brings hardware back
@@ -119,7 +119,7 @@ There is one, and it's a real model independent of `lily`'s harness:
    the vision and hardware points.
 
 **Versus Gemma 4 12B (T-039's pick):** Gemma 4 12B is smaller (12B dense vs. 35B
-total/3B active MoE — roughly comparable *active* compute per token, though Gemma's
+total/3B active MoE — roughly comparable _active_ compute per token, though Gemma's
 weights are all resident whereas MoE keeps most of Qwen's 35B parked unless routed to),
 already resident on this machine in `mlx-community` MLX quantizations with a confirmed
 working `mlx_vlm` architecture class, and — critically — was picked in `CUA-BRAIN.md`
@@ -185,7 +185,7 @@ route tried also failed:
 - General web search for ModelScope announcements dated around this post — nothing
   found matching the date.
 
-One fact *is* derivable without reading the post: X/Twitter status IDs are Snowflake
+One fact _is_ derivable without reading the post: X/Twitter status IDs are Snowflake
 IDs with an embedded timestamp. Decoding `2095039252228678071` against X's known
 Snowflake epoch (1288834974657 ms, 2010-11-04) gives **2026-09-02 06:40:56 UTC** — about
 15 hours before the `AravSrinivas` `lily` post in §0 (`2095264908762140823` decodes to
@@ -236,8 +236,8 @@ The human supplied the post's verbatim text, which names the model, its license,
 set of marketing benchmark claims (BFCL-V4/τ²-bench/MCP-Atlas/SWE-Bench/AIME/etc.), plus
 a claim of MLX support. Per the dispatch, these claims were checked against the actual
 model card/repo rather than taken as given — findings below. This is evaluated as a
-**separate question from `lily`**: `lily` is a candidate *engine*, `Spark-X2.5-4B` is a
-candidate *model*; the human's framing is that `lily`-like serving infrastructure could
+**separate question from `lily`**: `lily` is a candidate _engine_, `Spark-X2.5-4B` is a
+candidate _model_; the human's framing is that `lily`-like serving infrastructure could
 sit under whatever model is chosen, so the two are not coupled.
 
 Sources: [`XHToken/Spark-X2.5-4B` on Hugging Face](https://huggingface.co/XHToken/Spark-X2.5-4B),
@@ -303,26 +303,27 @@ bringing the same rough total down to somewhere near 9–11 GB — comfortably i
 whole brain** — but per §8.1 it can't (no vision), so this memory win only actually
 materializes for the tool-calling half of a two-model split, which then still needs a
 second, vision-capable model resident at the same time. Whether a Gemma-4-12B-for-vision
-+ Spark-X2.5-4B-for-tool-calls split fits a 16 GB M4 *better* than Gemma 4 12B alone is
-not something this estimate answers — it depends on whether the split avoids keeping the
-vision model "hot" for every tool-call step, which is an orchestration design question,
-not a memory-arithmetic one.
+
+- Spark-X2.5-4B-for-tool-calls split fits a 16 GB M4 _better_ than Gemma 4 12B alone is
+  not something this estimate answers — it depends on whether the split avoids keeping the
+  vision model "hot" for every tool-call step, which is an orchestration design question,
+  not a memory-arithmetic one.
 
 ### 8.4 Does any cited benchmark measure screen understanding or pointing?
 
 **No.** Going through the specific benchmarks named in the ModelScope post and the ones
 turned up on the model card:
 
-| Benchmark | What it measures | UI/screen grounding? |
-|---|---|---|
-| SWE-bench Pro / Multilingual | Real-world GitHub issue → code-patch resolution | No |
-| BFCL-V4 | Function/tool-calling correctness (text-described tools) | No |
-| τ²-bench / τ³-bench | Agentic reasoning/planning in simulated environments | No |
-| MCP-Atlas, MCP-Mark | MCP protocol task completion | No — protocol-level tool use, not visual grounding |
-| Workspace Bench, VitaBench 2.0 | Agentic workflow/task completion (not screen-pixel based per available descriptions) | No |
-| BrowseComp | Web browsing/research task completion | No — web *content* retrieval, not desktop screen/pixel grounding |
-| AIME 2026, HMMT, Gaokao, IMO | Competition mathematics | No |
-| IFEval, IFBench, GPQA, AA-LCR | Instruction-following, general knowledge/reasoning | No |
+| Benchmark                      | What it measures                                                                     | UI/screen grounding?                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| SWE-bench Pro / Multilingual   | Real-world GitHub issue → code-patch resolution                                      | No                                                               |
+| BFCL-V4                        | Function/tool-calling correctness (text-described tools)                             | No                                                               |
+| τ²-bench / τ³-bench            | Agentic reasoning/planning in simulated environments                                 | No                                                               |
+| MCP-Atlas, MCP-Mark            | MCP protocol task completion                                                         | No — protocol-level tool use, not visual grounding               |
+| Workspace Bench, VitaBench 2.0 | Agentic workflow/task completion (not screen-pixel based per available descriptions) | No                                                               |
+| BrowseComp                     | Web browsing/research task completion                                                | No — web _content_ retrieval, not desktop screen/pixel grounding |
+| AIME 2026, HMMT, Gaokao, IMO   | Competition mathematics                                                              | No                                                               |
+| IFEval, IFBench, GPQA, AA-LCR  | Instruction-following, general knowledge/reasoning                                   | No                                                               |
 
 Every benchmark cited for `Spark-X2.5-4B`, in the post and on its model card, is
 text-domain: code, math, tool-call syntax/protocol correctness, or general knowledge. **None

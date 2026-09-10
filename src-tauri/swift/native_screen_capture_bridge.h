@@ -55,6 +55,13 @@ NativeScreenCaptureResponse* native_capture_screen(
 // Free memory allocated by native_capture_screen's response.
 void free_native_screen_capture_response(NativeScreenCaptureResponse* response);
 
+// Query frontmost window bounds and title (e.g. for windowless avatar tracking)
+int get_frontmost_window_bounds(
+    double* out_x, double* out_y, double* out_w, double* out_h,
+    char** out_title, char** out_app_name);
+
+void free_c_string(char* str);
+
 #ifdef __cplusplus
 }
 #endif

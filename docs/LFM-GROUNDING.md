@@ -70,8 +70,8 @@ readable image.
 The base model's own README (`LiquidAI/LFM2.5-VL-3B/README.md`, cached
 locally) documents its grounding format explicitly, in the layout-annotation
 section: bounding boxes as `[xmin, ymin, xmax, ymax]`, **normalized integer
-coordinates in [0, 1000]** — and says so in these exact words: *"same as our
-grounding format."* T-055's probe asked for a single `'x,y'` point in raw
+coordinates in [0, 1000]** — and says so in these exact words: _"same as our
+grounding format."_ T-055's probe asked for a single `'x,y'` point in raw
 pixel units, in English prose — a format the model was never shown is
 correct, not the format its README says it uses for pointing.
 
@@ -80,22 +80,22 @@ synthetic buttons (Save, Cancel, Delete, Submit — not just the one Delete
 probe T-055 ran), scoring each by whether the recovered point/box-centre
 landed inside the true button's pixel box:
 
-| Convention | Prompt asks for | Hits (in-box) |
-|---|---|---|
-| `naive_pixel_xy` (T-055's exact wording) | raw pixel `'x,y'` center | **0/4** |
-| `normalized_1000_point` | `'x,y'` normalized to 0–1000 | **2/4** |
-| `documented_bbox_normalized_1000` (the model's own README format) | `[xmin,ymin,xmax,ymax]` normalized to 0–1000 | **3/4** |
+| Convention                                                        | Prompt asks for                              | Hits (in-box) |
+| ----------------------------------------------------------------- | -------------------------------------------- | ------------- |
+| `naive_pixel_xy` (T-055's exact wording)                          | raw pixel `'x,y'` center                     | **0/4**       |
+| `normalized_1000_point`                                           | `'x,y'` normalized to 0–1000                 | **2/4**       |
+| `documented_bbox_normalized_1000` (the model's own README format) | `[xmin,ymin,xmax,ymax]` normalized to 0–1000 | **3/4**       |
 
 Raw verbatim outputs, `documented_bbox_normalized_1000` (the full JSON report
 including every convention and every raw string is reproducible via the
 command above; this table is the load-bearing evidence):
 
-| target | true center (px) | raw output | box→px | box centre (px) | in box? | error (px) |
-|---|---|---|---|---|---|---|
-| Save   | (100, 65)  | `[50, 80, 220, 260]`   | (40, 40, 176, 130)  | (108, 85)  | **yes** | 21.5 |
-| Cancel | (260, 65)  | `[80, 120, 220, 260]`  | (64, 60, 176, 130)  | (120, 95)  | no      | 143.2 |
-| Delete | (430, 225) | `[500, 400, 650, 500]` | (400, 200, 520, 250)| (460, 225) | **yes** | 30.0 |
-| Submit | (680, 430) | `[750, 750, 950, 930]` | (600, 375, 760, 465)| (680, 420) | **yes** | 10.0 |
+| target | true center (px) | raw output             | box→px               | box centre (px) | in box? | error (px) |
+| ------ | ---------------- | ---------------------- | -------------------- | --------------- | ------- | ---------- |
+| Save   | (100, 65)        | `[50, 80, 220, 260]`   | (40, 40, 176, 130)   | (108, 85)       | **yes** | 21.5       |
+| Cancel | (260, 65)        | `[80, 120, 220, 260]`  | (64, 60, 176, 130)   | (120, 95)       | no      | 143.2      |
+| Delete | (430, 225)       | `[500, 400, 650, 500]` | (400, 200, 520, 250) | (460, 225)      | **yes** | 30.0       |
+| Submit | (680, 430)       | `[750, 750, 950, 930]` | (600, 375, 760, 465) | (680, 420)      | **yes** | 10.0       |
 
 Compare that to `naive_pixel_xy`'s raw outputs on the same four buttons —
 `50,30` / `160, 200` / `400, 300` (the T-055 result, reproduced identically)
@@ -108,7 +108,7 @@ plausible-shaped box just in the wrong place, not a centre-of-canvas guess.
 
 ### 5. The documented prompt format — this is what step 4 used
 
-Step 4's `documented_bbox_normalized_1000` prompt already *is* the model's
+Step 4's `documented_bbox_normalized_1000` prompt already _is_ the model's
 documented format (asking for `[xmin, ymin, xmax, ymax]` normalized to
 0–1000, per the README quote above) — there was no separate step needed.
 
@@ -143,7 +143,7 @@ harness defect." A `cua-driver` integration should prompt LFM2.5-VL-3B for
 bounding boxes in its documented normalized-1000 format (or its point
 equivalent), never raw pixel `'x,y'` in English prose.
 
-## What did *not* need fixing
+## What did _not_ need fixing
 
 - **Image pipeline**: confirmed working by the control probe and by reading
   `mlx_vlm`'s `prepare_inputs` call path — no code change.
@@ -151,7 +151,7 @@ equivalent), never raw pixel `'x,y'` in English prose.
   already correct (T-055's fix); confirmed against the actual
   `chat_template.jinja` — no code change.
 - **`server/vlm/lfm_backend.py`**: no bug found in the adapter itself. The
-  bug was entirely in the *prompt text* used by the one grounding probe in
+  bug was entirely in the _prompt text_ used by the one grounding probe in
   `smoke_test.py`, which is left as-is (T-055's honest, untuned, single-try
   negative result is a valid historical artifact and should not be quietly
   rewritten). The corrected convention lives in the new, separate

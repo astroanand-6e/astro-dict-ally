@@ -44,3 +44,20 @@ public func freeNativeScreenCaptureResponse(
     if let err = response.pointee.error_message { free(UnsafeMutablePointer(mutating: err)) }
     response.deallocate()
 }
+
+@_cdecl("get_frontmost_window_bounds")
+public func getFrontmostWindowBounds(
+    outX: UnsafeMutablePointer<Double>,
+    outY: UnsafeMutablePointer<Double>,
+    outW: UnsafeMutablePointer<Double>,
+    outH: UnsafeMutablePointer<Double>,
+    outTitle: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>,
+    outAppName: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>
+) -> Int32 {
+    return 0
+}
+
+@_cdecl("free_c_string")
+public func freeCString(_ str: UnsafeMutablePointer<CChar>?) {
+    if let str = str { free(str) }
+}

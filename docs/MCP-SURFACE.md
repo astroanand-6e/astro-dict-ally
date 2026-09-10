@@ -12,6 +12,7 @@ repo's `src-tauri/src/managers/cua_driver.rs` and `Cargo.toml`/`Cargo.lock`, and
 ## 1. Stdio framing — CONFIRMED: newline-delimited JSON-RPC 2.0, as assumed
 
 **Evidence:**
+
 - `nm` on the binary surfaces Swift-mangled symbols for a concrete type
   `MCP.StdioTransport` (`_$s3MCP14StdioTransportC...`, methods `connect`, `send`,
   `disconnect`, a `messageStream`/`messageContinuation` pair, `input`/`output` as
@@ -35,7 +36,7 @@ not reimplemented in a way that could plausibly diverge from the SDK's own frami
 
 ## 2. `tools/list` schema shapes — PARTIALLY CONFIRMED, exact types/required flags STILL-UNKNOWN
 
-**What's confirmed:** the argument *names* `docs/CUA-RUNTIME.md` §1's table lists are
+**What's confirmed:** the argument _names_ `docs/CUA-RUNTIME.md` §1's table lists are
 real, present verbatim as strings in the binary (not just in Clicky's skill docs):
 `pid`, `bundle_id`, `window_id`, `element_index`, `action`, `value`, `text`, `keys`,
 `direction`, `amount`, `by`, `attributes`, `name`, `prompt`, `screenshot_out_file`.
@@ -48,6 +49,7 @@ vocabulary, not documentation-only names.
 JSON blobs exist anywhere in the binary as strings — schemas are built programmatically
 (Swift value builders / `JSONSchema`-style constructors), not baked in as string
 literals `strings` can recover. That means:
+
 - **Types** (is `element_index` an integer, a string, or does the schema accept both?)
   are not recoverable statically.
 - **Required vs. optional** status per field is not recoverable statically.
@@ -58,7 +60,7 @@ literals `strings` can recover. That means:
 shaped parameter names (`x`, `y`, `point`, `coordinates`, `css_selector`, `javascript`,
 `urls`, `delay_ms`, `modifiers`) at `strings -a -n 2` (i.e. even 2-character strings)
 found **none** of them in this binary, while every other table-row argument name from
-§1 *was* found. That absence is consistent with — though not proof of — those fields
+§1 _was_ found. That absence is consistent with — though not proof of — those fields
 being omitted from this build's schemas entirely rather than merely documented as
 "blocked."
 
@@ -83,7 +85,7 @@ module, `ClickyComputerUseRuntime` (separate from the upstream `CuaDriverCore` a
   — an **allowlist gating which tools `registry()` includes at all.**
 - `elementOnlyClickNames` and an `elementOnlyClickHandler(wrapping: CuaDriverServer...)`
   function that **wraps** the underlying `click`/`right_click` handler before
-  registration — i.e. even for tools that *are* exposed, their handler is intercepted
+  registration — i.e. even for tools that _are_ exposed, their handler is intercepted
   and re-validated by Clicky's own code before `CuaDriverCore`'s implementation ever
   runs.
 - A parallel `browserForegroundGuardedNames` / `browserForegroundGuardHandler` pair
@@ -99,9 +101,9 @@ serving it. It is not merely a runtime config flag (`get_config`/`set_config` in
 table) that a plain build would need to discover and set — it's a compile-time
 allowlist plus handler-wrapping, baked into the `ClickyComputerUseRuntime` module.
 
-**The correction `AGENT-LOOP.md` needs is about *which binary Astro bundles*, not about
+**The correction `AGENT-LOOP.md` needs is about _which binary Astro bundles_, not about
 the design's own logic.** `docs/CUA-RUNTIME.md` §2 already flagged this precisely:
-*"blocked in HeyClicky... not missing upstream capability"* — this task's binary
+_"blocked in HeyClicky... not missing upstream capability"_ — this task's binary
 evidence confirms that statement literally: the enforcement lives in a Clicky-specific
 wrapper module, not in vanilla `trycua/cua` upstream source. Concretely:
 
@@ -111,7 +113,7 @@ wrapper module, not in vanilla `trycua/cua` upstream source. Concretely:
   filter (§3) — genuine defense in depth.
 - If Astro instead builds **plain upstream `trycua/cua` `libs/cua-driver`** (per
   `docs/CUA-RUNTIME.md` §3's "concrete first-implementable step" 1, which explicitly
-  says to clone and build from `github.com/trycua/cua` directly, *not* to reuse the
+  says to clone and build from `github.com/trycua/cua` directly, _not_ to reuse the
   Clicky binary), there is **no evidence upstream's own `CuaDriverServer` module
   contains this `ToolPolicy` allowlist/wrapper at all** — the evidence puts it in a
   separate `ClickyComputerUseRuntime` module layered on top. In that case
@@ -131,7 +133,7 @@ wrapper module, not in vanilla `trycua/cua` upstream source. Concretely:
 `[dependencies]` (only `tokio = "1.43.0"` as a normal dep, plus a `dev-dependencies`
 tokio with extra features for test-only local-socket servers). Confirmed absent.
 
-**However:** both crates are already present *transitively* in `Cargo.lock`, resolved
+**However:** both crates are already present _transitively_ in `Cargo.lock`, resolved
 via other dependencies (`async-trait 0.1.89` — pulled in by, among others, `zbus`;
 `tokio-util 0.7.18`). This means adding them as direct dependencies at those same
 versions (`async-trait = "0.1.89"`, `tokio-util = { version = "0.7.18", features =
@@ -143,7 +145,7 @@ not verify.")
 
 **One additional, unprompted but directly relevant finding:** `cua_driver.rs` currently
 imports `std::process::{Child, ChildStdin, ChildStdout, Command, Stdio}` — the
-*synchronous* stdlib process types, not `tokio::process`'s async equivalents.
+_synchronous_ stdlib process types, not `tokio::process`'s async equivalents.
 `AGENT-LOOP.md` §1's `McpClient::spawn(stdin: ChildStdin, stdout: ChildStdout)` and its
 reader/writer tasks (`tokio::io::BufReader::lines()` on `ChildStdout`, an async write to
 `ChildStdin`) only compile if those are `tokio::process::{ChildStdin, ChildStdout}`,
@@ -161,7 +163,7 @@ silently assuming `ChildStdin`/`ChildStdout` are already tokio's.
 
 **The trait does not need to change to own parsing — it already does, by construction.**
 `InferenceEngine::generate(&self, messages, tools) -> Result<EngineTurn, EngineError>`
-returns `EngineTurn`, an *already-parsed* enum (`ToolCalls(Vec<ToolCallRequest>)` /
+returns `EngineTurn`, an _already-parsed_ enum (`ToolCalls(Vec<ToolCallRequest>)` /
 `FinalAnswer` / `ClarifyingQuestion`) — never a raw completion string. That means every
 concrete engine implementation is necessarily responsible for turning whatever wire
 format its model emits (Gemma's presumed JSON-object convention, or LFM2.5-VL's
@@ -187,7 +189,7 @@ already buys.
    engine's native format hands back an id for free.
 2. **Interleaved prose + tool calls.** `EngineTurn` is exclusively one of `ToolCalls` /
    `FinalAnswer` / `ClarifyingQuestion` — a turn cannot currently carry both explanatory
-   text *and* tool calls together. Whether LFM2.5-VL's special-token format ever emits
+   text _and_ tool calls together. Whether LFM2.5-VL's special-token format ever emits
    prose alongside a `<|tool_call_start|>` block in the same turn is not established by
    `docs/LFM-VLM-EVAL.md` (it documents the token wrapper and the Pythonic-list shape,
    not whether free text can precede/follow it) — **STILL-UNKNOWN**, not corrected here.

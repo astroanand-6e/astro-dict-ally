@@ -18,20 +18,20 @@ large-brain and small-brain row are carried so neither answer invalidates this d
 
 ## 0. Inputs, cited
 
-| Component | Figure | Source |
-|---|---|---|
-| Gemma 4 12B, MLX 4-bit | 6.3 GB resident (measured) | `docs/CUA-BRAIN.md` §2 |
-| Gemma 4 12B, MLX 8-bit | ~12 GB (not measured; ~2x the 4-bit figure, extrapolated here, not in source doc) | extrapolated from `CUA-BRAIN.md` §2's 4-bit measurement |
-| LFM2.5-VL-3B, MLX 4-bit | 2.2 GB resident (measured), 128,000 max context | `docs/CUA-BRAIN.md` §2 |
-| Astro ASR (code-switch model) | 5.18 GB resident (task-stated figure, treated as authoritative) | `docs/CUA-BRAIN.md` §4 |
-| TTS — Chatterbox Multilingual 0.5B | ~3 GB (MIT, already downloaded per the repo's own handoff doc) | `docs/TTS-TRACK.md` line 154 |
-| Skill/system prompt | ~10,900 tokens, one-time per session (not per-turn) | `docs/CUA-BRAIN.md` §3, restated in `docs/PERCEPTION-DESIGN.md` §4 |
-| Per-turn cost, typical (screenshot only) | ~978 tokens | `docs/PERCEPTION-DESIGN.md` §4 |
-| Per-turn cost, worst case (screenshot + full AX tree) | ~48,478 tokens | `docs/PERCEPTION-DESIGN.md` §4 |
-| Per-turn cost, mixed realistic rate (1 tree-fetch per 5 turns) | ~10,478 tokens/turn avg | `docs/PERCEPTION-DESIGN.md` §4 |
-| Turns before a 256K window fills, mixed realistic rate | ~24 turns (≈251,244 tokens used) | `docs/PERCEPTION-DESIGN.md` §4 — "the number this design should actually be evaluated against" |
-| KV cache @ ~60K tokens, Gemma 4 12B | "+2–4 GB (rough)" — order-of-magnitude only, not runtime-verified | `docs/CUA-BRAIN.md` §4–§5 |
-| `lily` (unrelated Qwen inference server, T-047) gates on Apple GPU family 10+ | M4 = family 9, cannot run `lily` regardless of memory | `docs/LILY-EVAL.md` §1–2 |
+| Component                                                                     | Figure                                                                            | Source                                                                                         |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Gemma 4 12B, MLX 4-bit                                                        | 6.3 GB resident (measured)                                                        | `docs/CUA-BRAIN.md` §2                                                                         |
+| Gemma 4 12B, MLX 8-bit                                                        | ~12 GB (not measured; ~2x the 4-bit figure, extrapolated here, not in source doc) | extrapolated from `CUA-BRAIN.md` §2's 4-bit measurement                                        |
+| LFM2.5-VL-3B, MLX 4-bit                                                       | 2.2 GB resident (measured), 128,000 max context                                   | `docs/CUA-BRAIN.md` §2                                                                         |
+| Astro ASR (code-switch model)                                                 | 5.18 GB resident (task-stated figure, treated as authoritative)                   | `docs/CUA-BRAIN.md` §4                                                                         |
+| TTS — Chatterbox Multilingual 0.5B                                            | ~3 GB (MIT, already downloaded per the repo's own handoff doc)                    | `docs/TTS-TRACK.md` line 154                                                                   |
+| Skill/system prompt                                                           | ~10,900 tokens, one-time per session (not per-turn)                               | `docs/CUA-BRAIN.md` §3, restated in `docs/PERCEPTION-DESIGN.md` §4                             |
+| Per-turn cost, typical (screenshot only)                                      | ~978 tokens                                                                       | `docs/PERCEPTION-DESIGN.md` §4                                                                 |
+| Per-turn cost, worst case (screenshot + full AX tree)                         | ~48,478 tokens                                                                    | `docs/PERCEPTION-DESIGN.md` §4                                                                 |
+| Per-turn cost, mixed realistic rate (1 tree-fetch per 5 turns)                | ~10,478 tokens/turn avg                                                           | `docs/PERCEPTION-DESIGN.md` §4                                                                 |
+| Turns before a 256K window fills, mixed realistic rate                        | ~24 turns (≈251,244 tokens used)                                                  | `docs/PERCEPTION-DESIGN.md` §4 — "the number this design should actually be evaluated against" |
+| KV cache @ ~60K tokens, Gemma 4 12B                                           | "+2–4 GB (rough)" — order-of-magnitude only, not runtime-verified                 | `docs/CUA-BRAIN.md` §4–§5                                                                      |
+| `lily` (unrelated Qwen inference server, T-047) gates on Apple GPU family 10+ | M4 = family 9, cannot run `lily` regardless of memory                             | `docs/LILY-EVAL.md` §1–2                                                                       |
 
 **TTS pick is itself in flight** (T-052 is re-opening Chatterbox vs Kokoro/Piper/XTTS/F5/
 CSM on "resident memory and time-to-first-audio" per `tasks.json`) — the 3GB Chatterbox
@@ -46,7 +46,7 @@ requirement to mark macOS's own floor as an assumption):
 - **macOS + WindowServer + background daemons floor: assumed 4–6 GB.** Not sourced from
   any Astro doc or measured on either machine — this is general Apple Silicon operating
   experience, not a project figure. Treated as roughly flat across both tiers (a 16GB
-  machine doesn't get a *smaller* OS floor just because it has less RAM to spare — if
+  machine doesn't get a _smaller_ OS floor just because it has less RAM to spare — if
   anything real-world 16GB Macs run tighter because Spotlight/iCloud/notification
   daemons etc. are unaffected by total RAM).
 - **The Astro app process itself (Tauri/Rust + WKWebView), excluding all managers
@@ -65,17 +65,17 @@ requirement to mark macOS's own floor as an assumption):
 
 Large-brain config (the CUA-BRAIN.md recommendation, no memory pressure to downsize):
 
-| Component | Resident | Note |
-|---|---|---|
-| VLM brain — Gemma 4 12B, 4-bit | 6.3 GB | measured, `CUA-BRAIN.md` §2 |
-| ASR (code-switch) | 5.18 GB | `CUA-BRAIN.md` §4 |
-| TTS (Chatterbox 0.5B) | 3.0 GB | `TTS-TRACK.md`, pending T-052 |
-| KV cache, modest session (~60K tok) | 2–4 GB | `CUA-BRAIN.md` §4, itself an unverified order-of-magnitude estimate |
-| KV cache, long session (~24 turns, ~251K tok, window nearly full) | ~8–17 GB (this doc's linear extrapolation from the 60K/2–4GB point — **not sourced, not verified**, see §5) | scaled from `CUA-BRAIN.md`'s own caveated figure |
-| Astro app (Tauri/Rust + WebView) | 0.3–0.5 GB | assumption, unmeasured |
-| macOS floor | 4–6 GB | assumption, unmeasured |
-| **Total, modest session** | **~21–25 GB** | |
-| **Total, long session (window nearly full)** | **~27–38 GB** | |
+| Component                                                         | Resident                                                                                                    | Note                                                                |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| VLM brain — Gemma 4 12B, 4-bit                                    | 6.3 GB                                                                                                      | measured, `CUA-BRAIN.md` §2                                         |
+| ASR (code-switch)                                                 | 5.18 GB                                                                                                     | `CUA-BRAIN.md` §4                                                   |
+| TTS (Chatterbox 0.5B)                                             | 3.0 GB                                                                                                      | `TTS-TRACK.md`, pending T-052                                       |
+| KV cache, modest session (~60K tok)                               | 2–4 GB                                                                                                      | `CUA-BRAIN.md` §4, itself an unverified order-of-magnitude estimate |
+| KV cache, long session (~24 turns, ~251K tok, window nearly full) | ~8–17 GB (this doc's linear extrapolation from the 60K/2–4GB point — **not sourced, not verified**, see §5) | scaled from `CUA-BRAIN.md`'s own caveated figure                    |
+| Astro app (Tauri/Rust + WebView)                                  | 0.3–0.5 GB                                                                                                  | assumption, unmeasured                                              |
+| macOS floor                                                       | 4–6 GB                                                                                                      | assumption, unmeasured                                              |
+| **Total, modest session**                                         | **~21–25 GB**                                                                                               |                                                                     |
+| **Total, long session (window nearly full)**                      | **~27–38 GB**                                                                                               |                                                                     |
 
 Both fit inside 48GB with room to spare — even the long-session, worst-case-extrapolated
 total leaves 10–20GB free. `CUA-BRAIN.md` §4's own bottom line ("could run the 8-bit
@@ -92,19 +92,19 @@ This is the tier `docs/CUA-BRAIN.md` §4 already called "tight — not recommend
 **only** brain + ASR + KV (13.5–15.5 GB out of 16). Adding the components that table
 omitted makes the picture worse, not better:
 
-| Component | Resident | Note |
-|---|---|---|
-| ASR (code-switch) | 5.18 GB | fixed cost, same on both tiers — `CUA-BRAIN.md` §4 |
-| TTS (Chatterbox 0.5B) | 3.0 GB | pending T-052; this is the current placeholder |
-| Astro app | 0.3–0.5 GB | assumption |
-| macOS floor | 4–6 GB | assumption |
-| **Fixed cost before any brain loads** | **~12.5–14.7 GB** | this doc's sum, not sourced |
-| **Remaining budget for VLM + KV cache** | **~1.3–3.5 GB** | 16 GB − fixed cost above |
+| Component                               | Resident          | Note                                               |
+| --------------------------------------- | ----------------- | -------------------------------------------------- |
+| ASR (code-switch)                       | 5.18 GB           | fixed cost, same on both tiers — `CUA-BRAIN.md` §4 |
+| TTS (Chatterbox 0.5B)                   | 3.0 GB            | pending T-052; this is the current placeholder     |
+| Astro app                               | 0.3–0.5 GB        | assumption                                         |
+| macOS floor                             | 4–6 GB            | assumption                                         |
+| **Fixed cost before any brain loads**   | **~12.5–14.7 GB** | this doc's sum, not sourced                        |
+| **Remaining budget for VLM + KV cache** | **~1.3–3.5 GB**   | 16 GB − fixed cost above                           |
 
 That remaining budget is the entire constraint. Gemma 4 12B's 6.3 GB 4-bit weights
 alone don't fit in it — confirming and sharpening `CUA-BRAIN.md`'s "not recommended"
 verdict once TTS and the OS floor are counted (its own table only checked brain+ASR+KV
-against total RAM, not against RAM *after* TTS/OS/app are also resident). LFM2.5-VL-3B
+against total RAM, not against RAM _after_ TTS/OS/app are also resident). LFM2.5-VL-3B
 at 2.2 GB (T-051, unresolved) fits inside the wider end of that remaining-budget range
 but leaves near-zero room for any KV cache at all — meaning even the small-brain answer
 does not clear this tier without a companion policy (§3–§4), not just a smaller model.
@@ -132,7 +132,7 @@ app itself are counted. The fix is not model size alone — see §3.
      against Gemma 4 12B's 256K window; LFM2.5-VL-3B's window is half that (128K) before
      memory is even considered, and Tier B's ~1.3–3.5 GB remaining budget (§2) cannot
      absorb the same KV-cache growth Tier A can. Retained history on Tier B should be
-     budgeted in low single-digit turns of *worst-case* (tree-fetch) cost, not the
+     budgeted in low single-digit turns of _worst-case_ (tree-fetch) cost, not the
      24-turn mixed-rate figure — this doc does not have a source-cited GB-per-token
      figure for LFM2.5-VL-3B's KV cache to compute an exact number (flagged in §5).
   3. **An unload-between-components policy**, because §2 shows ASR+TTS+app+OS floor
@@ -186,7 +186,7 @@ app itself are counted. The fix is not model size alone — see §3.
 Stated so the human can decide if that product is worth shipping, per the task:
 
 1. **A brain with confirmed UI-grounding capability, or possibly no working brain at
-   all.** Gemma 4 12B's pointing/OCR-for-UI training is *stated* by Google's model card
+   all.** Gemma 4 12B's pointing/OCR-for-UI training is _stated_ by Google's model card
    (`CUA-BRAIN.md` §3) but not locally verified against a real screenshot either
    (`CUA-BRAIN.md` §5); the 16GB tier can't even attempt that model (§2) and instead
    depends entirely on T-051's still-open verdict on a 3B model for the same job — "small
@@ -206,7 +206,7 @@ Stated so the human can decide if that product is worth shipping, per the task:
    experiences none of that.
 5. **No margin for anything else running.** Even the constrained Tier B budget in §2
    assumes nothing else is open — no browser, no second app — which is a real product
-   constraint for a machine's *primary* user, not just an edge case.
+   constraint for a machine's _primary_ user, not just an edge case.
 
 ## 6. Swap-death threshold
 
@@ -226,7 +226,7 @@ length exactly when the model needs to read the pages that got pushed out.
   numbers.
 - On Tier B (16GB), §2 shows the **fixed** cost alone (ASR+TTS+app+OS, no brain, no KV)
   is already ~12.5–14.7 GB out of 16 — meaning this tier sits close to the swap-death
-  line *before a brain is even loaded*, and any brain plus any non-trivial KV cache
+  line _before a brain is even loaded_, and any brain plus any non-trivial KV cache
   plausibly crosses it. This is the single sharpest number in this whole card: on Tier
   B, the fixed always-on costs are the risk, not the model choice.
 - **What the app should do before reaching it, concretely:**

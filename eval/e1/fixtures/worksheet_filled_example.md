@@ -43,6 +43,6 @@ This one exercises `--allow-partial`.
 
 ```
 UTT: ex-005
-REFERENCE: 
-TAGS: 
+REFERENCE:
+TAGS:
 ```

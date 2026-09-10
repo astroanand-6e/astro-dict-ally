@@ -17,12 +17,15 @@ export default defineConfig(async () => ({
     },
   },
 
-  // Multiple entry points for main app and overlay
+  // Multiple entry points for main app, overlay, harness, avatar, and chat
   build: {
     rollupOptions: {
       input: {
         main: resolve(__dirname, "index.html"),
         overlay: resolve(__dirname, "src/overlay/index.html"),
+        harness: resolve(__dirname, "src/harness/index.html"),
+        avatar: resolve(__dirname, "src/avatar/index.html"),
+        chat: resolve(__dirname, "src/chat/index.html"),
       },
     },
   },

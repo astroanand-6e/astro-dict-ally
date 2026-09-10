@@ -9,7 +9,7 @@ confirmed — flagged as such rather than invented).
 **The one-paragraph version:** Astro does not need a new Rust harness. It has one —
 `src-tauri/src/managers/cua_agent/` — and it already gets the two hardest design calls right: a clean
 `InferenceEngine` trait seam (proven by a real model swap, T-070, that touched zero lines outside one
-new file) and AX-tree-only grounding (proven by *removing* a pixel-coordinate disambiguator, T-067,
+new file) and AX-tree-only grounding (proven by _removing_ a pixel-coordinate disambiguator, T-067,
 after it measured 32% in-box / 0% on small targets). What it is missing is not architecture, it is three
 specific loop-engineering essentials that a companion Python harness (`server/harness/`, T-073) already
 implements and unit-tests: retry+backoff, a token budget, and context compaction. Port those three into
@@ -38,7 +38,7 @@ subscribes to events emitted by the core and never calls into it synchronously
 **Design lesson, not a feature list:** one core engine, many thin front ends, and a strict
 event-out/command-in boundary between the UI and the loop so the loop never blocks on a renderer. This
 is not a new idea for Astro — `CuaAgentManager` already does exactly this (`tauri::async_runtime::spawn`
-runs the loop, completion arrives as a `CuaAgentRunFinished` *event*, not a return value) — Codex is
+runs the loop, completion arrives as a `CuaAgentRunFinished` _event_, not a return value) — Codex is
 confirmation that the shape Astro already chose is the shape the highest-profile Rust agent harness
 converged on independently. The lesson to actually act on is **context compaction living inside the
 core engine as a first-class concern**, which is exactly the essential Astro's `turn_loop.rs` is
@@ -63,7 +63,7 @@ the right thing to keep clean, not a new pattern to adopt.
 
 ### 1.3 OpenClaw — `[soft]` on the framing, `[hard]` on what it actually is
 
-Important correction to the task's framing: OpenClaw is not a Codex/Hermes-style agent *loop*. It is a
+Important correction to the task's framing: OpenClaw is not a Codex/Hermes-style agent _loop_. It is a
 **security firewall that sits in front of any coding agent's tool calls** — "inspect, block, and audit
 every tool call before it executes," 35 built-in rules (regex/keyword/template), Enforce-vs-Monitor
 modes, a transparent proxy in front of Anthropic/OpenAI/Gemini APIs, real-time alerts, a rule dashboard
@@ -73,7 +73,7 @@ modes, a transparent proxy in front of Anthropic/OpenAI/Gemini APIs, real-time a
 
 **Design lesson:** the industry has independently converged on "a policy layer that inspects every tool
 call before it executes, separate from the model that proposed it" as the safety primitive for agentic
-tool use. That is not new information for Astro — `policy.rs` already *is* this, in two layers
+tool use. That is not new information for Astro — `policy.rs` already _is_ this, in two layers
 (structural denylist at `tools/list` time, runtime `validate_before_call` per call), and it already
 predates this research task. OpenClaw is useful as an argument for why `policy.rs` must never be
 weakened or treated as redundant with anything the model or the MCP server claims to enforce
@@ -94,15 +94,15 @@ central orchestrator), `BuddyDictationManager` (48 edges), three separate STT se
 
 What the graph shows Clicky actually does, concretely:
 
-| ability | mechanism (from the graph) | grounding / dependency |
-|---|---|---|
-| Push-to-talk dictation | `BuddyDictationManager` + `BuddyStreamingTranscriptionSession`, three swappable STT backends | Apple on-device, or OpenAI/AssemblyAI cloud, per session type |
+| ability                                  | mechanism (from the graph)                                                                                                                                            | grounding / dependency                                                                                                                          |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Push-to-talk dictation                   | `BuddyDictationManager` + `BuddyStreamingTranscriptionSession`, three swappable STT backends                                                                          | Apple on-device, or OpenAI/AssemblyAI cloud, per session type                                                                                   |
 | "What am I looking at" / point-at-target | `CompanionManager.sendTranscriptToClaudeWithScreenshot()` → `ElementLocationDetector.callComputerUseAPI()` → `.parseCoordinateFromResponse()` returns a raw `CGPoint` | **Cloud** (a "computer use API," almost certainly Anthropic's `computer_20251124`-class tool) **and pixel coordinates**, not a labelled element |
-| Cursor overlay pointing at the answer | `OverlayWindowManager`, `BlueCursorView`, `setClickyCursorEnabled()` | local UI only — this part is cheap and portable |
-| Optional local vision fallback | `LocalModelAPI` (`analyzeImage`/`analyzeImageStreaming`), a `CompanionVisionModelClient` subclass | on-device, but explicitly a fallback path, not the default |
-| Voice replies | `ElevenLabsTTSClient` | **cloud** |
-| Permission onboarding | `WindowPositionManager` (`hasAccessibilityPermission`, `requestAccessibilityPermission`, `openAccessibilitySettings`), `.accessibilityPermissionRow` | local, OS-level |
-| Screen capture | `CompanionScreenCaptureUtility.captureAllScreensAsJPEG()` via `ScreenCaptureKit` | on-demand, local |
+| Cursor overlay pointing at the answer    | `OverlayWindowManager`, `BlueCursorView`, `setClickyCursorEnabled()`                                                                                                  | local UI only — this part is cheap and portable                                                                                                 |
+| Optional local vision fallback           | `LocalModelAPI` (`analyzeImage`/`analyzeImageStreaming`), a `CompanionVisionModelClient` subclass                                                                     | on-device, but explicitly a fallback path, not the default                                                                                      |
+| Voice replies                            | `ElevenLabsTTSClient`                                                                                                                                                 | **cloud**                                                                                                                                       |
+| Permission onboarding                    | `WindowPositionManager` (`hasAccessibilityPermission`, `requestAccessibilityPermission`, `openAccessibilitySettings`), `.accessibilityPermissionRow`                  | local, OS-level                                                                                                                                 |
+| Screen capture                           | `CompanionScreenCaptureUtility.captureAllScreensAsJPEG()` via `ScreenCaptureKit`                                                                                      | on-demand, local                                                                                                                                |
 
 **This confirms, from primary source rather than the earlier HANDOFF-era note, exactly the conflict the
 task asked to surface explicitly: Clicky's core "point at the thing" ability is pixel-coordinate output
@@ -110,13 +110,13 @@ from a cloud vision API (`callComputerUseAPI` → `CGPoint`), and its voice-out 
 directly violate two things Astro has already decided and shipped code against: fully on-device, ever
 (`docs/PROJECT-SUMMARY.md` §0: "no cloud ASR or TTS path was ever proposed or accepted"), and AX-tree +
 set-of-mark addressing, never raw coordinates (HARNESS-PLAN §7 decision 4, and `element_resolution.rs`'s
-own T-067 history of *removing* a pixel-hint disambiguator after it measured badly). Nothing about
+own T-067 history of _removing_ a pixel-hint disambiguator after it measured badly). Nothing about
 Clicky's grounding path is adoptable as-is; only the interaction shape is worth taking, reimplemented on
 Astro's own AX+SoM stack.
 
 **Top 3 abilities worth taking, all re-grounded on Astro's own stack:**
 
-1. **Point-and-explain, read-only ("coach mode").** The *shape* — "what am I looking at / what should I
+1. **Point-and-explain, read-only ("coach mode").** The _shape_ — "what am I looking at / what should I
    click" as a single-shot question that returns a labelled answer plus a visual indicator — is a good,
    cheap, low-risk interaction mode. Take the shape, refuse the mechanism: resolve the target through
    `element_resolution.rs` (AX tree, label match) instead of `callComputerUseAPI`'s pixel point, and
@@ -141,22 +141,22 @@ fails on exactly the small-target cases that matter.
 not a design sketch. Read in full for this task (turn_loop.rs, engine.rs, policy.rs, transcript.rs,
 mcp_client.rs, tool_call_parser.rs, element_resolution.rs, manager.rs, lfm_engine.rs, gemma_engine.rs).
 
-| loop-engineering essential | present in `turn_loop.rs`? | detail |
-|---|---|---|
-| Step cap | **Yes** | `TurnLoopConfig::max_steps`, default 20 (`turn_loop.rs:51,60`); overflow → `StopReason::StepCapReached` |
-| N-consecutive-rejection abort | **Yes** | `max_consecutive_rejections`, default 2 (`turn_loop.rs:53-54,61`); counter resets on any accepted call; hit → `StopReason::RepeatedRejection`, proven by a test that asserts zero `mcp.call_tool` invocations |
-| Cooperative cancellation | **Yes, but not a wall-clock timeout** | `tokio_util::sync::CancellationToken` checked at the top of every step and before every tool call → `StopReason::UserAborted`; explicitly documented as *cooperative* — it stops the next step, never interrupts a call already in flight |
-| Whole-run wall-clock timeout | **No** | the only real timeouts in the stack are per-request: `McpClient`'s 30s `DEFAULT_REQUEST_TIMEOUT` per `tools/call`, and `manager.rs`'s 120s `CONFIRMATION_TIMEOUT` on the human-confirmation gate. Nothing caps total run duration |
-| Token budget | **No** | `Vec<AgentMessage>` grows unbounded for the life of a run; nothing counts or caps it |
-| Context compaction | **No** | no truncation/folding logic anywhere in the module tree |
-| Retry + backoff | **No**, except one narrow case | any `Err` from `engine.generate()` or `mcp.list_tools()` is an immediate terminal `StopReason::TransportError`. The one retry that exists is disambiguation re-prompting inside each engine (capped at 1), which is a different thing — model asked to clarify, not a transport retry |
-| Fail-closed parsing | **Yes** | malformed model output from either engine becomes `EngineError::Malformed`, folded to `StopReason::TransportError` — never fabricates a call |
-| Deterministic replay | **No**, only an audit trail | `transcript.rs` is durable, append-only JSONL, one file per run, but nothing replays a transcript back through the loop, and no seed governs any control-flow randomness (there is none to seed — no retry jitter, no compaction choices) |
+| loop-engineering essential    | present in `turn_loop.rs`?            | detail                                                                                                                                                                                                                                                                                |
+| ----------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Step cap                      | **Yes**                               | `TurnLoopConfig::max_steps`, default 20 (`turn_loop.rs:51,60`); overflow → `StopReason::StepCapReached`                                                                                                                                                                               |
+| N-consecutive-rejection abort | **Yes**                               | `max_consecutive_rejections`, default 2 (`turn_loop.rs:53-54,61`); counter resets on any accepted call; hit → `StopReason::RepeatedRejection`, proven by a test that asserts zero `mcp.call_tool` invocations                                                                         |
+| Cooperative cancellation      | **Yes, but not a wall-clock timeout** | `tokio_util::sync::CancellationToken` checked at the top of every step and before every tool call → `StopReason::UserAborted`; explicitly documented as _cooperative_ — it stops the next step, never interrupts a call already in flight                                             |
+| Whole-run wall-clock timeout  | **No**                                | the only real timeouts in the stack are per-request: `McpClient`'s 30s `DEFAULT_REQUEST_TIMEOUT` per `tools/call`, and `manager.rs`'s 120s `CONFIRMATION_TIMEOUT` on the human-confirmation gate. Nothing caps total run duration                                                     |
+| Token budget                  | **No**                                | `Vec<AgentMessage>` grows unbounded for the life of a run; nothing counts or caps it                                                                                                                                                                                                  |
+| Context compaction            | **No**                                | no truncation/folding logic anywhere in the module tree                                                                                                                                                                                                                               |
+| Retry + backoff               | **No**, except one narrow case        | any `Err` from `engine.generate()` or `mcp.list_tools()` is an immediate terminal `StopReason::TransportError`. The one retry that exists is disambiguation re-prompting inside each engine (capped at 1), which is a different thing — model asked to clarify, not a transport retry |
+| Fail-closed parsing           | **Yes**                               | malformed model output from either engine becomes `EngineError::Malformed`, folded to `StopReason::TransportError` — never fabricates a call                                                                                                                                          |
+| Deterministic replay          | **No**, only an audit trail           | `transcript.rs` is durable, append-only JSONL, one file per run, but nothing replays a transcript back through the loop, and no seed governs any control-flow randomness (there is none to seed — no retry jitter, no compaction choices)                                             |
 
 Three other findings load-bearing for §4/§5:
 
 - **The `InferenceEngine` trait is a genuinely clean model-swap seam, proven, not asserted.** T-070
-  added `gemma_engine.rs` as a second implementation and touched *zero* lines in `turn_loop.rs`,
+  added `gemma_engine.rs` as a second implementation and touched _zero_ lines in `turn_loop.rs`,
   `policy.rs`, `transcript.rs`, or `mcp_client.rs` (commit message states this explicitly: "produces the
   identical `EngineTurn`/`ToolCallRequest` shapes `lfm_engine.rs` does"). The seam is one async method:
   `async fn generate(&self, messages: &[AgentMessage], tools: &[ToolSchema]) -> Result<EngineTurn, EngineError>`.
@@ -165,7 +165,7 @@ Three other findings load-bearing for §4/§5:
   disambiguation retry) with only wire-format parsing and prompt wording differing. This is a DRY/
   maintenance concern, not a seam-integrity concern — the trait boundary itself stayed clean.
 - **Grounding is already AX-tree-only, and got there by measurement, not by decree.** A VLM
-  pixel-hint tiebreaker existed in `element_resolution.rs` and was *removed* (T-067) after measuring
+  pixel-hint tiebreaker existed in `element_resolution.rs` and was _removed_ (T-067) after measuring
   32% in-box overall / 0 of 14 small targets. The resolver now returns `Outcome::Ambiguous` rather than
   guessing when ties remain — this is the same discipline Clicky's `callComputerUseAPI` path lacks.
 
@@ -211,13 +211,13 @@ vocabulary.
    synthetic message at an 0.8×window trigger) is a reasonable algorithm to port once (2) exists to
    trigger it.
 
-**What's deliberately *not* worth porting as-is:**
+**What's deliberately _not_ worth porting as-is:**
 
 - Python's `ParseFailureTurn`-as-a-recorded-turn vs Rust's `EngineError::Malformed`-as-an-error are
   functionally equivalent outcomes (the run stops, nothing fabricated) — the Python shape exists because
   that harness has no Tauri event bus and needs the transcript file to be the complete record; Rust
-  already has both a transcript *and* an event stream, so the extra turn-kind buys nothing there.
-- Python's "deterministic replay" is honestly scoped as *harness control-flow* determinism (which
+  already has both a transcript _and_ an event stream, so the extra turn-kind buys nothing there.
+- Python's "deterministic replay" is honestly scoped as _harness control-flow_ determinism (which
   messages get folded, retry jitter) seeded by `random.Random(seed)` — it explicitly does **not** cover
   model-output determinism. Once (1)-(3) above are ported into Rust, the same caveat applies
   identically; this is a property that falls out of porting retry/compaction with a seeded RNG, not a
@@ -281,7 +281,7 @@ be allowed to erode. Nothing in this task's scope proposes changing it.
 
 `mcp_client.rs` is genuine JSON-RPC 2.0 over newline-delimited stdio, matching the documented MCP
 surface. `tool_call_parser.rs`'s two hand-rolled parsers (LFM's Pythonic syntax, Gemma's token-wrapped
-format) sit *before* the MCP boundary — they parse the model's raw text, not the wire protocol — and
+format) sit _before_ the MCP boundary — they parse the model's raw text, not the wire protocol — and
 both already fail closed on structural breakage. This split (custom model-output parsing outside MCP,
 standard MCP transport for the actual tool invocation) is correct and shouldn't move.
 
@@ -296,14 +296,14 @@ in §4 composes with it rather than needing its own hook.
 
 ### 5.6 Staged migration path
 
-| stage | what ships | why this order |
-|---|---|---|
-| **S0 — retry/backoff** | `retry.rs`, wired into `turn_loop.rs`'s calls to `engine.generate()` and `mcp.list_tools()`/`mcp.call_tool()` | Highest-value, lowest-risk: a local model/process hiccup should not end a whole run. Ships alone, testable in isolation exactly like Python's own `test_retry_backoff.py` |
-| **S1 — token budget** | `budget.rs`, an optional `TurnLoopConfig::token_budget`, a new `StopReason::BudgetExceeded` | No behavior change unless a caller sets a budget — safe to land ahead of compaction |
-| **S2 — compaction** | `compaction.rs`, triggered from the budget check added in S1 | Depends on S1 existing to know when to fire; without it, compaction has nothing to trigger on |
-| **S3 — whole-run timeout** | a `wall_clock_timeout` field alongside the existing per-request timeouts, checked once per step like Python's | Independent of S0-S2; can land any time, ordered last only because it's the least urgent gap |
-| **S4 — Clicky's one adoptable ability** | point-and-explain coach mode, AX-resolved, cursor-overlay UI, never calls a tool (HARNESS-PLAN §5.5) | This is new product surface, not a loop fix — deliberately sequenced after the loop essentials so it inherits retry/budget/compaction rather than needing its own |
-| **S5 (optional, not urgent)** | shared-skeleton refactor of `lfm_engine.rs`/`gemma_engine.rs` | Pure cleanliness; do opportunistically, not as a gate on anything above |
+| stage                                   | what ships                                                                                                    | why this order                                                                                                                                                            |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **S0 — retry/backoff**                  | `retry.rs`, wired into `turn_loop.rs`'s calls to `engine.generate()` and `mcp.list_tools()`/`mcp.call_tool()` | Highest-value, lowest-risk: a local model/process hiccup should not end a whole run. Ships alone, testable in isolation exactly like Python's own `test_retry_backoff.py` |
+| **S1 — token budget**                   | `budget.rs`, an optional `TurnLoopConfig::token_budget`, a new `StopReason::BudgetExceeded`                   | No behavior change unless a caller sets a budget — safe to land ahead of compaction                                                                                       |
+| **S2 — compaction**                     | `compaction.rs`, triggered from the budget check added in S1                                                  | Depends on S1 existing to know when to fire; without it, compaction has nothing to trigger on                                                                             |
+| **S3 — whole-run timeout**              | a `wall_clock_timeout` field alongside the existing per-request timeouts, checked once per step like Python's | Independent of S0-S2; can land any time, ordered last only because it's the least urgent gap                                                                              |
+| **S4 — Clicky's one adoptable ability** | point-and-explain coach mode, AX-resolved, cursor-overlay UI, never calls a tool (HARNESS-PLAN §5.5)          | This is new product surface, not a loop fix — deliberately sequenced after the loop essentials so it inherits retry/budget/compaction rather than needing its own         |
+| **S5 (optional, not urgent)**           | shared-skeleton refactor of `lfm_engine.rs`/`gemma_engine.rs`                                                 | Pure cleanliness; do opportunistically, not as a gate on anything above                                                                                                   |
 
 Nothing in S0-S3 requires touching `policy.rs`, `element_resolution.rs`, `mcp_client.rs`, or
 `transcript.rs` — this migration is additive to `turn_loop.rs` plus three small new files, not a
@@ -320,7 +320,7 @@ rewrite of anything.
   owns process lifecycle for both the MCP child and blocking HTTP calls to the local model server.
 - Latency: the loop itself (parse, policy check, transcript write) is not the bottleneck in this
   system — the local VLM inference call is, by a wide margin. Nothing in §4/§5 changes that; retry and
-  compaction reduce *wasted* latency (a run that dies on one flaky response and must be restarted from
+  compaction reduce _wasted_ latency (a run that dies on one flaky response and must be restarted from
   the frontend) rather than steady-state latency.
 - Memory: `Arc<dyn InferenceEngine>` plus one `TurnLoop` per active run, single-active-run enforced —
   the cost model here was never "many concurrent loops," so nothing proposed changes Astro's memory
@@ -341,7 +341,7 @@ rewrite of anything.
 **What Astro should explicitly NOT rewrite in Rust:**
 
 - `server/harness/`'s job (fast, sync, no-Tauri-boot iteration on VLM backend tool-calling behavior) is
-  actively useful *because* it's not Rust — no `cargo build`, no app launch, immediate iteration for
+  actively useful _because_ it's not Rust — no `cargo build`, no app launch, immediate iteration for
   eval work like T-069/T-071's grounding NO-GO. Porting it to Rust would trade that iteration speed for
   no architectural gain, since it never talks to a real screen or MCP transport anyway.
 - Clicky's cloud vision/cloud TTS paths — not a Rust-vs-Swift question at all, a policy question Astro
@@ -353,10 +353,10 @@ rewrite of anything.
 ## 7. Sources
 
 - Rust code, read in full for this task: `src-tauri/src/managers/cua_agent/{mod,turn_loop,engine,
-  policy,transcript,mcp_client,tool_call_parser,element_resolution,manager,lfm_engine,gemma_engine}.rs`,
+policy,transcript,mcp_client,tool_call_parser,element_resolution,manager,lfm_engine,gemma_engine}.rs`,
   `src-tauri/src/llm_client.rs`, `src-tauri/Cargo.toml`, `src-tauri/src/lib.rs` (wiring only).
 - Python code, read in full for this task: `server/harness/{run,tasks,transcript,tools,policy,tokens,
-  engine,loop,__init__}.py` and its 21-test suite under `server/harness/tests/`.
+engine,loop,__init__}.py` and its 21-test suite under `server/harness/tests/`.
 - In-repo docs consulted: `docs/PROJECT-SUMMARY.md`, `docs/CUA-BRAIN.md`, `docs/PERCEPTION-DESIGN.md`,
   `docs/CUA-INTEGRATION.md` (flagged stale on the TurnLoop-construction point, §3).
 - Session artifacts read first, as instructed: `ASTRO-HARNESS-PLAN.md` (§2, §7, §8),

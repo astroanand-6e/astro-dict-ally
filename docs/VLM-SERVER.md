@@ -2,7 +2,7 @@
 
 Closes the loop T-056 (Rust `HttpVlmClient`) and T-057 (grounding-convention
 diagnosis) left open: Holly's Rust client had nothing to talk to, and
-Meredith proved the model can ground *only* under the right coordinate
+Meredith proved the model can ground _only_ under the right coordinate
 convention. This is that server, built to the contract T-056 already shipped
 against and using the convention T-057 proved out — see
 `docs/SCREEN-CONTEXT.md` §3 and `docs/LFM-GROUNDING.md` before touching
@@ -34,11 +34,11 @@ need no such override.
 
 Env vars, mirroring `server/asr/serve_http.py` exactly:
 
-| Var | Default | Purpose |
-|---|---|---|
-| `VLM_HTTP_BACKEND` | `lfm2.5-vl-3b` | Backend key, looked up in `server/vlm/registry.py`. |
-| `VLM_HTTP_TOKEN_FILE` | — | Path to a 0600 file holding the shared secret. Preferred over an env var (a process's environment is world-readable via `ps` on macOS). |
-| `VLM_HTTP_TOKEN` | — | Fallback if no token file is set. |
+| Var                   | Default        | Purpose                                                                                                                                 |
+| --------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `VLM_HTTP_BACKEND`    | `lfm2.5-vl-3b` | Backend key, looked up in `server/vlm/registry.py`.                                                                                     |
+| `VLM_HTTP_TOKEN_FILE` | —              | Path to a 0600 file holding the shared secret. Preferred over an env var (a process's environment is world-readable via `ps` on macOS). |
+| `VLM_HTTP_TOKEN`      | —              | Fallback if no token file is set.                                                                                                       |
 
 The server refuses to start with neither set — there is no insecure default
 to fall into by forgetting to set something, same reasoning as ASR.
@@ -60,7 +60,7 @@ Ratified by god as-is (see the T-060 task message) from `docs/SCREEN-CONTEXT.md`
   token, 400 an unreadable image upload, 500 a model-inference error).
 
 No defect found in the contract. One clarification worth recording: the
-contract's `prompt` field is *the caller's instruction text*, not the full
+contract's `prompt` field is _the caller's instruction text_, not the full
 model prompt — this server prepends a fixed grounding preamble to it before
 templating (next section). That's an implementation detail on this side of
 the wire, invisible to the Rust client, and doesn't change the contract.
@@ -78,8 +78,8 @@ What this server does, concretely:
 1. **Every `/describe` call gets a fixed preamble prepended to the caller's
    prompt** (`GROUNDING_PREAMBLE` in `serve_http.py`), instructing the model
    to answer location/find/click questions with a normalized-1000 bbox and to
-   answer everything else in plain text. Conditional wording (*"when asked to
-   locate..."*) so a prompt like "describe this screen" isn't derailed into
+   answer everything else in plain text. Conditional wording (_"when asked to
+   locate..."_) so a prompt like "describe this screen" isn't derailed into
    producing a bounding box nobody asked for.
 2. **The response is scanned for a 4-number bbox** (`_parse_bbox_normalized_1000`).
    Sanity-checked before being trusted: all four values inside `[0, 1000]`,
@@ -100,14 +100,14 @@ What this server does, concretely:
 
 ## Known caller constraint: labels, not internal ids
 
-T-055 found the model fills a *tool call's* arguments with a control's
+T-055 found the model fills a _tool call's_ arguments with a control's
 visible label (`"Submit"`), not an internal id (`"submit_btn"`), when a tool
 schema is attached to the prompt. This server's `/describe` does not attach a
 tool schema (the ratified contract carries only `image` + `prompt`, no tools
 field), so that specific failure mode doesn't arise here directly — but it
 would resurface unchanged the moment a future caller starts sending function
 schemas over this same endpoint (e.g. a `cua-driver`-style click tool). What
-was independently observed instead is that the model's own *grounding*
+was independently observed instead is that the model's own _grounding_
 answers (see below) came back labeled by visible text (`"label": "Save"`,
 `"label": "Delete"`, etc.) alongside each bbox — consistent with T-055's
 finding and worth resolving by matching against on-screen text, not an
@@ -129,11 +129,11 @@ inference latency, not wire latency):
   `max_tokens` default of 128 in `adapter.ground`).
 
 | target | true center (px) | model's raw bbox_2d (normalized-1000) | converted center_px | in box? | error (px) |
-|---|---|---|---|---|---|
-| Save   | (100, 65)  | `[55, 65, 227, 164]`   | (112.8, 57.2)  | **yes** | 15.0 |
-| Cancel | (260, 65)  | `[272, 67, 392, 131]`  | (265.6, 49.5)  | **yes** | 16.5 |
-| Delete | (430, 225) | `[492, 405, 608, 469]` | (440.0, 218.5) | **yes** | 11.9 |
-| Submit | (680, 430) | `[744, 801, 951, 930]` | (678.0, 432.8) | **yes** | 3.4  |
+| ------ | ---------------- | ------------------------------------- | ------------------- | ------- | ---------- |
+| Save   | (100, 65)        | `[55, 65, 227, 164]`                  | (112.8, 57.2)       | **yes** | 15.0       |
+| Cancel | (260, 65)        | `[272, 67, 392, 131]`                 | (265.6, 49.5)       | **yes** | 16.5       |
+| Delete | (430, 225)       | `[492, 405, 608, 469]`                | (440.0, 218.5)      | **yes** | 11.9       |
+| Submit | (680, 430)       | `[744, 801, 951, 930]`                | (678.0, 432.8)      | **yes** | 3.4        |
 
 **4/4 in-box, 3.4–16.5 px error** — better than T-057's own
 `documented_bbox_normalized_1000` sweep (3/4, 10–30 px), and notably the
@@ -168,7 +168,7 @@ see file docstring), 12 tests, no GPU/Metal, no real model load, no network:
 Covers: `/health` unauthenticated, `/config`/`/describe` reject a
 missing/wrong token, a plain-text (non-grounding) answer produces
 `tool_call: null`, a valid normalized-1000 bbox is converted to pixels using
-the *actual* uploaded image's dimensions (two image sizes, two different
+the _actual_ uploaded image's dimensions (two image sizes, two different
 correct pixel boxes), a degenerate/malformed bbox is rejected rather than
 trusted, an adapter error surfaces as HTTP 500 with the reason, an
 unreadable image upload is HTTP 400, and the server refuses to start with no
@@ -176,7 +176,7 @@ token configured or a group/world-readable token file.
 
 The GPU-free trick: `Lfm25VL3BAdapter()`'s constructor only sets attributes —
 `.load()` is what touches MLX/Metal. Every test monkeypatches
-`serve_http.adapter.ground` directly and calls `TestClient(app)` *without*
+`serve_http.adapter.ground` directly and calls `TestClient(app)` _without_
 the `with`-context-manager form, which is what skips FastAPI's
 `@app.on_event("startup")` hook (verified empirically, see the file
 docstring) — so `adapter.load()` never runs even by accident.

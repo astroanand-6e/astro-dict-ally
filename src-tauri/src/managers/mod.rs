@@ -1,5 +1,6 @@
 pub mod agent_store;
 pub mod audio;
+pub mod chat_client;
 pub mod clicky_client;
 pub mod cua_agent;
 pub mod cua_driver;
@@ -10,4 +11,5 @@ pub mod model;
 pub mod model_capabilities;
 pub mod screen_capture;
 pub mod transcription;
+pub mod tts_client;
 pub mod vlm_client;

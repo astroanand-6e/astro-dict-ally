@@ -14,9 +14,18 @@ from importlib import import_module
 from .base import ASRAdapter
 
 BACKENDS = {
+    "astro": (".gemma_backend", "Gemma12BAeonAdapter"),
+    "astro-12b": (".gemma_backend", "Gemma12BAeonAdapter"),
+    "astro-gemma": (".gemma_backend", "Gemma12BAeonAdapter"),
+    "astro-7b": (".gemma_backend", "AstroGemmaAdapter"),
+    "gemma-12b-aeon": (".gemma_backend", "Gemma12BAeonAdapter"),
+    "gemma-12b": (".gemma_backend", "Gemma12BAeonAdapter"),
+    "gemma-4-12B-it-8bit": (".gemma_backend", "Gemma12BAdapter"),
     "gemma-e4b-4bit": (".gemma_backend", "GemmaE4B4bitAdapter"),
     "gemma-e4b": (".gemma_backend", "GemmaE4BAdapter"),
     "gemma-e2b": (".gemma_backend", "GemmaE2BAdapter"),
+    "nemotron-streaming": (".nemotron_backend", "NemotronStreamingAdapter"),
+    "nemotron": (".nemotron_backend", "NemotronStreamingAdapter"),
 }
 
 

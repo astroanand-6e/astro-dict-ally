@@ -14,18 +14,27 @@ from .engines.unimplemented import UnimplementedSink
 from .router import TTSRouter
 
 
-def make_default_router(allow_hindi_voices: bool | None = None) -> TTSRouter:
-    """`allow_hindi_voices` defaults to the `TTS_ALLOW_HINDI_VOICES` env var
-    (unset/"0"/"false" -> False) rather than True, because Kokoro's Hindi
-    voice quality is unverified by anyone on this team — see
-    `engines/kokoro_mlx.py`'s module docstring. Flip it on deliberately, not
-    by accident.
+def make_default_router(
+    allow_hindi_voices: bool | None = None,
+    engine: str | None = None,
+) -> TTSRouter:
+    """Creates a TTSRouter using the selected engine ('kokoro' or 'chatterbox').
+    Defaults to TTS_ENGINE env var or 'kokoro'.
     """
+    if engine is None:
+        engine = os.environ.get("TTS_ENGINE", "kokoro").lower().strip()
+
     if allow_hindi_voices is None:
         allow_hindi_voices = os.environ.get("TTS_ALLOW_HINDI_VOICES", "").lower() in ("1", "true", "yes")
 
-    # Lazy import: constructing a router (e.g. for the segmenter's own unit
-    # tests) must not require `mlx_audio` to be installed.
+    if engine == "chatterbox":
+        from .engines.chatterbox import ChatterboxMultilingualAdapter
+
+        cb = ChatterboxMultilingualAdapter()
+        by_language = {lang: cb for lang in cb.languages}
+        return TTSRouter(by_language=by_language, fallback=UnimplementedSink())
+
+    # Default: Kokoro MLX
     from .engines.kokoro_mlx import KokoroMLXAdapter
 
     kokoro = KokoroMLXAdapter(allow_hindi_voices=allow_hindi_voices)

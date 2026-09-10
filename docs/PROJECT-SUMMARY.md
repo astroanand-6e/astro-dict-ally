@@ -67,17 +67,17 @@ Nothing could be claimed about code-switching accuracy without a corpus and a sc
 This arc specified an entire on-device screen agent end to end. **It is design and
 research; no agent loop has been implemented yet.**
 
-| Layer | Decision | Doc |
-|---|---|---|
-| Brain (48GB tier) | Gemma 4 12B, MLX 4-bit, 256K ctx | `CUA-BRAIN.md` |
-| Brain (16GB tier) | LFM2.5-VL-3B, MLX 4-bit, 2.2GB | `LFM-VLM-EVAL.md` |
-| Eyes | Screenshot default (~978 tok), AX tree on demand (~47.5k tok) | `PERCEPTION-DESIGN.md` |
-| Prior art | Peekaboo's traversal budget + truncation-as-data | `PEEKABOO-PERCEPTION.md` |
-| Hands | `cua-driver` (upstream MIT `trycua/cua`) | `CUA-RUNTIME.md`, `CUA-WIRING.md` |
-| Loop | MCP client + `InferenceEngine` trait | `AGENT-LOOP.md` |
-| MCP facts | Framing, schemas, safety corrections | `MCP-SURFACE.md` |
-| Voice out | Chatterbox Multilingual + Indic LoRA | `TTS-TRACK.md`, `TTS-BAKEOFF.md` |
-| Memory | Two-tier budget | `MEMORY-BUDGET.md` |
+| Layer             | Decision                                                      | Doc                               |
+| ----------------- | ------------------------------------------------------------- | --------------------------------- |
+| Brain (48GB tier) | Gemma 4 12B, MLX 4-bit, 256K ctx                              | `CUA-BRAIN.md`                    |
+| Brain (16GB tier) | LFM2.5-VL-3B, MLX 4-bit, 2.2GB                                | `LFM-VLM-EVAL.md`                 |
+| Eyes              | Screenshot default (~978 tok), AX tree on demand (~47.5k tok) | `PERCEPTION-DESIGN.md`            |
+| Prior art         | Peekaboo's traversal budget + truncation-as-data              | `PEEKABOO-PERCEPTION.md`          |
+| Hands             | `cua-driver` (upstream MIT `trycua/cua`)                      | `CUA-RUNTIME.md`, `CUA-WIRING.md` |
+| Loop              | MCP client + `InferenceEngine` trait                          | `AGENT-LOOP.md`                   |
+| MCP facts         | Framing, schemas, safety corrections                          | `MCP-SURFACE.md`                  |
+| Voice out         | Chatterbox Multilingual + Indic LoRA                          | `TTS-TRACK.md`, `TTS-BAKEOFF.md`  |
+| Memory            | Two-tier budget                                               | `MEMORY-BUDGET.md`                |
 
 The only **code** shipped in this arc: `cua-driver` wired into the Rust backend as a
 manager (`69dd92b`) — `src-tauri/src/managers/cua_driver.rs` with binary resolution,
@@ -92,78 +92,79 @@ lifecycle, a `Drop` that kills the child, and a `take_stdio()` seam; plus
 
 ### Done
 
-| ID | Title |
-|---|---|
-| T-001 | Review the GitHub project board |
-| T-002 | ASR server cannot start with its own default config |
-| T-003 | Regenerate/merge stale `src/bindings.ts` |
-| T-004 | App still identifies as 'handy' → rebuild + reinstall |
-| T-006 | Ad-hoc signing drops TCC grants on every rebuild |
-| T-007 | Prune two stale worktrees |
-| T-008 | Correct stale claims in the Obsidian notes |
-| T-009 | Commit `HANDOFF.md` — 49KB of untracked context |
-| T-011 | Decide whether anything on `origin/rishi` is worth taking |
-| T-012 | ASR port collision silently attaches to a foreign server |
-| T-013 | Stale `wispr` doc comments desync `bindings.ts` |
-| T-014 | Restart the user's conda wispr server |
-| T-015 | Activity tab shows seeded test fixtures, not real runs |
-| T-016 | Correct 5 stale decisions in the Obsidian vault |
-| T-017 | Triage 630 real dictation recordings into an eval pool |
-| T-018 | Gap-analyse the existing wispr-local benchmark harness |
-| T-020 | Record model/backend/language provenance per transcription |
-| T-021 | Reference-free code-switch benchmark of 4 ASR models |
-| T-023 | Add incumbent gemma-e4b-4bit + corpus reproducibility |
-| T-025 | Build the E1 transcription worksheet (27-clip set) |
-| T-026 | Clean-room audit + fresh-install runbook |
-| T-027 | Decide signing path + confirm Rishi's hardware |
-| T-028 | Recording harness for the read-aloud gold set |
-| T-029 | Local static site visualising the benchmark |
-| T-030 | Execute + prove the fresh-install path |
-| T-031 | Fix three README traps found by the install audit |
-| T-032 | Confirm Rishi's languages + split shape |
-| T-033 | Integration report: gbrain + auto-company into the hive |
-| T-034 | Push `astro` to origin |
-| T-036 | Model tab: Download button, progress, auto-load |
-| T-037 | Two-speaker split for the elicitation set |
-| T-038 | Refresh the Clicky-Astro integration plan |
-| T-039 | Pick the local VLM brain for the CUA harness |
-| T-040 | TTS track: swappable protocol + code-switch engine |
-| T-041 | Phase 5 CUA: find the open computer-use runtime path |
-| T-042 | Fork choice: `clicky-astro` vs `openclicky` |
-| T-043 | Reconcile `clicky_client.rs` against Clicky's real routes |
+| ID    | Title                                                           |
+| ----- | --------------------------------------------------------------- |
+| T-001 | Review the GitHub project board                                 |
+| T-002 | ASR server cannot start with its own default config             |
+| T-003 | Regenerate/merge stale `src/bindings.ts`                        |
+| T-004 | App still identifies as 'handy' → rebuild + reinstall           |
+| T-006 | Ad-hoc signing drops TCC grants on every rebuild                |
+| T-007 | Prune two stale worktrees                                       |
+| T-008 | Correct stale claims in the Obsidian notes                      |
+| T-009 | Commit `HANDOFF.md` — 49KB of untracked context                 |
+| T-011 | Decide whether anything on `origin/rishi` is worth taking       |
+| T-012 | ASR port collision silently attaches to a foreign server        |
+| T-013 | Stale `wispr` doc comments desync `bindings.ts`                 |
+| T-014 | Restart the user's conda wispr server                           |
+| T-015 | Activity tab shows seeded test fixtures, not real runs          |
+| T-016 | Correct 5 stale decisions in the Obsidian vault                 |
+| T-017 | Triage 630 real dictation recordings into an eval pool          |
+| T-018 | Gap-analyse the existing wispr-local benchmark harness          |
+| T-020 | Record model/backend/language provenance per transcription      |
+| T-021 | Reference-free code-switch benchmark of 4 ASR models            |
+| T-023 | Add incumbent gemma-e4b-4bit + corpus reproducibility           |
+| T-025 | Build the E1 transcription worksheet (27-clip set)              |
+| T-026 | Clean-room audit + fresh-install runbook                        |
+| T-027 | Decide signing path + confirm Rishi's hardware                  |
+| T-028 | Recording harness for the read-aloud gold set                   |
+| T-029 | Local static site visualising the benchmark                     |
+| T-030 | Execute + prove the fresh-install path                          |
+| T-031 | Fix three README traps found by the install audit               |
+| T-032 | Confirm Rishi's languages + split shape                         |
+| T-033 | Integration report: gbrain + auto-company into the hive         |
+| T-034 | Push `astro` to origin                                          |
+| T-036 | Model tab: Download button, progress, auto-load                 |
+| T-037 | Two-speaker split for the elicitation set                       |
+| T-038 | Refresh the Clicky-Astro integration plan                       |
+| T-039 | Pick the local VLM brain for the CUA harness                    |
+| T-040 | TTS track: swappable protocol + code-switch engine              |
+| T-041 | Phase 5 CUA: find the open computer-use runtime path            |
+| T-042 | Fork choice: `clicky-astro` vs `openclicky`                     |
+| T-043 | Reconcile `clicky_client.rs` against Clicky's real routes       |
 | T-044 | Wire the loop: route utterances to `/ask`, `/capture`, `/point` |
-| T-045 | Stand up cua-driver and wire it to the brain |
-| T-047 | Evaluate Perplexity `lily` + Spark-X2.5-4B |
-| T-048 | Peekaboo: how it gives a model app context |
-| T-049 | Perception design: what Astro feeds the model |
-| T-050 | Agent loop harness: MCP client, turn loop, refusal path |
-| T-051 | LFM VLM as the CUA brain: verify or kill |
-| T-052 | TTS bake-off on quality AND efficiency |
-| T-053 | Two-tier memory budget: M5 Pro 48GB vs M4 16GB |
-| T-054 | De-risk T-046: confirm cua-driver's real MCP surface |
+| T-045 | Stand up cua-driver and wire it to the brain                    |
+| T-047 | Evaluate Perplexity `lily` + Spark-X2.5-4B                      |
+| T-048 | Peekaboo: how it gives a model app context                      |
+| T-049 | Perception design: what Astro feeds the model                   |
+| T-050 | Agent loop harness: MCP client, turn loop, refusal path         |
+| T-051 | LFM VLM as the CUA brain: verify or kill                        |
+| T-052 | TTS bake-off on quality AND efficiency                          |
+| T-053 | Two-tier memory budget: M5 Pro 48GB vs M4 16GB                  |
+| T-054 | De-risk T-046: confirm cua-driver's real MCP surface            |
 
 ### Todo (unowned)
 
-| ID | Title | Note |
-|---|---|---|
-| T-019 | Code-switched baseline sweep | Target: beat Srota's 15.85% |
-| T-024 | E1 pass 1 — hand-transcribe the 27-clip set | **Needs the human** |
-| T-035 | Reconcile auto-company/gbrain records with the hive board | |
-| T-046 | Build the MCP client half | Designed + de-risked; **needs TCC** |
+| ID    | Title                                                     | Note                                |
+| ----- | --------------------------------------------------------- | ----------------------------------- |
+| T-019 | Code-switched baseline sweep                              | Target: beat Srota's 15.85%         |
+| T-024 | E1 pass 1 — hand-transcribe the 27-clip set               | **Needs the human**                 |
+| T-035 | Reconcile auto-company/gbrain records with the hive board |                                     |
+| T-046 | Build the MCP client half                                 | Designed + de-risked; **needs TCC** |
 
 ### Blocked
 
-| ID | Title | Blocker |
-|---|---|---|
+| ID    | Title                                  | Blocker                                                 |
+| ----- | -------------------------------------- | ------------------------------------------------------- |
 | T-005 | GitHub default branch `main` → `astro` | `gh` token stale; needs `gh auth refresh -h github.com` |
-| T-010 | Tray icon redesign | Parked by the human; all candidates rejected |
-| T-022 | Switch Astro to the in-repo ASR server | Needs published weights |
+| T-010 | Tray icon redesign                     | Parked by the human; all candidates rejected            |
+| T-022 | Switch Astro to the in-repo ASR server | Needs published weights                                 |
 
 ---
 
 ## 3. Changes made in the repository
 
 ### New Rust code
+
 - `src-tauri/src/managers/cua_driver.rs` — `CuaDriverClient`: override → env →
   bundled → well-known-path resolution, `ensure_running()`/`is_running()`, `Drop`
   that kills the child, `take_stdio()` seam for the future MCP client.
@@ -171,6 +172,7 @@ lifecycle, a `Drop` that kills the child, and a `take_stdio()` seam; plus
   `cua_driver_binary_path` (default `""`).
 
 ### Fixed in Rust / Swift-adjacent
+
 - Stable code signing (TCC grants survive rebuilds).
 - ASR server ownership check (refuses foreign servers on the port).
 - Pluggable HTTP ASR backends; authenticated local ASR endpoint.
@@ -179,11 +181,13 @@ lifecycle, a `Drop` that kills the child, and a `take_stdio()` seam; plus
 - Accessibility permission re-check on focus regain.
 
 ### Frontend
+
 - Model tab Download button, live/indeterminate progress, auto-load.
 - Activity tab uses generated binding types; pagination call corrected.
 - Agent session store + Activity audit trail.
 
 ### Python / eval (`eval/`)
+
 - In-repo ASR server + pinned deps + venv ignored.
 - Corpus triage, code-switch-aware scorer, orthography policy.
 - Reference-free benchmark across 5 backends + reproducibility check.
@@ -191,6 +195,7 @@ lifecycle, a `Drop` that kills the child, and a `take_stdio()` seam; plus
 - Local static results site.
 
 ### Documentation (`docs/`)
+
 `AGENT-LOOP.md` · `CLICKY-INTEGRATION.md` · `CUA-BRAIN.md` · `CUA-RUNTIME.md` ·
 `CUA-WIRING.md` · `FRESH-INSTALL.md` · `LFM-VLM-EVAL.md` · `LILY-EVAL.md` ·
 `MCP-SURFACE.md` · `MEMORY-BUDGET.md` · `PEEKABOO-PERCEPTION.md` ·
@@ -208,7 +213,7 @@ lifecycle, a `Drop` that kills the child, and a `take_stdio()` seam; plus
 3. **Gemma 4 12B's 256K context dissolved the context gate.** Pruning became a
    throughput lever, not a survival requirement.
 4. **`lily` (Perplexity) is unusable**: requires Apple GPU family 10+ (M5 and newer)
-   and macOS 26+ — M4 is family 9 — *and* its API rejects both images and `tools`.
+   and macOS 26+ — M4 is family 9 — _and_ its API rejects both images and `tools`.
    Two independent disqualifiers.
 5. **Spark-X2.5-4B is text-only.** Cannot read a screenshot. Its benchmarks measure
    tool-call syntax and planning; none measure UI grounding.
@@ -216,7 +221,7 @@ lifecycle, a `Drop` that kills the child, and a `take_stdio()` seam; plus
    Web 82.2) — more published UI-grounding evidence than Gemma 4 12B has on file.
    Licence is **LFM Open License v1.0, not Apache-2.0** ($10M/yr revenue threshold).
 7. **Astro is now a two-tier product.** `CUA-BRAIN.md`'s 16GB table compared
-   brain+ASR+KV against *total* RAM without subtracting TTS, the macOS floor, or the
+   brain+ASR+KV against _total_ RAM without subtracting TTS, the macOS floor, or the
    app process. Counted properly, the large-brain config does not fit, and even LFM at
    2.2GB leaves near-zero KV room. **A smaller model alone does not rescue the 16GB
    tier** — it needs a companion policy.
@@ -225,7 +230,7 @@ lifecycle, a `Drop` that kills the child, and a `take_stdio()` seam; plus
    ASR already commit 11.5GB, a per-utterance leak is fatal. If the soak test fails
    there is **zero fallback** with Gujarati + voice cloning.
 9. **Astro's client-side tool filter is load-bearing.** The coordinate/drag block is
-   server-side but lives in a *Clicky-specific* `ToolPolicy` module, not proven present
+   server-side but lives in a _Clicky-specific_ `ToolPolicy` module, not proven present
    in a plain `trycua/cua` build. Never trim the client filter as redundant.
 10. **`take_stdio()` returns sync handles** while the designed `McpClient` needs tokio
     async ones. Switching `cua_driver.rs` to `tokio::process::Command` is T-046's

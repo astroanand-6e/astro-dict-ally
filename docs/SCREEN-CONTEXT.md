@@ -1,7 +1,7 @@
 # Screen context: how Astro's Rust backend gets a screenshot to the VLM — T-056
 
 **Update, T-059:** §1's chosen mechanism (`/usr/sbin/screencapture`) has been replaced
-as the *primary* route by native ScreenCaptureKit + `AXUIElement` capture, per explicit
+as the _primary_ route by native ScreenCaptureKit + `AXUIElement` capture, per explicit
 human direction that arrived after T-056 shipped ("use the swift exposed context thing
 that Apple already provides"). §1's reasoning for rejecting route (b) (`cua-driver`
 capturing) is untouched and still holds. See new §5 below for the native path; §1-§4
@@ -44,7 +44,7 @@ Astro have any screen context at all" conditional on a setting that is off by de
 screenshot capture is a more basic capability than the CUA agent loop built on top of
 it, and should not inherit that loop's on/off switch. This is a straightforward
 application of the same layering `PERCEPTION-DESIGN.md` §0 already assumes ("Swift
-Clicky's own screen-capture is redundant *once* `cua-driver`'s tools ... are both
+Clicky's own screen-capture is redundant _once_ `cua-driver`'s tools ... are both
 reachable" — i.e. `cua-driver` is treated as one interchangeable capture backend, not
 the only one). Route (a) also works standalone in a headless test/CI context where no
 agent runtime is running at all, which route (b) categorically cannot.
@@ -63,8 +63,8 @@ Swift `astro-screeneye` binary the task brief also named as a proven path. Reaso
   grant) surfaces as a non-zero exit or an empty file, both turned into a specific
   `anyhow` error, not a panic or an opaque FFI error.
 - `astro-screeneye`'s own measured numbers (978 prompt tokens, 1.68s cold / 0.43s warm
-  at a 1280px cap, per `PERCEPTION-DESIGN.md` §0) are about the *model's* token cost for
-  a screenshot at that size, not about the *capture mechanism* — they say nothing that
+  at a 1280px cap, per `PERCEPTION-DESIGN.md` §0) are about the _model's_ token cost for
+  a screenshot at that size, not about the _capture mechanism_ — they say nothing that
   favors one capture method over another, and `screencapture`'s raw PNG can be resized
   to the same 1280px cap by whichever stage does the resizing (not built here — see
   "What remains untestable / unbuilt" below).
@@ -85,7 +85,7 @@ Two new modules under `src-tauri/src/managers/`, registered in `mod.rs`:
   the env var deliberately wants the fixture, not a surprise permission dialog.
 - **`vlm_client.rs`** — `HttpVlmClient`, the sibling of `HttpAsrClient`: same
   shared-secret-token-file auth pattern (separate token file, `~/Library/Application
-  Support/com.anand.astro/vlm-token`, distinct from ASR's `asr-token` — sharing one
+Support/com.anand.astro/vlm-token`, distinct from ASR's `asr-token` — sharing one
   would let a process holding one server's token authenticate to the other), same
   `Ours`/`Foreign`/`Unreachable` `/config` probe, and one new method,
   `describe_screen(image_png: &[u8], prompt: &str) -> Result<DescribeResponse>`, that
@@ -98,7 +98,7 @@ real, needed work, but `server/vlm/serve_http.py` — the process `ensure_runnin
 spawn — does not exist yet; Jim's T-055 is what proves the Python side can load the
 model and answer at all. Cloning ~250 lines of spawn/poll/kill machinery to manage a
 server that isn't written yet would be speculative, not reuse. `probe`/`health_check`
-(is *our* server answering) and `describe_screen` (the actual request/response) are
+(is _our_ server answering) and `describe_screen` (the actual request/response) are
 exactly what the wire contract needs proven now; lifecycle management is the natural
 next increment once the Python server is real.
 
@@ -127,7 +127,7 @@ implemented against here:
 - **`GET /health`** — unauthenticated, `{"status": "ok"}`. Mirrors ASR's `/health`
   exactly: liveness-probeable before a client has a token.
 - **`GET /config`** — authenticated (`x-astro-vlm-token` header), `{"backend": string,
-  "model": string | null}`. Used by `HttpVlmClient::probe` the same way
+"model": string | null}`. Used by `HttpVlmClient::probe` the same way
   `HttpAsrClient::probe` uses ASR's `/config`: to prove "this is our server", not just
   "something is listening on this port" — the same identity-vs-liveness distinction
   `http_asr_client.rs`'s own doc comments call out as the whole reason `/health` is
@@ -155,14 +155,15 @@ implemented against here:
   Pythonic-call parser exists on the Python side, per the wire contract message sent to
   him. `raw` is always present regardless, so nothing is lost even when `tool_call` is
   null.
+
 - **Errors** — HTTP status + FastAPI-default `{"detail": "..."}`, same as ASR: 401 for a
   bad/missing token, 500 with the failure reason in `detail` for an inference error.
 
 **Auth header is `x-astro-vlm-token`, distinct from ASR's `x-wispr-token`**, deliberately
 — two different servers, two different token files; a shared header name would invite
 sending the wrong token to the wrong server, which is exactly the confusion
-`ServerProbe::Foreign` exists to catch on the *response* side, so it's avoided at the
-*request* side too by not reusing the name.
+`ServerProbe::Foreign` exists to catch on the _response_ side, so it's avoided at the
+_request_ side too by not reusing the name.
 
 Port proposed: **8767**, sibling to ASR's 8766. Not hardcoded anywhere load-bearing in
 `vlm_client.rs` — `HttpVlmClient::new` takes `base_url` as a parameter, same as
@@ -184,7 +185,7 @@ of the module (auth, probing, error handling) is contract-agnostic.
   shape, response parsing, auth, error handling) fully exercisable without it.
 - **`describe_screen` against a real server is unverified** — `server/vlm/serve_http.py`
   doesn't exist yet (that's downstream of Jim's T-055 proving the Python side works at
-  all). `vlm_client.rs`'s tests cover response *parsing* against literal JSON strings
+  all). `vlm_client.rs`'s tests cover response _parsing_ against literal JSON strings
   and the token-file/probe logic's shape, but no test in this task made a real HTTP
   round trip to a running server, because there is no server yet to round-trip to.
 - **1280px downscaling before sending to the model is not implemented.** `screencapture`
@@ -201,12 +202,12 @@ of the module (auth, probing, error handling) is contract-agnostic.
 
 ## 5. Native capture — ScreenCaptureKit + AXUIElement (T-059)
 
-Replaces `screencapture` as the *primary* capture route (route 2, between the fixture
+Replaces `screencapture` as the _primary_ capture route (route 2, between the fixture
 and the shell-out — see `screen_capture.rs`'s module doc comment for the full ordering).
 Not a rejection of §1's `screencapture` choice on the merits argued there — it is a
 direct response to explicit human direction that arrived after T-056 shipped: "use the
 swift exposed context thing that Apple already provides." §1's argument against route
-(b) (`cua-driver` capturing) is untouched; this only replaces §1's *within-route-(a)*
+(b) (`cua-driver` capturing) is untouched; this only replaces §1's _within-route-(a)_
 mechanism choice.
 
 ### What's committed
@@ -297,13 +298,13 @@ mechanism choice.
 Both permission checks are **preflight-only** APIs, called and nothing more:
 
 - **Screen Recording**: `CGPreflightScreenCaptureAccess()`. `CGRequestScreenCaptureAccess()`
-  (the *request*, which triggers the system dialog) does not appear anywhere in
+  (the _request_, which triggers the system dialog) does not appear anywhere in
   `native_screen_capture.swift` or `native_screen_capture_stub.swift`. A `false` here
   short-circuits BEFORE any `SCShareableContent`/`SCScreenshotManager` call — the reasoning
   being that merely invoking those APIs for the first time may itself trigger the OS's
   TCC prompt on some systems (this was not risked to find out), so the preflight gate
   exists specifically to avoid ever reaching that call when not already granted.
-- **Accessibility**: `AXIsProcessTrusted()`. There is no programmatic *request* API for
+- **Accessibility**: `AXIsProcessTrusted()`. There is no programmatic _request_ API for
   Accessibility at all (unlike Screen Recording) — a user can only grant it via System
   Settings, so there was nothing to avoid calling here, only the check.
 - **The two permissions are independent and degrade independently.** A denied/ungranted
@@ -333,7 +334,7 @@ changes what a sandboxed autonomous worker can grant itself:
   `SCShareableContent`/`SCScreenshotManager.captureImage` actually return a valid PNG
   and a plausible window/app list, and (b) that the `AXUIElement` walk on a real app
   produces a sane, correctly-bounded tree with believable `truncation` flags.**
-- **`build_native_screen_capture_bridge()`'s REAL path (not the stub) was typechecked
+- \*\*`build_native_screen_capture_bridge()`'s REAL path (not the stub) was typechecked
   and hand-verified via direct `swiftc -typecheck`/`-c` invocations against the
   installed macOS 26.5 SDK (confirmed present, confirmed `ScreenCaptureKit.framework`
   exists there) during this task, proving the Swift source itself compiles — but
@@ -363,9 +364,9 @@ changes what a sandboxed autonomous worker can grant itself:
   via direct `swiftc -typecheck` (AXUIElement's `Hashable` conformance, ScreenCaptureKit's
   `SCShareableContent`/`SCContentFilter`/`SCStreamConfiguration`/`SCScreenshotManager.captureImage`
   signatures, `CGPreflightScreenCaptureAccess`, `AXIsProcessTrusted`, `AXUIElementCopyAttributeValue`
-  + `AXValueGetValue` for frame extraction, and `CGImageDestination`-based PNG encoding)
-  — every API surface this file depends on was confirmed to exist and typecheck with
-  the arguments used, not merely assumed from documentation.
+  - `AXValueGetValue` for frame extraction, and `CGImageDestination`-based PNG encoding)
+    — every API surface this file depends on was confirmed to exist and typecheck with
+    the arguments used, not merely assumed from documentation.
 - `cargo fmt`/`cargo clippy --lib` were run against every changed file: zero clippy
   errors, only the same class of `never used`/`never constructed` dead-code warnings
   the pre-existing `vlm_client.rs`/`cua_driver.rs` already carry for code not yet wired

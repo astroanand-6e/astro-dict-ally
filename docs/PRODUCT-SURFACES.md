@@ -5,13 +5,13 @@ Spec + research only. No `.rs`/`.py` touched, nothing built, no weights download
 **The one-line correction, up front:** the human's reference name, "GPT-6 Astra," is a
 **real, just-shipped OpenAI product** (rolled out Sept 3, 2026) — but it is **not** the
 ambient, always-on, screen-aware voice assistant the human is describing. That product
-is Google DeepMind's **Project Astra**. GPT-6 Astra is a frontier *model* (ChatGPT
+is Google DeepMind's **Project Astra**. GPT-6 Astra is a frontier _model_ (ChatGPT
 Work/Codex, API) whose headline feature is agentic **computer use** — operating a
 browser/files/tools for long-horizon tasks — plus a bolt-on desktop **voice mode**
 (shared with other ChatGPT surfaces), not an ambient always-listening companion. The
 interaction properties the human is actually describing — always-on, screen-aware,
 proactive, memory-carrying, interruptible conversation — are Project Astra's, not GPT-6
-Astra's. Both are named below; the spec that follows targets the *interaction model*,
+Astra's. Both are named below; the spec that follows targets the _interaction model_,
 which is what the human actually asked to copy, regardless of which product name is
 attached to it.
 
@@ -32,7 +32,7 @@ attached to it.
   (computer-use-agent) framing, requiring Screen & Audio Recording + Accessibility
   permissions, same OS-permission shape Astro's own `cua_driver_enabled` already needs.
   ([9to5mac](https://9to5mac.com/2026/09/04/openai-releasing-major-upgrade-to-chatgpt-and-codex-with-gpt-6-astra-details-here/))
-- **`[hard]`** Voice is a *separate*, adjacent feature: "ChatGPT Voice adds a live voice
+- **`[hard]`** Voice is a _separate_, adjacent feature: "ChatGPT Voice adds a live voice
   interface to Work and Codex in the ChatGPT desktop app" (macOS/Windows) — not part of
   the Astra model card itself, and no source found describing it as always-on or
   ambient. ([9to5mac](https://9to5mac.com/2026/09/04/openai-releasing-major-upgrade-to-chatgpt-and-codex-with-gpt-6-astra-details-here/))
@@ -43,8 +43,8 @@ attached to it.
   one of its named capabilities. ([openai.com/index/introducing-gpt-live](https://openai.com/index/introducing-gpt-live/),
   [deeplearning.ai](https://www.deeplearning.ai/the-batch/one-model-talks-another-one-thinks))
 - No source found describing GPT-6 Astra itself as always-listening, proactive
-  (summons-itself vs. summoned), or screen-aware in the ambient sense (it *acts* on a
-  screen when given a task; it does not *watch* the screen passively and comment
+  (summons-itself vs. summoned), or screen-aware in the ambient sense (it _acts_ on a
+  screen when given a task; it does not _watch_ the screen passively and comment
   unprompted). **Unverified** beyond what's cited above.
 
 ### 1.2 Project Astra (Google DeepMind) — what the human is actually describing
@@ -72,7 +72,7 @@ attached to it.
 
 ### 1.3 The 5–8 interaction properties worth copying (ignoring anything cloud-scale)
 
-These are picked because they're properties of an *interaction model*, not properties
+These are picked because they're properties of an _interaction model_, not properties
 that require cloud compute — each is annotated with whether it's cheap or expensive
 on-device:
 
@@ -81,8 +81,8 @@ on-device:
 2. **Conversational voice out, not just transcript** — cheap at small-model scale
    (Kokoro-82M, already wired per `docs/TTS-TRACK.md`/T-085/T-089), though code-switch
    voice cloning (the Chatterbox path) is the more expensive version of this property.
-3. **Proactive-or-summoned duality** — cheap to *design* (a policy choice, not a model
-   size requirement), but risky to *get right* (see §2's boundary discussion — the
+3. **Proactive-or-summoned duality** — cheap to _design_ (a policy choice, not a model
+   size requirement), but risky to _get right_ (see §2's boundary discussion — the
    proactive half is exactly what must be refused for Surface B, see §2.4).
 4. **Full-duplex / barge-in** — **expensive**: GPT-Live's continuous listen-while-speak
    architecture is a purpose-built model family, not a wrapper over a normal
@@ -93,7 +93,7 @@ on-device:
    an engineering one — out of scope for this doc beyond flagging it).
 6. **Low-latency turn-taking without waiting for a long silence** — the "two-second
    thinking pause makes it barge in" failure mode GPT-Live's own writeup names as the
-   thing it fixed — worth copying as a *design constraint* on Surface B's turn-end
+   thing it fixed — worth copying as a _design constraint_ on Surface B's turn-end
    detection (§2.3), independent of whether Astro ever gets true full-duplex.
 7. **Acting on the screen it's aware of** (computer use), not just describing it — this
    is GPT-6 Astra's actual headline property and Astro already has the equivalent
@@ -101,7 +101,7 @@ on-device:
 8. **NOT worth copying: ambient/always-on listening as a default.** Both references
    frame this as a privacy-heavy, cloud-supported default. Astro's own standing
    constraint (`docs/PROJECT-SUMMARY.md`: "fully on-device, no audio leaves the
-   machine") doesn't prohibit always-on *locally*, but always-on capture of a shared
+   machine") doesn't prohibit always-on _locally_, but always-on capture of a shared
    mic that also feeds the shipping dictation tool is exactly the boundary problem in
    §2 — copying this property naively is the single biggest risk in this whole spec.
 
@@ -117,6 +117,7 @@ product for the human right now (per `docs/PROJECT-SUMMARY.md`, 101 commits of w
 have gone into making this reliable and honest about its own state).
 
 **Must never grow into:**
+
 - A conversation. Dictation has no turns, no replies, no memory of what was said last
   time. If Surface B's code ever adds a reply, a wake-word listener, or a "did you mean"
   clarification to Surface A's hotkey path, that is scope creep into a different
@@ -144,7 +145,7 @@ the `cua_agent` turn loop and MCP tool surface already designed in
   Surface A's recording indicator for Surface B would recreate exactly the
   boundary-confusion problem §2.3 exists to prevent — a different indicator is a
   cheap, high-value guardrail, not a nice-to-have.
-- **Barge-in:** realistic on-device target is *interrupt-to-cancel*, not GPT-Live's true
+- **Barge-in:** realistic on-device target is _interrupt-to-cancel_, not GPT-Live's true
   full-duplex (§1.3 item 4) — speaking while Astro is talking stops playback and starts
   a new capture, rather than the model continuing to compose while listening
   simultaneously. This is a scope-honest downgrade from the reference, not an oversight:
@@ -169,17 +170,17 @@ is now guessing at intent."
 
 **Candidate disambiguation mechanisms, enumerated with failure modes:**
 
-| Mechanism | How it'd work | Failure mode |
-|---|---|---|
-| **Separate hotkeys** (recommended) | `ctrl+space` (existing) = dictation; a new distinct binding (e.g. `ctrl+option+space`) = assistant. Two independent code paths, two independent audio captures, zero shared decision logic. | Requires the human to remember/reach a second key combo. Mitigated: Astro already trains this muscle-memory pattern — `ctrl+space` vs `ctrl+shift+space` (dictation vs. dictation+post-process) already exist as sibling bindings in `settings.rs` today, so a third binding is an established UX pattern, not a new one. |
-| **Wake word** (e.g. "Hey Astro") | Always-on lightweight keyword spotter listening continuously; on detection, opens the assistant surface. | (a) Requires a continuously-running mic listener — directly collides with §2.1's "Surface A must never grow ambient listening" and doubles battery/CPU cost for a feature running at all times, not just when invoked. (b) False positives/negatives on a wake-word spotter are exactly the "system started guessing" failure the primary risk warns about — an accidental trigger during dictation would visibly break the shipping tool's trust. (c) On-device wake-word spotters have a real false-accept rate; the cost of a false accept here is not "wrong answer," it's "interrupted the human's current dictation." |
-| **Focus/app context** (e.g. assistant activates only when no text field has focus) | Infer intent from which app/element currently has keyboard focus. | Fragile and silent: many legitimate dictation targets (Slack, Notes, a browser address bar) have focus states that are hard to distinguish reliably from "no target," and a wrong inference fails *silently* — the human doesn't get an error, they get their words typed into the wrong place or spoken back instead of typed. Silent failure modes are worse than a loud one for a tool used many times a day. |
-| **Intent classification on the transcript** | Run ASR first (shared with dictation), then classify the resulting text as "dictation" vs. "command to assistant." | Requires committing to full ASR *before* knowing which surface should have received the audio — adds latency to Surface A's instant-typing contract for every utterance, not just assistant ones (this alone violates "must never grow into" in §2.1). Also a genuine ambiguity problem: "remind me to call Sarah tomorrow" is plausibly dictation (typing a note) or a command (assistant sets a reminder) with no reliable linguistic signal separating the two without more context than a single utterance provides. |
-| **Explicit mode toggle** (a persistent on/off switch, e.g. menu-bar toggle "Assistant mode: on") | Human explicitly flips a mode; while on, the *same* hotkey routes to the assistant instead of dictation. | Removes today's zero-ambiguity contract for Surface A ("this hotkey always dictates") and replaces it with a stateful "which mode am I in right now" burden — worse for exactly the daily-use case the human values Surface A for, since a forgotten toggle state means dictation silently doesn't dictate. |
+| Mechanism                                                                                        | How it'd work                                                                                                                                                                               | Failure mode                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Separate hotkeys** (recommended)                                                               | `ctrl+space` (existing) = dictation; a new distinct binding (e.g. `ctrl+option+space`) = assistant. Two independent code paths, two independent audio captures, zero shared decision logic. | Requires the human to remember/reach a second key combo. Mitigated: Astro already trains this muscle-memory pattern — `ctrl+space` vs `ctrl+shift+space` (dictation vs. dictation+post-process) already exist as sibling bindings in `settings.rs` today, so a third binding is an established UX pattern, not a new one.                                                                                                                                                                                                                                                                                                   |
+| **Wake word** (e.g. "Hey Astro")                                                                 | Always-on lightweight keyword spotter listening continuously; on detection, opens the assistant surface.                                                                                    | (a) Requires a continuously-running mic listener — directly collides with §2.1's "Surface A must never grow ambient listening" and doubles battery/CPU cost for a feature running at all times, not just when invoked. (b) False positives/negatives on a wake-word spotter are exactly the "system started guessing" failure the primary risk warns about — an accidental trigger during dictation would visibly break the shipping tool's trust. (c) On-device wake-word spotters have a real false-accept rate; the cost of a false accept here is not "wrong answer," it's "interrupted the human's current dictation." |
+| **Focus/app context** (e.g. assistant activates only when no text field has focus)               | Infer intent from which app/element currently has keyboard focus.                                                                                                                           | Fragile and silent: many legitimate dictation targets (Slack, Notes, a browser address bar) have focus states that are hard to distinguish reliably from "no target," and a wrong inference fails _silently_ — the human doesn't get an error, they get their words typed into the wrong place or spoken back instead of typed. Silent failure modes are worse than a loud one for a tool used many times a day.                                                                                                                                                                                                            |
+| **Intent classification on the transcript**                                                      | Run ASR first (shared with dictation), then classify the resulting text as "dictation" vs. "command to assistant."                                                                          | Requires committing to full ASR _before_ knowing which surface should have received the audio — adds latency to Surface A's instant-typing contract for every utterance, not just assistant ones (this alone violates "must never grow into" in §2.1). Also a genuine ambiguity problem: "remind me to call Sarah tomorrow" is plausibly dictation (typing a note) or a command (assistant sets a reminder) with no reliable linguistic signal separating the two without more context than a single utterance provides.                                                                                                    |
+| **Explicit mode toggle** (a persistent on/off switch, e.g. menu-bar toggle "Assistant mode: on") | Human explicitly flips a mode; while on, the _same_ hotkey routes to the assistant instead of dictation.                                                                                    | Removes today's zero-ambiguity contract for Surface A ("this hotkey always dictates") and replaces it with a stateful "which mode am I in right now" burden — worse for exactly the daily-use case the human values Surface A for, since a forgotten toggle state means dictation silently doesn't dictate.                                                                                                                                                                                                                                                                                                                 |
 
 **Recommendation: separate hotkeys, no shared decision logic between the two paths.**
 This is the only mechanism in the table with zero inference, zero added latency to
-Surface A, and zero silent-failure mode — the human's own keypress *is* the
+Surface A, and zero silent-failure mode — the human's own keypress _is_ the
 disambiguation, decided before any audio is even captured. It costs a second
 muscle-memory binding to learn, which is the cheapest failure mode of the five listed
 and is already a pattern the human has adopted once before (`ctrl+space` vs
@@ -196,7 +197,7 @@ Project Astra's "intuitively starts conversations" property is **not recommended
 Surface B's first build.** A locally-running assistant that decides on its own to speak
 requires exactly the kind of ambient, always-evaluating listening loop §2.3 just ruled
 out for disambiguation reasons, plus a much harder open question (when is it
-*appropriate* to interrupt) that has no on-device answer proposed anywhere in this
+_appropriate_ to interrupt) that has no on-device answer proposed anywhere in this
 project's docs today. Surface B should be **purely summoned** (hotkey-invoked) for the
 first build; proactive behavior is a possible future direction, not part of this spec's
 recommendation, and reintroducing it later would need its own boundary analysis against
@@ -211,16 +212,16 @@ Read directly, not re-derived: `docs/PROJECT-SUMMARY.md`, `docs/CUA-BRAIN.md`,
 `docs/TTS-TRACK.md`, `docs/MEMORY-BUDGET.md`, `docs/HARNESS-ARCHITECTURE.md`,
 `server/tts/`, `src-tauri/src/managers/cua_agent/`.
 
-| Surface B needs | Status | Evidence |
-|---|---|---|
-| Speech in (ASR) | **(a) exists and works** | Shipping code-switch ASR is Surface A's core; same pipeline is the obvious reuse for Surface B's capture, per a separate hotkey (§2.3) rather than a separate model. |
-| Screen perception (screenshot + AX tree) | **(a) exists and works** | `cua_driver` manager + `element_resolution.rs`'s AX-tree-only grounding (proven by *removing* a worse pixel-coordinate approach, T-067) — `docs/HARNESS-ARCHITECTURE.md` §3. |
-| Agentic tool-use loop (perceive→decide→act) | **(a) exists and works, Rust, unit-tested** | `src-tauri/src/managers/cua_agent/turn_loop.rs` + `policy.rs` + `mcp_client.rs`, 5,677 LOC, step cap + rejection-abort + fail-closed parsing all present (`docs/HARNESS-ARCHITECTURE.md` §3 table). Retry/backoff, token budget, and context compaction were the three gaps that doc found — **now closed**: `retry.rs` (T-087) and `budget.rs` (T-088, includes compaction) both exist in `cua_agent/` per this repo's recent commits. |
-| A brain to reason over screen + tools | **(b) exists but unwired to a "conversational reply" role** | Two `InferenceEngine` implementations exist (`gemma_engine.rs`, `lfm_engine.rs`) but both are built for the CUA tool-calling loop (decide-a-click), not for generating a spoken conversational reply. **Which model generates Surface B's spoken replies is `docs/REPLY-BRAIN.md`'s open question, being written concurrently — this doc treats that as an unresolved dependency and does not pre-empt it.** |
-| Speech out (TTS) | **(b) exists, partially wired, English-only today** | `server/tts/` has a real router/segmenter seam (T-085) and a now-actually-synthesizing Kokoro-82M engine (T-089, `kokoro_mlx.py` — a real bug fix landed, not just plumbing). Kokoro has **no Gujarati voice at all** and no voice cloning; Hindi voices exist but are off by default pending a quality check. Code-switched (Hindi/Gujarati/English mixed) speech output has **no verified working engine** — `docs/TTS-TRACK.md`'s own finding is that *no* evaluated engine does native mid-utterance code-switch; Chatterbox+Indic-LoRA is the recommended path but is an unrun spike, not shipped. |
-| A distinct invocation + visual surface for the assistant | **(c) does not exist** | No second hotkey binding, no assistant-specific overlay/menu-bar UI exists in the codebase today — `cua_agent_enabled`/`cua_driver_enabled` are backend flags with no user-facing invocation surface yet. |
-| Barge-in / interrupt-to-cancel during playback | **(c) does not exist** | No mechanism found to stop in-progress TTS playback on new speech input; Surface A has no analogous need (it never talks back) so nothing to reuse. |
-| Hardware-tier-aware model swapping (so Surface B degrades gracefully on 16GB) | **(b) designed, not implemented** | `docs/MEMORY-BUDGET.md` §4 specifies a `hardware_tier` + `cua_brain_variant` settings design (detect-then-override) but states plainly this is a recommendation, not existing code. |
+| Surface B needs                                                               | Status                                                      | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Speech in (ASR)                                                               | **(a) exists and works**                                    | Shipping code-switch ASR is Surface A's core; same pipeline is the obvious reuse for Surface B's capture, per a separate hotkey (§2.3) rather than a separate model.                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Screen perception (screenshot + AX tree)                                      | **(a) exists and works**                                    | `cua_driver` manager + `element_resolution.rs`'s AX-tree-only grounding (proven by _removing_ a worse pixel-coordinate approach, T-067) — `docs/HARNESS-ARCHITECTURE.md` §3.                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Agentic tool-use loop (perceive→decide→act)                                   | **(a) exists and works, Rust, unit-tested**                 | `src-tauri/src/managers/cua_agent/turn_loop.rs` + `policy.rs` + `mcp_client.rs`, 5,677 LOC, step cap + rejection-abort + fail-closed parsing all present (`docs/HARNESS-ARCHITECTURE.md` §3 table). Retry/backoff, token budget, and context compaction were the three gaps that doc found — **now closed**: `retry.rs` (T-087) and `budget.rs` (T-088, includes compaction) both exist in `cua_agent/` per this repo's recent commits.                                                                                                                                                                 |
+| A brain to reason over screen + tools                                         | **(b) exists but unwired to a "conversational reply" role** | Two `InferenceEngine` implementations exist (`gemma_engine.rs`, `lfm_engine.rs`) but both are built for the CUA tool-calling loop (decide-a-click), not for generating a spoken conversational reply. **Which model generates Surface B's spoken replies is `docs/REPLY-BRAIN.md`'s open question, being written concurrently — this doc treats that as an unresolved dependency and does not pre-empt it.**                                                                                                                                                                                            |
+| Speech out (TTS)                                                              | **(b) exists, partially wired, English-only today**         | `server/tts/` has a real router/segmenter seam (T-085) and a now-actually-synthesizing Kokoro-82M engine (T-089, `kokoro_mlx.py` — a real bug fix landed, not just plumbing). Kokoro has **no Gujarati voice at all** and no voice cloning; Hindi voices exist but are off by default pending a quality check. Code-switched (Hindi/Gujarati/English mixed) speech output has **no verified working engine** — `docs/TTS-TRACK.md`'s own finding is that _no_ evaluated engine does native mid-utterance code-switch; Chatterbox+Indic-LoRA is the recommended path but is an unrun spike, not shipped. |
+| A distinct invocation + visual surface for the assistant                      | **(c) does not exist**                                      | No second hotkey binding, no assistant-specific overlay/menu-bar UI exists in the codebase today — `cua_agent_enabled`/`cua_driver_enabled` are backend flags with no user-facing invocation surface yet.                                                                                                                                                                                                                                                                                                                                                                                               |
+| Barge-in / interrupt-to-cancel during playback                                | **(c) does not exist**                                      | No mechanism found to stop in-progress TTS playback on new speech input; Surface A has no analogous need (it never talks back) so nothing to reuse.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Hardware-tier-aware model swapping (so Surface B degrades gracefully on 16GB) | **(b) designed, not implemented**                           | `docs/MEMORY-BUDGET.md` §4 specifies a `hardware_tier` + `cua_brain_variant` settings design (detect-then-override) but states plainly this is a recommendation, not existing code.                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 ---
 
@@ -233,14 +234,14 @@ and the task's own framing that a 16GB Mac is a real daily target).
 Restating `docs/MEMORY-BUDGET.md`'s arithmetic (Tier B, 16GB), since that doc already
 did this work and this section should not re-derive it:
 
-| Component | Resident | Note |
-|---|---|---|
-| ASR (code-switch, Surface A + B share it) | 5.18 GB | measured/task-stated figure |
-| TTS (current pick, Chatterbox 0.5B, pending T-052) | ~3.0 GB | placeholder; Kokoro alone would be far smaller (~630MB per this task's own stated figure) but Kokoro can't cover Gujarati |
-| Astro app itself (Tauri/WebView) | 0.3–0.5 GB | assumption, unmeasured |
-| macOS floor (WindowServer, daemons) | 4–6 GB | assumption, unmeasured, general Apple Silicon experience |
-| **Fixed cost before any reasoning brain loads** | **~12.5–14.7 GB** | out of 16 GB total |
-| **Remaining budget for a VLM/reply brain + KV cache** | **~1.3–3.5 GB** | |
+| Component                                             | Resident          | Note                                                                                                                      |
+| ----------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| ASR (code-switch, Surface A + B share it)             | 5.18 GB           | measured/task-stated figure                                                                                               |
+| TTS (current pick, Chatterbox 0.5B, pending T-052)    | ~3.0 GB           | placeholder; Kokoro alone would be far smaller (~630MB per this task's own stated figure) but Kokoro can't cover Gujarati |
+| Astro app itself (Tauri/WebView)                      | 0.3–0.5 GB        | assumption, unmeasured                                                                                                    |
+| macOS floor (WindowServer, daemons)                   | 4–6 GB            | assumption, unmeasured, general Apple Silicon experience                                                                  |
+| **Fixed cost before any reasoning brain loads**       | **~12.5–14.7 GB** | out of 16 GB total                                                                                                        |
+| **Remaining budget for a VLM/reply brain + KV cache** | **~1.3–3.5 GB**   |                                                                                                                           |
 
 Gemma 4 12B (4-bit, 6.3GB) does not fit in that remaining budget at all. Even
 LFM2.5-VL-3B (2.2GB, the smallest currently-cached candidate) fits only in the wider
@@ -249,7 +250,7 @@ multi-turn conversation memory once loaded.
 
 **Doing the arithmetic honestly for Surface B specifically** (ASR + reply brain + TTS +
 possibly a vision model, all wanting to be resident at once, per this task's framing):
-even before adding a *fourth* resident model (a vision-language model distinct from
+even before adding a _fourth_ resident model (a vision-language model distinct from
 whatever `docs/REPLY-BRAIN.md` picks for spoken replies, if that turns out to be a
 separate model from the CUA brain), the fixed ASR+TTS+OS+app cost alone already
 consumes 12.5–14.7GB of 16GB. There is no configuration in which Surface B runs at full
@@ -258,6 +259,7 @@ resident, on a 16GB machine, without an unload/sequencing policy.
 
 **What has to be swapped or shed on 16GB**, per `docs/MEMORY-BUDGET.md` §3's own
 recommendation, restated here as it applies to Surface B specifically:
+
 1. **Sequence, don't co-reside.** Keep ASR always-warm (Surface A's core loop must not
    regress). Load the reasoning brain only for the duration of an active Surface B
    session; unload it when Surface B is dismissed. Treat TTS as load-on-demand, not
@@ -313,7 +315,7 @@ a 48GB-tier feature), not something this spec can resolve unilaterally.
 1. **`docs/REPLY-BRAIN.md`'s outcome is a hard dependency for step 2 above**, and this doc
    deliberately does not guess at it. If the chosen reply model is large, §4's memory
    arithmetic gets worse on the 16GB tier, possibly worse than the CUA-brain-only
-   numbers used here (which don't yet assume a *fourth* resident model beyond
+   numbers used here (which don't yet assume a _fourth_ resident model beyond
    ASR+TTS+CUA-brain).
 2. **No disambiguation mechanism has been tested against a real human's actual usage
    pattern.** §2.3's recommendation (separate hotkeys) is the lowest-inference,

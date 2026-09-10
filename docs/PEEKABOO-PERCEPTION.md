@@ -15,13 +15,13 @@ before returning it to me — I did not see raw file bytes directly. I cross-che
 every quoted line against at least the surrounding function/file described by the
 tool's own quote, but I could not `diff` against a second independent reader. Treat
 short quoted identifiers (constant names, string literals) as reliable; treat my
-paraphrased *values* for anything not quoted verbatim as lower-confidence.
+paraphrased _values_ for anything not quoted verbatim as lower-confidence.
 
 Read first per instructions: `docs/CUA-RUNTIME.md` §1 (our `cua-driver` tool contract:
 `get_window_state` returns `tree_markdown` + screenshot, `[N]`-tagged actionable
 elements, `capture_mode` ∈ `som`/`ax`/`vision`) and `docs/CUA-WIRING.md` §4 (perception
 is the one piece not yet "considered" — `cua-driver` + `astro-screeneye` cover capture
-mechanically, but there's no design behind *what* gets sent to the brain).
+mechanically, but there's no design behind _what_ gets sent to the brain).
 
 ## 1. What does Peekaboo actually send a model?
 
@@ -47,7 +47,7 @@ concern — pipeline, capture, detection, output, menu-bar, pixel-focus) produce
 So the answer to "what gets sent" is: **raw screenshot + annotated/marked screenshot +
 a flattened, pre-flattened element list (not the raw AX tree) — all three together**,
 plus enough session metadata (`snapshot_id`) to make a later click refer back to this
-exact observation. It is deliberately *not* "dump the AX tree and let the model parse
+exact observation. It is deliberately _not_ "dump the AX tree and let the model parse
 it" — the AX tree is consumed internally by `AXTreeCollector` and turned into
 `DetectedElement`s before anything reaches JSON; nothing in the traced code path
 serializes the raw `AXUIElement` hierarchy for the model to read.
@@ -73,7 +73,7 @@ walk (`processElement`):
    `children.prefix(budget.maxChildrenPerNode)` — a node with, say, 500 table rows
    contributes at most `maxChildrenPerNode` of them, not all 500.
 4. **Wall-clock deadline** — `guard Date() < deadline` — a real timeout independent of
-   the three structural caps, so a pathological tree (deep *and* wide) can't blow the
+   the three structural caps, so a pathological tree (deep _and_ wide) can't blow the
    time budget even if it stays under the count caps.
 
 Plus **cycle protection** — `guard state.visitedElements.insert(element).inserted` —
@@ -90,7 +90,7 @@ On a partial/failed AX read of a specific element, the collector keeps that elem
 already-discovered descendants and only omits the failing container itself
 (`incompleteAccessibilityRead`), rather than dropping the whole subtree.
 
-Two more targeted mechanisms narrow scope *before* the budget even matters:
+Two more targeted mechanisms narrow scope _before_ the budget even matters:
 
 - **Role filtering at the leaf level.** `textualRoles` (`AXStaticText`, `AXText`,
   `AXButton`, `AXLink` per the tool's read of the file) and `textFieldRoles`
@@ -111,7 +111,7 @@ Chromium/Electron content sometimes AX-exposes almost nothing, and falling forwa
 a different capture strategy rather than trying to squeeze more out of AX.
 
 **Net technique, generalized:** don't summarize a tree after building it — bound the
-*walk itself* on four independent axes (depth, total-count, per-node fan-out, wall
+_walk itself_ on four independent axes (depth, total-count, per-node fan-out, wall
 clock), report what got cut as structured metadata alongside the payload, and route
 text-heavy/nested content through a separately-bounded deep-scan helper instead of
 letting it inflate the main flat list.
@@ -125,7 +125,7 @@ coordinates.** In `AXTreeCollector.processElement`:
 let elementId = "elem_\(state.elements.count)"
 ```
 
-i.e. `elem_0`, `elem_1`, … assigned in traversal order for *this* detection pass, held
+i.e. `elem_0`, `elem_1`, … assigned in traversal order for _this_ detection pass, held
 in an `elementIdMap: [String: DetectedElement]` alongside the flat list
 (`ElementDetectionService`). The README's own framing of this is "a structured UI map
 with opaque element IDs" — Peekaboo does not promise the ID means anything outside its
@@ -134,7 +134,7 @@ originating snapshot, and does not reuse coordinates or AX indices as the identi
 Turning a model's answer (an `elem_N` string) back into a click
 (`UIAutomationService+ElementActions.swift`):
 
-1. Look up the *snapshot*, not just the element: `snapshotManager.getDetectionResult(snapshotId:)` — the id is meaningless without the `snapshot_id` `see` returned earlier, which is why `SeeResult` carries `snapshot_id`/`snapshot_reusable` explicitly.
+1. Look up the _snapshot_, not just the element: `snapshotManager.getDetectionResult(snapshotId:)` — the id is meaningless without the `snapshot_id` `see` returned earlier, which is why `SeeResult` carries `snapshot_id`/`snapshot_reusable` explicitly.
 2. Resolve the id inside that snapshot's result: `detectionResult.elements.findById(normalized)`, with a fallback attribute-matcher (`findDetectedElement(matching:in:)`) if the exact id isn't found — the tool read this as a resilience path for a slightly stale id, not the primary lookup.
 3. The matched `DetectedElement` carries (or resolves to) the live `AutomationElement`/`AXUIElement` reference, and the actual action goes through `actionInputDriver.tryPerformAction(element:actionName:)` — a real `AXUIElementPerformAction`-style call on the AX object, **not** a synthesized click at stored coordinates.
 4. Staleness is checked explicitly — the tool's read surfaced a guard requiring "a current UI snapshot" and a check that the element still belongs to the original process generation before acting, i.e. if the app relaunched or the window changed generation since the snapshot, the action is refused rather than clicking whatever now happens to be at that AX reference.
@@ -152,11 +152,11 @@ supply real coordinates or a durable path.
 Three permissions, one required-pair and one optional (`PermissionHelpers.swift` +
 `PermissionsService.swift`):
 
-| Permission | Required? | Check API | Request API |
-|---|---|---|---|
-| Screen Recording | Yes | `CGPreflightScreenCaptureAccess()` | `CGRequestScreenCaptureAccess()` |
-| Accessibility | Yes | `AXPermissionHelpers.hasAccessibilityPermissions()` (wraps `AXIsProcessTrusted`-family checks; the exact call wasn't visible in the file the tool quoted from) | `AXPermissionHelpers.askForAccessibilityIfNeeded()` |
-| Event Synthesizing (posting clicks/keys) | No — `isRequired: false` | `CGPreflightPostEventAccess()` | `CGRequestPostEventAccess()` |
+| Permission                               | Required?                | Check API                                                                                                                                                      | Request API                                         |
+| ---------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Screen Recording                         | Yes                      | `CGPreflightScreenCaptureAccess()`                                                                                                                             | `CGRequestScreenCaptureAccess()`                    |
+| Accessibility                            | Yes                      | `AXPermissionHelpers.hasAccessibilityPermissions()` (wraps `AXIsProcessTrusted`-family checks; the exact call wasn't visible in the file the tool quoted from) | `AXPermissionHelpers.askForAccessibilityIfNeeded()` |
+| Event Synthesizing (posting clicks/keys) | No — `isRequired: false` | `CGPreflightPostEventAccess()`                                                                                                                                 | `CGRequestPostEventAccess()`                        |
 
 Two degradation notes worth carrying over:
 
@@ -164,13 +164,13 @@ Two degradation notes worth carrying over:
   always self-heal**: a source comment the fetch surfaced says
   `CGPreflightPostEventAccess is process-cached and no live probe API exists` for
   detecting a settings-only grant while the process is already running — i.e. once a
-  process starts, it may not be able to *detect* a permission the user granted after
+  process starts, it may not be able to _detect_ a permission the user granted after
   launch without restarting. Screen Recording checks are separately rate-limited
   (per the same file), presumably because `CGPreflightScreenCaptureAccess` is cheap but
   frequent polling of it is still discouraged/noisy.
 - **Remote/bridge mode has its own capability ceiling**: a user-facing hint string the
-  tool surfaced — *"Remote bridge host cannot request Event Synthesizing permission.
-  Update the host or run --no-remote..."*, with the further hint that
+  tool surfaced — _"Remote bridge host cannot request Event Synthesizing permission.
+  Update the host or run --no-remote..."_, with the further hint that
   `--no-remote --capture-engine cg` "works when the caller process already has
   permission" — implies that when Peekaboo runs against a remote/bridged host process
   rather than locally, it can still capture pixels (Screen Recording, CG engine) but
@@ -178,7 +178,7 @@ Two degradation notes worth carrying over:
   observation-only rather than failing outright.
 
 I could not verify from the files fetched whether missing Accessibility (as opposed to
-missing Event Synthesizing) triggers a *partial* mode — e.g. dropping to `capture_mode:
+missing Event Synthesizing) triggers a _partial_ mode — e.g. dropping to `capture_mode:
 vision`-equivalent, pixels without any AX tree — or whether `see`/detection simply
 errors. The task's own hypothesis (graceful vision-only fallback) is plausible given
 the CLI has a documented all-pixels path, but I did not find code proving the two are
@@ -194,7 +194,7 @@ and MIT-licensed, so the license question splits cleanly:
 **License verdict: ideas only, not code.** Peekaboo's perception logic
 (`AXTreeCollector`, `ElementDetectionResultBuilder`, the annotation renderer) is
 Swift/AppKit/AXUIElement-based — there is nothing here that ports into a Rust binary
-by copying source; MIT would *permit* copying if the language matched, but it doesn't,
+by copying source; MIT would _permit_ copying if the language matched, but it doesn't,
 so the honest framing is "reuse the technique, reimplement in Rust against `cua-driver`
 or raw AX bindings," not "vendor a file."
 
@@ -203,7 +203,7 @@ Concrete, reusable pieces, ranked by leverage:
 1. **The four-axis traversal budget (§2) is the single highest-value idea and directly
    answers our own `docs/CUA-RUNTIME.md` Finder/47,500-token problem.** `cua-driver`'s
    `capture_mode: ax` already returns `tree_markdown`, but nothing in our notes
-   describes it enforcing depth/count/fan-out/deadline caps *during* the AX walk —
+   describes it enforcing depth/count/fan-out/deadline caps _during_ the AX walk —
    only that the output can be huge. If `cua-driver` doesn't expose budget controls
    (`get_config`/`set_config` in our tool table doesn't list anything cap-shaped), the
    concrete next step is: either (a) find out if upstream `trycua/cua`'s `cua-driver`
@@ -251,11 +251,11 @@ Concrete, reusable pieces, ranked by leverage:
   files read.
 - **Exact numeric values of `AXTraversalBudget`** (what `maxDepth`, `maxElementCount`,
   `maxChildrenPerNode`, and the deadline actually are in the shipped default config).
-  The tool's summarized read surfaced the *field names and guard logic*, not the
+  The tool's summarized read surfaced the _field names and guard logic_, not the
   literal default numbers — I did not find (or specifically re-query for) the config
   file/initializer that sets them.
 - **Whether the annotated screenshot's bounding-box/number rendering (Set-of-Mark
-  style) is literally what's shown to the *language* model, or only to a human/VQA
+  style) is literally what's shown to the _language_ model, or only to a human/VQA
   step.** `SeeResult.analysis` (the VQA answer) implies at least one path sends the
   image to a model; I did not trace whether the CLI's own agent-facing consumers (vs.
   a human running `peekaboo see` at a terminal) always attach `screenshot_annotated` to
